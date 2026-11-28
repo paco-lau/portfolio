@@ -2,7 +2,6 @@ import firefoxBanner from "../../assets/projects/both/mozilla-firefox/firefox-ba
 import globalBanner from "../../assets/projects/design/global-inheritance/globalinheritance-banner.png";
 import millpondBanner from "../../assets/projects/design/millpond-research/millpond-banner.png";
 import gotourBanner from "../../assets/projects/design/gotourglobal/gotourglobal-banner.png";
-import tennisBanner from "../../assets/projects/design/mhs-merch-design/mhs-tennis-banner.png";
 import sslBanner from "../../assets/projects/data-science/ssl-aurora/ssl-banner.png";
 import ziplineBanner from "../../assets/projects/data-science/zipline/zipline-banner.png";
 import replateBanner from "../../assets/projects/design/replate/replate-banner.png";
@@ -50,7 +49,7 @@ export const projects = [
     num: "04", title: "UC Berkeley DataGood VP of Marketing", sub: "Feb 2026 - Current",
     gradient: "linear-gradient(135deg, #030001 0%, #030001 100%)",
     banner: datagoodBanner,
-    categories: ["Brand", "Marketing", "Merchandise"], pinned: false, current: false,
+    categories: ["Brand", "Marketing"], pinned: false, current: false,
   },
   {
     num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Sep 2025 - Feb 2026",
@@ -64,18 +63,12 @@ export const projects = [
     banner: millpondBanner,
     categories: ["Brand", "Coded", "Web", "UI/UX"], pinned: false, current: false,
   },
-  {
-    num: "07", title: "Milpitas High Varsity Boys Tennis Merchandise", sub: "Feb 2025 - Apr 2025",
-    gradient: "linear-gradient(135deg, #7B3F00 0%, #3A1A00 100%)",
-    banner: tennisBanner,
-    categories: ["Brand", "Merchandise"], pinned: false, current: false,
-  },
 ];
 
 export type Project = typeof projects[number];
 
 export const DATA_CATEGORY = "Data Science";
-export const DESIGN_CATEGORIES = ["Brand", "Coded", "Lead", "Marketing", "Merchandise", "Mobile", "UI/UX", "Web"];
+export const DESIGN_CATEGORIES = ["Brand", "Coded", "Lead", "Marketing", "Mobile", "UI/UX", "Web"];
 export const DATA_FILTERS = ["Machine Learning", "Modeling & Simulation", "Research", "Product"];
 
 /** Projects shown on the Data tab. */
@@ -85,7 +78,7 @@ export const dataProjects = projects.filter(p => !p.current && p.categories.incl
 const SHORT: Record<string, string> = {
   "12": "Space Sciences Lab", "09": "Zipline", "10": "Replate", "11": "Healthcare Fraud Detection",
   "02": "Global Inheritance", "03": "GoTourGlobal", "04": "DataGood", "05": "Mozilla Firefox",
-  "06": "Mill Pond Research", "07": "Milpitas Tennis",
+  "06": "Mill Pond Research",
 };
 
 /** Case study titles: "Paco Lau: <short name>" in the tab, the full project title in link previews. */

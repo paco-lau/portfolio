@@ -150,7 +150,7 @@ export default function GalleryPage({ title, columns }: GalleryPageProps) {
       </section>
 
       {/* Gallery grid */}
-      <section className="pt-6 pb-16 px-4 sm:px-8 md:px-12 bg-[#F5F0E8]">
+      <section className="pt-6 pb-20 px-4 sm:px-8 md:px-12 bg-[#F5F0E8]">
         <div ref={gridRef} className="max-w-6xl mx-auto">
           <PhotoGrid columns={columns} inView={gridInView} />
         </div>

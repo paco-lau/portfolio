@@ -32,9 +32,9 @@ const startOf = (sub: string) => Date.parse(`1 ${sub.split(" - ")[0]}`);
 const endOf = (sub: string) => sub.endsWith("Current") ? Infinity : Date.parse(`1 ${sub.split(" - ").at(-1)}`);
 const newestFirst = (a: Entry, b: Entry) => (endOf(b.sub) - endOf(a.sub)) || (startOf(b.sub) - startOf(a.sub));
 
-// DataGood lives under Campus Involvement; tennis merch is left off.
+// DataGood lives under Campus Involvement.
 const history: Entry[] = projects
-  .filter(p => !p.current && !["04", "07"].includes(p.num))
+  .filter(p => !p.current && p.num !== "04")
   .map(p => ({ title: experience[p.num]?.[0] ?? p.title, role: experience[p.num]?.[1], sub: p.sub, href: `/work/${p.num}` }))
   .sort(newestFirst);
 
@@ -151,7 +151,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section id="coursework" className={`${pad} pb-24`}>
+      <section id="coursework" className={`${pad} pb-20`}>
         <h2 className={heading}>Coursework</h2>
         <div className="flex flex-col">
           {coursework.map(([subject, courses]) => (

@@ -289,7 +289,7 @@ export function CaseStudyEnd({ num, sameTab = false, title = "Check out my other
     .filter(p => p.num !== num && (!sameTab || !self || (isDesign(self) ? isDesign(p) : p.categories.includes(DATA_CATEGORY))))
     .sort((a, b) => shared(b) - shared(a)).slice(0, 3);
   return (
-    <section className="bg-[#F5F0E8] pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 pt-10 pb-20">
+    <section className="bg-[#F5F0E8] pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 pt-10 pb-32">
       <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-8" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>{title}</h2>
       {intro && <p className="-mt-5 mb-8 text-[#181a18]/60" style={{ fontSize: "clamp(1rem, 1.6vw, 1.25rem)" }}>{intro}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
