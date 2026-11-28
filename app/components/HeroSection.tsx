@@ -63,7 +63,11 @@ export default function HeroSection() {
     };
     const kick = () => { if (!frame) frame = requestAnimationFrame(tick); };
     // Ignored once Recent Works covers the hero
-    const onMove = (e: PointerEvent) => { mouse = window.scrollY < window.innerHeight ? [e.clientX, e.clientY] : null; kick(); };
+    // Only while the pointer is over the hero itself, not the projects panel sliding up over it
+    const onMove = (e: PointerEvent) => {
+      mouse = window.scrollY < window.innerHeight && !(e.target as Element).closest("#projects") ? [e.clientX, e.clientY] : null;
+      kick();
+    };
     const onLeave = () => { mouse = null; kick(); };
     document.fonts.ready.then(measure);
     window.addEventListener("resize", measure);

@@ -79,7 +79,7 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
       </section>
 
       {/* Projects grid */}
-      <div className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-6 pb-20" style={{ minHeight: "60vh" }}>
+      <div className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-6 pb-32" style={{ minHeight: "60vh" }}>
         {/* key replays the fade-in each time the filter changes */}
         <motion.div
           key={active}
