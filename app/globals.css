@@ -105,6 +105,72 @@ html.custom-cursor * {
 .group\/card:hover .card-frame { inset: -10px; opacity: 1; }
 
 
+/* Homepage build intro: static parts; the motion is generated in BuildIntro.tsx */
+.agents { display: none; position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.agent { position: absolute; left: 0; top: 0; }
+.agent svg { transform-origin: 10% 5%; }
+@media (prefers-reduced-motion: no-preference) {
+  .agents { display: block; }
+}
+
+.build-frame { display: none; position: absolute; right: 0; bottom: 0; border: 2px dashed #7EC8E3; background: rgba(126, 200, 227, 0.18); }
+@media (prefers-reduced-motion: no-preference) { .build-frame { display: block; } }
+
+/* Build-on-scroll pieces (BuildPiece.tsx): content and cursor share keyframe times and easing, so they stay together.
+   Names are set only under .piece-building: a name set earlier would run at 0s and never replay */
+.piece-agents { display: none; position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.piece-cursor { position: absolute; left: 0; top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .piece-agents { display: block; }
+  .piece-waiting .piece-content { visibility: hidden; }
+  .piece-building > * , .piece-building .piece-cursor { animation: 2.2s cubic-bezier(0.5, 0.05, 0.2, 1) var(--delay) both; }
+
+  /* type: click, then the words come in bursts while the cursor drifts off */
+  .piece-building.piece-type .piece-content { animation-name: type-text; animation-timing-function: steps(3); }
+  .piece-building.piece-type .piece-cursor { animation-name: type-cursor; }
+  @keyframes type-text { 0%, 22% { clip-path: inset(-20% 100% -20% 0); } 32% { clip-path: inset(-20% 78% -20% 0); } 36%, 42% { clip-path: inset(-20% 70% -20% 0); } 56% { clip-path: inset(-20% 41% -20% 0); } 60%, 70% { clip-path: inset(-20% 34% -20% 0); } 84% { clip-path: inset(-20% 6% -20% 0); } 90%, 100% { clip-path: inset(-20%); } }
+  @keyframes type-cursor { 0% { left: 14%; top: -80px; opacity: 0; } 12% { opacity: 1; } 18% { left: 1%; top: 45%; scale: 1; } 20% { scale: 0.78; } 23% { left: 1%; top: 45%; scale: 1; } 40% { left: 5%; top: 125%; } 80% { left: 4%; top: 118%; opacity: 1; } 100% { left: -4%; top: 200%; opacity: 0; } }
+
+  /* carry: two cursors haul it in crooked, swing past, and set it down (whole layer moves, cursors included) */
+  .piece-building.piece-carry > * { animation-name: carry-x, carry-y !important; }
+  .piece-building.piece-carry .piece-cursor { left: 12%; top: 45%; animation-name: carry-let-go; }
+  .piece-building.piece-carry .piece-helper { left: 78%; top: 22%; animation-name: carry-let-go-late; }
+  @keyframes carry-x { 0% { transform: translateX(-75vw) rotate(-9deg); } 48% { transform: translateX(22px) rotate(3deg); } 56% { transform: translateX(14px) rotate(2deg); } 70%, 100% { transform: none; } }
+  @keyframes carry-y { 0% { translate: 0 160px; } 32% { translate: 0 -46px; } 56% { translate: 0 -20px; } 72%, 100% { translate: 0 0; } }
+  @keyframes carry-let-go { 0%, 72% { translate: 0 0; opacity: 1; } 100% { translate: -90px 70px; opacity: 0; } }
+  @keyframes carry-let-go-late { 0%, 78% { translate: 0 0; opacity: 1; } 100% { translate: 60px -110px; opacity: 0; } }
+
+  /* stretch: pulled out from a speck by its bottom-right corner, a little too far, then back */
+  .piece-building.piece-stretch .piece-content { transform-origin: 0 0; animation-name: stretch-box; }
+  .piece-building.piece-stretch .piece-cursor { animation-name: stretch-cursor; }
+  @keyframes stretch-box { 0%, 19% { transform: scale(0.03); opacity: 0; } 20% { transform: scale(0.03); opacity: 1; } 40% { transform: scale(0.62, 0.34); } 46% { transform: scale(0.6, 0.38); } 66% { transform: scale(1.06, 1.04); } 80%, 100% { transform: none; opacity: 1; } }
+  @keyframes stretch-cursor { 0% { left: 40%; top: -60px; opacity: 0; } 12% { opacity: 1; } 20% { left: 3%; top: 3%; } 40% { left: 62%; top: 34%; } 46% { left: 60%; top: 38%; } 66% { left: 106%; top: 104%; } 80%, 83% { left: 100%; top: 100%; opacity: 1; } 100% { left: 84%; top: 112%; opacity: 0; } }
+
+  /* focus: a tap to focus, like a camera: the blur hunts past sharp, backs off, then locks */
+  .piece-building.piece-focus .piece-content { animation-name: focus-box; animation-timing-function: ease-in-out; }
+  .piece-building.piece-focus .piece-cursor { animation-name: focus-cursor; }
+  @keyframes focus-box { 0%, 18% { opacity: 0; filter: blur(28px); } 36% { opacity: 1; filter: blur(20px); } 54% { filter: blur(3px); } 64% { filter: blur(11px); } 80%, 100% { opacity: 1; filter: blur(0); } }
+  @keyframes focus-cursor { 0% { left: 112%; top: 80%; opacity: 0; scale: 1; } 10% { opacity: 1; } 17% { left: 54%; top: 34%; scale: 1; } 20% { left: 54%; top: 34%; scale: 0.7; } 24% { left: 54%; top: 34%; scale: 1; } 80% { left: 57%; top: 37%; opacity: 1; } 100% { left: 108%; top: 12%; opacity: 0; } }
+
+  /* straighten: dropped in crooked, then nudged level by its right end */
+  .piece-building.piece-straighten > * { transform-origin: 0 50%; animation-name: straighten !important; }
+  .piece-building.piece-straighten .piece-cursor { left: 96%; top: 70%; animation-name: straighten-cursor; }
+  @keyframes straighten { 0% { transform: translateY(-120px) rotate(-5deg); opacity: 0; } 18% { opacity: 1; } 30%, 42% { transform: rotate(4deg); } 58% { transform: rotate(1.5deg); } 64% { transform: rotate(2.2deg); } 78% { transform: rotate(-0.8deg); } 88%, 100% { transform: none; opacity: 1; } }
+  @keyframes straighten-cursor { 0%, 20% { translate: 120px 60px; opacity: 0; } 40%, 88% { translate: 0 0; opacity: 1; } 100% { translate: 90px -40px; opacity: 0; } }
+
+  /* pop: one click, and it bursts out from under the pointer */
+  .piece-building.piece-pop .piece-content { animation-name: pop-box; }
+  .piece-building.piece-pop .piece-cursor { animation-name: pop-cursor; }
+  @keyframes pop-box { 0%, 14% { clip-path: circle(0 at 38% 55%); transform: scale(0.9); } 36% { clip-path: circle(100% at 38% 55%); transform: scale(1.07); } 52%, 100% { clip-path: circle(150% at 38% 55%); transform: none; } }
+  @keyframes pop-cursor { 0% { left: 90%; top: 160%; opacity: 0; scale: 1; } 5% { opacity: 1; } 12% { left: 38%; top: 55%; scale: 1; } 14% { left: 38%; top: 55%; scale: 0.7; } 18% { left: 38%; top: 55%; scale: 1; } 45% { left: 44%; top: 60%; opacity: 1; } 80%, 100% { left: 120%; top: -60%; opacity: 0; scale: 1; } }
+
+  /* raise: grabbed by the top edge and pulled up like a blind, with a slip halfway */
+  .piece-building.piece-raise .piece-content { animation-name: raise-box; }
+  .piece-building.piece-raise .piece-cursor { animation-name: raise-cursor; }
+  @keyframes raise-box { 0%, 5% { clip-path: inset(100% 0 0 0); } 20% { clip-path: inset(38% 0 0 0); } 26%, 30% { clip-path: inset(52% 0 0 0); } 50%, 100% { clip-path: inset(0); } }
+  @keyframes raise-cursor { 0% { left: 66%; top: 100%; opacity: 0; } 4% { opacity: 1; } 5% { left: 62%; top: 100%; } 20% { left: 57%; top: 38%; } 26%, 30% { left: 58%; top: 52%; } 50%, 54% { left: 63%; top: 0%; opacity: 1; } 80%, 100% { left: 76%; top: -18%; opacity: 0; } }
+}
+
 /* Work filters: a light-blue tint spreads from the cursor (--ink-x/--ink-y from WorkIndex.tsx) */
 .filter-ink {
   position: absolute; left: var(--ink-x, 50%); top: var(--ink-y, 50%);
