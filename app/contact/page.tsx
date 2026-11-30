@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import Footer from "../components/Footer";
 import Arrow from "../components/Arrow";
+import BuildPiece from "../components/BuildPiece";
 
 const LINKS = [
   {
@@ -53,8 +53,11 @@ const LINKS = [
   },
 ];
 
-function LinkRow({ value, href, description, icon, isLast, delay = 0 }: {
-  value: string; href: string; description: string; icon: React.ReactNode; isLast: boolean; delay?: number;
+// How the cursors build each row
+const ROW_BUILDS = ["shove", "unroll", "carry", "stretch"] as const;
+
+function LinkRow({ value, href, description, icon, isLast }: {
+  value: string; href: string; description: string; icon: React.ReactNode; isLast: boolean;
 }) {
   const [hovered, setHovered] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -66,17 +69,14 @@ function LinkRow({ value, href, description, icon, isLast, delay = 0 }: {
   };
 
   return (
-    <motion.a
+    <a
       href={href}
       className="group"
       target={href.startsWith("mailto:") ? undefined : "_blank"}
       rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
       onClick={copy}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as const }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       style={{
         display: "block",
         borderTop: "1px solid rgba(255,255,255,0.1)",
@@ -103,15 +103,9 @@ function LinkRow({ value, href, description, icon, isLast, delay = 0 }: {
         <Arrow size={22} className="text-white/25 group-hover:text-white/70" />
       </div>
       </div>
-    </motion.a>
+    </a>
   );
 }
-
-const anim = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] as const },
-});
 
 export default function ContactPage() {
 
@@ -126,39 +120,41 @@ export default function ContactPage() {
           backgroundSize: "36px 36px",
         }} />
 
-        <motion.h1 {...anim(0.1)} style={{ color: "#181a18", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.03em", fontSize: "clamp(2rem, 10vw, 9rem)", position: "relative", margin: 0 }}>
+        <BuildPiece id="contact-heading" how="type" className="w-fit">
+        <h1 style={{ color: "#181a18", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.03em", fontSize: "clamp(2rem, 10vw, 9rem)", position: "relative", margin: 0 }}>
           Get in touch.
-        </motion.h1>
+        </h1>
+        </BuildPiece>
       </div>
 
       {/* DARK CARD */}
       <div style={{ backgroundColor: "#2a2c2a", borderRadius: "48px 48px 0 0" }}>
         <div className="px-6 sm:px-10 md:px-16 pt-12 md:pt-16">
 
-          <div style={{ marginBottom: 48 }}>
-            <motion.p {...anim(0.28)} style={{ color: "rgba(255,255,255,0.75)", fontSize: "clamp(1rem, 1.5vw, 1.15rem)", margin: 0 }}>
+          <BuildPiece id="contact-text" how="write" delay={0.3} className="mb-12">
+            <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "clamp(1rem, 1.5vw, 1.15rem)", margin: 0 }}>
               I&apos;m always open to new opportunities, collaborations, or just a good conversation.
-            </motion.p>
-          </div>
+            </p>
+          </BuildPiece>
 
           <div>
             {LINKS.map(({ value, href, description, icon }, i) => (
+              <BuildPiece key={value} id={`contact-${value}`} how={ROW_BUILDS[i]} delay={0.5 + i * 0.25}>
               <LinkRow
-                key={value}
                 value={value}
                 href={href}
                 description={description}
                 icon={icon}
                 isLast={i === LINKS.length - 1}
-                delay={0.35 + i * 0.08}
               />
+              </BuildPiece>
             ))}
           </div>
 
           <div style={{ height: 128 }} />
         </div>
 
-        <Footer />
+        <BuildPiece id="contact-footer" how="raise"><Footer /></BuildPiece>
       </div>
     </main>
   );

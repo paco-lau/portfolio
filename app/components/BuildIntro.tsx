@@ -90,6 +90,9 @@ const css = [
 
   keyframes("build-copy", [[0, "clip-path:inset(0 100% 0 0)"], ...typed.map(([t, p]): [number, string] => [t, `clip-path:inset(0 ${100 - p}% 0 0)`]), [END, "clip-path:inset(0)"]]),
   `.hero-build .build-copy{${run("build-copy", "steps(4)")}}`,
+  // The text caret rides the edge of the typed words, then goes once they're done
+  keyframes("build-caret", [[0, "left:0;opacity:0"], [1.5, "left:0;opacity:0"], [1.51, "left:0;opacity:1"], ...typed.map(([t, p]): [number, string] => [t, `left:${p}%;opacity:1`]), [3.95, "left:100%;opacity:1"], [3.96, "left:100%;opacity:0"]]),
+  `.hero-build .build-caret{display:block;animation:build-caret ${BUILD_MS}ms steps(4) both,caret-blink 0.7s step-end infinite}`,
 
   // Each letter lands as a ghost on the Type cursor's click and turns solid on the Color cursor's
   ...placed.map(([k, t]) => {

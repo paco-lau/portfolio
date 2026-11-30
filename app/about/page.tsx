@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AboutMe from "../components/AboutMe";
+import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
 import { projects } from "../lib/projects";
 
@@ -104,9 +105,12 @@ export default function AboutPage() {
 
       <div className="bg-[#F5F0E8]">
       <div className="bg-[#2a2c2a] rounded-t-[48px]">
-      <section className={`${pad} pt-16 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-14 lg:gap-12`}>
+      <section className={`${pad} pt-16 pb-20`}>
+        {/* eight cursors: one per heading, one per list */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-14 lg:gap-12">
         <div>
-          <h2 className={label}>Education</h2>
+          <div className={label}><BuildPiece id="about-education" how="type" delay={0}><h2>Education</h2></BuildPiece></div>
+          <BuildPiece id="about-education-list" how="unroll" delay={0.4}>
           <div className="py-2">
             <p className={entryTitle}>University of California, Berkeley</p>
             <p className="text-white/60 mt-0.5">B.A. Data Science</p>
@@ -119,27 +123,30 @@ export default function AboutPage() {
             <p className="text-white/60 mt-0.5">Summer Study Abroad</p>
             <p className="text-sm text-white/45 mt-0.5">Jun 2026 - Jul 2026</p>
           </div>
+          </BuildPiece>
 
-          <h2 className={`${label} mt-10`}>Employment</h2>
-          <ul>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul>
+          <div className={`${label} mt-10`}><BuildPiece id="about-employment" how="type" delay={0.5}><h2>Employment</h2></BuildPiece></div>
+          <BuildPiece id="about-employment-list" how="straighten" delay={0.9}><ul>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
         </div>
 
         <div>
-          <h2 className={label}>Experience</h2>
-          <ul>{history.map(e => <Row key={e.title} {...e} />)}</ul>
+          <div className={label}><BuildPiece id="about-experience" how="type" delay={0.2}><h2>Experience</h2></BuildPiece></div>
+          <BuildPiece id="about-experience-list" how="deal" delay={0.6}><ul>{history.map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
         </div>
 
         <div>
-          <h2 className={label}>Campus Involvement</h2>
-          <ul>{[...campus].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul>
+          <div className={label}><BuildPiece id="about-campus" how="type" delay={0.4}><h2>Campus Involvement</h2></BuildPiece></div>
+          <BuildPiece id="about-campus-list" how="stretch" delay={0.8}><ul>{[...campus].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
+        </div>
         </div>
       </section>
 
       <section className={`${pad} pb-16`}>
-        <h2 className={heading}>Skills</h2>
+        <div className={heading}><BuildPiece id="about-skills" how="type"><h2>Skills</h2></BuildPiece></div>
         <div className="flex flex-col">
-          {skills.map(({ group, items }) => (
-            <div key={group} className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
+          {skills.map(({ group, items }, i) => (
+            <BuildPiece key={group} id={group} how="sprinkle" delay={i * 0.12}>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
               <h3 className="font-sans text-sm font-medium text-white/50 sm:w-56 shrink-0 whitespace-nowrap sm:pt-5 sm:pb-3 sm:pr-6 sm:border-r border-white/15">{group}</h3>
               <ul className="flex flex-wrap gap-2 sm:py-3 sm:pl-6">
                 {items.map(s => (
@@ -147,27 +154,30 @@ export default function AboutPage() {
                 ))}
               </ul>
             </div>
+            </BuildPiece>
           ))}
         </div>
       </section>
 
       <section id="coursework" className={`${pad} pb-20`}>
-        <h2 className={heading}>Coursework</h2>
+        <div className={heading}><BuildPiece id="about-coursework" how="type"><h2>Coursework</h2></BuildPiece></div>
         <div className="flex flex-col">
-          {coursework.map(([subject, courses]) => (
-            <div key={subject} className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
+          {coursework.map(([subject, courses], i) => (
+            <BuildPiece key={subject} id={subject} how="shove" delay={i * 0.2}>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
               <h3 className="font-sans text-sm font-medium text-white/50 sm:w-56 shrink-0 whitespace-nowrap sm:pt-4 sm:pb-3 sm:pr-6 sm:border-r border-white/15">{subject}</h3>
               <ul className="sm:py-3 sm:pl-6 space-y-1 text-white/60">
                 {courses.map(([code, name]) => <li key={code}><span className="text-white">{code}</span>&ensp;{name}</li>)}
               </ul>
             </div>
+            </BuildPiece>
           ))}
         </div>
       </section>
-      </div>
-      </div>
 
-      <Footer />
+      <BuildPiece id="about-footer" how="raise"><Footer /></BuildPiece>
+      </div>
+      </div>
     </>
   );
 }

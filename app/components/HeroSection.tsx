@@ -167,7 +167,7 @@ export default function HeroSection() {
         className="absolute font-sans text-[#181a18]/75"
         style={{ left: "3.4vw", right: "3vw", top: "calc(17vh - 2.6rem)", fontSize: "clamp(15px, 1.3vw, 20px)", lineHeight: 1.3 }}
       >
-        <span className="build-copy inline-block">I design products and find patterns in data.</span>
+        <span className="relative inline-block"><span className="build-copy inline-block">I design products and find patterns in data.</span><span className="caret build-caret" aria-hidden="true" /></span>
       </p>
 
       {/* Name drawn twice: dark above the cut, cream where it enters the photo */}

@@ -116,6 +116,10 @@ html.custom-cursor * {
 .build-frame { display: none; position: absolute; right: 0; bottom: 0; border: 2px dashed #7EC8E3; background: rgba(126, 200, 227, 0.18); }
 @media (prefers-reduced-motion: no-preference) { .build-frame { display: block; } }
 
+/* The blinking text caret at the edge of anything being typed */
+.caret { display: none; position: absolute; top: 4%; bottom: 4%; left: 0; width: max(2px, 0.05em); margin-left: 2px; background: #7EC8E3; }
+@keyframes caret-blink { 50% { background: transparent; } }
+
 /* Build-on-scroll pieces (BuildPiece.tsx): content and cursor share keyframe times and easing, so they stay together.
    Names are set only under .piece-building: a name set earlier would run at 0s and never replay */
 .piece-agents { display: none; position: absolute; inset: 0; z-index: 20; pointer-events: none; }
@@ -129,6 +133,8 @@ html.custom-cursor * {
   .piece-building.piece-type .piece-content { animation-name: type-text; animation-timing-function: steps(3); }
   .piece-building.piece-type .piece-cursor { animation-name: type-cursor; }
   @keyframes type-text { 0%, 22% { clip-path: inset(-20% 100% -20% 0); } 32% { clip-path: inset(-20% 78% -20% 0); } 36%, 42% { clip-path: inset(-20% 70% -20% 0); } 56% { clip-path: inset(-20% 41% -20% 0); } 60%, 70% { clip-path: inset(-20% 34% -20% 0); } 84% { clip-path: inset(-20% 6% -20% 0); } 90%, 100% { clip-path: inset(-20%); } }
+  .piece-building.piece-type .caret { display: block; width: 4px; animation: type-caret 2.2s steps(3) var(--delay) both, caret-blink 0.5s step-end infinite; }
+  @keyframes type-caret { 0%, 20% { left: 0; opacity: 0; } 20.1%, 22% { left: 0; opacity: 1; } 32% { left: 22%; } 36%, 42% { left: 30%; } 56% { left: 59%; } 60%, 70% { left: 66%; } 84% { left: 94%; } 90%, 100% { left: 100%; opacity: 1; } }
   @keyframes type-cursor { 0% { left: 14%; top: -80px; opacity: 0; } 12% { opacity: 1; } 18% { left: 1%; top: 45%; scale: 1; } 20% { scale: 0.78; } 23% { left: 1%; top: 45%; scale: 1; } 40% { left: 5%; top: 125%; } 80% { left: 4%; top: 118%; opacity: 1; } 100% { left: -4%; top: 200%; opacity: 0; } }
 
   /* carry: two cursors haul it in crooked, swing past, and set it down (whole layer moves, cursors included) */
@@ -169,6 +175,92 @@ html.custom-cursor * {
   .piece-building.piece-raise .piece-cursor { animation-name: raise-cursor; }
   @keyframes raise-box { 0%, 5% { clip-path: inset(100% 0 0 0); } 20% { clip-path: inset(38% 0 0 0); } 26%, 30% { clip-path: inset(52% 0 0 0); } 50%, 100% { clip-path: inset(0); } }
   @keyframes raise-cursor { 0% { left: 66%; top: 100%; opacity: 0; } 4% { opacity: 1; } 5% { left: 62%; top: 100%; } 20% { left: 57%; top: 38%; } 26%, 30% { left: 58%; top: 52%; } 50%, 54% { left: 63%; top: 0%; opacity: 1; } 80%, 100% { left: 76%; top: -18%; opacity: 0; } }
+
+  /* draw: a line drawn left to right in one stroke, with a hesitation */
+  .piece-building.piece-draw .piece-content { animation-name: draw-box; }
+  .piece-building.piece-draw .piece-cursor { animation-name: draw-cursor; }
+  @keyframes draw-box { 0%, 20% { clip-path: inset(0 100% 0 0); } 45% { clip-path: inset(0 46% 0 0); } 50% { clip-path: inset(0 42% 0 0); } 75%, 100% { clip-path: inset(0); } }
+  @keyframes draw-cursor { 0% { left: -8%; top: 120px; opacity: 0; } 12% { opacity: 1; } 20% { left: 0%; top: 0; } 45% { left: 54%; top: 0; } 50% { left: 58%; top: 0; } 75% { left: 100%; top: 0; opacity: 1; } 100% { left: 112%; top: -70px; opacity: 0; } }
+
+  /* write: the cursor sweeps side to side down the text, a few lines at a time */
+  .piece-building.piece-write .piece-content { animation-name: write-box; animation-timing-function: linear; }
+  .piece-building.piece-write .piece-cursor { animation-name: write-cursor; animation-timing-function: ease-in-out; }
+  @keyframes write-box { 0%, 12% { clip-path: inset(0 0 100% 0); } 28% { clip-path: inset(0 0 76% 0); } 34% { clip-path: inset(0 0 74% 0); } 50% { clip-path: inset(0 0 44% 0); } 56% { clip-path: inset(0 0 42% 0); } 80%, 100% { clip-path: inset(0); } }
+  @keyframes write-cursor { 0% { left: -10%; top: 30%; opacity: 0; } 10% { opacity: 1; } 12% { left: 1%; top: 0%; } 20% { left: 72%; top: 13%; } 28% { left: 6%; top: 24%; } 34% { left: 9%; top: 26%; } 42% { left: 80%; top: 41%; } 50% { left: 4%; top: 56%; } 56% { left: 8%; top: 58%; } 68% { left: 76%; top: 80%; } 80% { left: 30%; top: 100%; opacity: 1; } 100% { left: 36%; top: 125%; opacity: 0; } }
+
+  /* toss: three cursors each fling in a photo, which lands crooked and settles (each cursor rides its photo) */
+  .piece-building.piece-toss .piece-content { animation-name: hold; }
+  .piece-building.piece-toss .piece-content > div > * { animation: toss 1.4s cubic-bezier(0.3, 0.2, 0.2, 1) var(--delay) both; }
+  .piece-building.piece-toss .piece-cursor { left: 20%; top: 40%; animation: toss 1.4s cubic-bezier(0.3, 0.2, 0.2, 1) var(--delay) both, let-go 2.2s linear var(--delay) both; }
+  .piece-building.piece-toss .piece-content > div > :nth-child(1), .piece-building.piece-toss .piece-cursor:nth-child(1) { --x: 40vw; --y: -240px; --r: 22deg; }
+  .piece-building.piece-toss .piece-content > div > :nth-child(2), .piece-building.piece-toss .piece-cursor:nth-child(2) { --x: -60vw; --y: 160px; --r: -18deg; animation-delay: calc(var(--delay) + 0.25s); }
+  .piece-building.piece-toss .piece-content > div > :nth-child(3), .piece-building.piece-toss .piece-cursor:nth-child(3) { --x: 30vw; --y: 80vh; --r: 14deg; animation-delay: calc(var(--delay) + 0.5s); }
+  .piece-building.piece-toss .piece-cursor { rotate: none !important; }
+  .piece-building.piece-toss .piece-cursor:nth-child(1) { left: 78%; top: 20%; }
+  .piece-building.piece-toss .piece-cursor:nth-child(3) { left: 70%; top: 72%; }
+  @keyframes hold { 0% { opacity: 0; } 6%, 100% { opacity: 1; } }
+  @keyframes toss { 0% { translate: var(--x) var(--y); rotate: var(--r); } 62% { translate: -10px -8px; rotate: -4deg; } 80% { translate: 4px 2px; rotate: 1.5deg; } 100% { translate: 0 0; rotate: 0deg; } }
+  @keyframes let-go { 0%, 62% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translate(50px, 70px); } }
+
+  /* unroll: pulled down by its bottom edge like a scroll, let go too early once, then all the way */
+  .piece-building.piece-unroll .piece-content { animation-name: unroll-box; }
+  .piece-building.piece-unroll .piece-cursor { animation-name: unroll-cursor; }
+  @keyframes unroll-box { 0%, 12% { clip-path: inset(0 0 100% 0); } 36% { clip-path: inset(0 0 48% 0); } 44%, 48% { clip-path: inset(0 0 60% 0); } 78%, 100% { clip-path: inset(0); } }
+  @keyframes unroll-cursor { 0% { left: 70%; top: -40px; opacity: 0; } 8% { opacity: 1; } 12% { left: 46%; top: 0%; } 36% { left: 53%; top: 52%; } 44%, 48% { left: 51%; top: 40%; } 78% { left: 57%; top: 100%; opacity: 1; } 100% { left: 82%; top: 106%; opacity: 0; } }
+
+  /* deal: entries flicked into place one by one, the cursor hopping down the list */
+  .piece-building.piece-deal .piece-content { animation-name: hold; }
+  .piece-building.piece-deal li { animation: deal 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) calc(var(--delay) + 0.2s + var(--n, 0) * 0.17s) both; }
+  .piece-building.piece-deal .piece-cursor { animation-name: deal-cursor; }
+  .piece-deal li:nth-child(2) { --n: 1; } .piece-deal li:nth-child(3) { --n: 2; } .piece-deal li:nth-child(4) { --n: 3; } .piece-deal li:nth-child(5) { --n: 4; }
+  .piece-deal li:nth-child(6) { --n: 5; } .piece-deal li:nth-child(7) { --n: 6; } .piece-deal li:nth-child(n + 8) { --n: 7; }
+  @keyframes deal { 0% { translate: 110px -34px; rotate: 7deg; opacity: 0; } 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }
+  @keyframes deal-cursor { 0% { left: 100%; top: -30px; opacity: 0; } 8% { opacity: 1; } 18% { left: 34%; top: 14%; } 26% { left: 60%; top: 27%; } 34% { left: 30%; top: 38%; } 42% { left: 63%; top: 50%; } 50% { left: 36%; top: 61%; } 58% { left: 58%; top: 73%; } 66% { left: 33%; top: 84%; } 76% { left: 48%; top: 95%; opacity: 1; } 100% { left: 90%; top: 106%; opacity: 0; } }
+
+  /* Frame around a title: a design tool's selection box (design) or a viewfinder (shoot); <i> = its corners */
+  .piece-frame { position: absolute; inset: 0; margin: -6px -14px calc(-1 * clamp(8px, 1.6vw, 24px)); }
+  .piece-frame i { position: absolute; }
+  .piece-frame i:nth-child(-n + 2) { top: 0; } .piece-frame i:nth-child(n + 3) { bottom: 0; }
+  .piece-frame i:nth-child(odd) { left: 0; } .piece-frame i:nth-child(even) { right: 0; }
+  .piece-building .piece-frame { animation: 2.2s cubic-bezier(0.5, 0.05, 0.2, 1) var(--delay) both; }
+
+  /* design: a selection box is dragged out over an outlined title, then one click fills it with color */
+  .piece-design .piece-frame { border: 2px solid #7EC8E3; }
+  .piece-design .piece-frame i { width: 10px; height: 10px; margin: -6px; background: #F5F0E8; border: 2px solid #7EC8E3; }
+  .piece-building.piece-design .piece-content { animation-name: design-box; }
+  .piece-building.piece-design .piece-content > * { animation: design-fill 2.2s linear var(--delay) both; -webkit-text-stroke: 2px #7EC8E3; paint-order: stroke fill; }
+  .piece-building.piece-design .piece-frame { animation-name: design-frame; }
+  .piece-building.piece-design .piece-cursor { animation-name: design-cursor; }
+  @keyframes design-box { 0%, 14% { clip-path: inset(0 100% 100% 0); } 28% { clip-path: inset(0 45% 60% -5%); } 33% { clip-path: inset(0 41% 52% -5%); } 46% { clip-path: inset(-20% -5% -20% -5%); } 100% { clip-path: inset(-20% -5%); } }
+  @keyframes design-fill { 0%, 64% { color: #F5F0E8; -webkit-text-stroke-color: #7EC8E3; } 72%, 100% { color: #181a18; -webkit-text-stroke-color: transparent; } }
+  @keyframes design-frame { 0%, 13% { right: 100%; bottom: 100%; opacity: 0; } 14% { right: 100%; bottom: 100%; opacity: 1; } 28% { right: 45%; bottom: 60%; } 33% { right: 41%; bottom: 52%; } 46% { right: 0; bottom: 0; } 86% { right: 0; bottom: 0; opacity: 1; } 94%, 100% { right: 0; bottom: 0; opacity: 0; } }
+  @keyframes design-cursor { 0% { left: -20%; top: -60%; opacity: 0; scale: 1; } 8% { opacity: 1; } 12%, 14% { left: -14px; top: -6px; } 28% { left: 55%; top: 40%; } 33% { left: 59%; top: 48%; } 46%, 50% { left: calc(100% + 14px); top: calc(100% + clamp(8px, 1.6vw, 24px)); scale: 1; } 61% { left: 52%; top: 55%; scale: 1; } 64% { left: 52%; top: 55%; scale: 0.7; } 68% { left: 52%; top: 55%; scale: 1; } 80% { left: 56%; top: 62%; opacity: 1; } 100% { left: 120%; top: 120%; opacity: 0; scale: 1; } }
+
+  /* shoot: viewfinder brackets close in while the focus hunts, lock blue, then the shutter blinks */
+  .piece-shoot .piece-frame i { width: 26px; height: 26px; border: 0 solid currentColor; }
+  .piece-shoot .piece-frame i:nth-child(-n + 2) { border-top-width: 4px; } .piece-shoot .piece-frame i:nth-child(n + 3) { border-bottom-width: 4px; }
+  .piece-shoot .piece-frame i:nth-child(odd) { border-left-width: 4px; } .piece-shoot .piece-frame i:nth-child(even) { border-right-width: 4px; }
+  .piece-building.piece-shoot .piece-content { animation-name: shoot-focus; animation-timing-function: ease-in-out; }
+  .piece-building.piece-shoot .piece-frame { animation-name: shoot-frame; }
+  .piece-building.piece-shoot .piece-cursor { animation-name: shoot-cursor; }
+  @keyframes shoot-focus { 0%, 8% { opacity: 0; filter: blur(26px); } 20% { opacity: 1; filter: blur(22px); } 36% { filter: blur(3px); } 46% { filter: blur(12px); } 58%, 100% { opacity: 1; filter: blur(0); } }
+  @keyframes shoot-frame { 0% { inset: -30% -12%; opacity: 0; color: #181a18; } 12% { opacity: 1; } 36% { inset: 2% 1%; } 46% { inset: -8% -2%; } 58% { inset: 0; color: #181a18; } 60%, 68% { color: #7EC8E3; background: transparent; } 69%, 73% { inset: 0; color: #7EC8E3; background: #181a18; } 80% { background: transparent; } 86% { inset: 0; opacity: 1; } 100% { inset: -10% -3%; color: #7EC8E3; background: transparent; opacity: 0; } }
+  @keyframes shoot-cursor { 0% { left: 112%; top: 160%; opacity: 0; scale: 1; } 12% { opacity: 1; } 30% { left: 57%; top: 62%; } 64% { left: 54%; top: 52%; scale: 1; } 68% { left: 54%; top: 52%; scale: 0.7; } 72% { left: 54%; top: 52%; scale: 1; opacity: 1; } 100% { left: 112%; top: -30%; opacity: 0; scale: 1; } }
+
+  /* sprinkle: pills pop in left to right as the cursor runs along the row */
+  .piece-building.piece-sprinkle .piece-content { animation-name: hold; }
+  .piece-building.piece-sprinkle li { animation: sprinkle 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--delay) + 0.2s + var(--n, 0) * 0.13s) both; }
+  .piece-building.piece-sprinkle .piece-cursor { animation-name: sprinkle-cursor; animation-timing-function: ease-in-out; }
+  .piece-sprinkle li:nth-child(2) { --n: 1; } .piece-sprinkle li:nth-child(3) { --n: 2; } .piece-sprinkle li:nth-child(4) { --n: 3; } .piece-sprinkle li:nth-child(5) { --n: 4; }
+  .piece-sprinkle li:nth-child(6) { --n: 5; } .piece-sprinkle li:nth-child(7) { --n: 6; } .piece-sprinkle li:nth-child(8) { --n: 7; } .piece-sprinkle li:nth-child(n + 9) { --n: 8; }
+  @keyframes sprinkle { 0% { scale: 0; rotate: -14deg; } 100% { scale: 1; rotate: 0deg; } }
+  @keyframes sprinkle-cursor { 0% { left: 4%; top: 190%; opacity: 0; } 9% { opacity: 1; } 12% { left: 24%; top: 55%; } 24% { left: 37%; top: 35%; } 30% { left: 40%; top: 62%; } 44% { left: 58%; top: 40%; } 50% { left: 61%; top: 65%; } 66% { left: 80%; top: 48%; opacity: 1; } 90%, 100% { left: 94%; top: -60%; opacity: 0; } }
+
+  /* shove: pushed in from the right in two goes, a bit too far, then eased back (the cursor rides along) */
+  .piece-building.piece-shove > * { animation-name: shove !important; }
+  .piece-building.piece-shove .piece-cursor { left: 60%; top: 40%; animation-name: shove-cursor; }
+  @keyframes shove { 0% { translate: 80vw 0; } 36% { translate: 26vw 0; } 46% { translate: 24vw 0; } 72% { translate: -16px 0; } 86%, 100% { translate: 0 0; } }
+  @keyframes shove-cursor { 0%, 36% { translate: 0 0; } 46% { translate: 14px 8px; } 54%, 86% { translate: 0 0; opacity: 1; } 100% { translate: 90px 40px; opacity: 0; } }
 }
 
 /* Work filters: a light-blue tint spreads from the cursor (--ink-x/--ink-y from WorkIndex.tsx) */
