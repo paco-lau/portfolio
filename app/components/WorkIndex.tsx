@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import BuildPiece from "./BuildPiece";
 import Footer from "./Footer";
 import ProjectGridCard from "./ProjectGridCard";
 import type { Project } from "../lib/projects";
@@ -44,15 +45,14 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
           }}
         />
-        <motion.h1
+        <BuildPiece id={`title-${title}`} how={title === "Design" ? "design" : "type"} className="w-fit">
+        <h1
           className="font-bold text-[#181a18]"
           style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1 }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease }}
         >
           {title}
-        </motion.h1>
+        </h1>
+        </BuildPiece>
 
         {/* Category filters */}
         <motion.div

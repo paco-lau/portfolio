@@ -91,7 +91,7 @@ export default function ProjectsCard() {
         minHeight: "100vh",
       }}
     >
-      <BuildPiece id="heading" how="type">
+      <BuildPiece id="heading" how="type" className="w-fit">
       <h2
         ref={headingRef}
         className="font-bold text-white mb-10 whitespace-nowrap"

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import BuildPiece from "./BuildPiece";
 
 /* Overlapping, slightly rotated photos — shared by the desktop and mobile layouts. */
 const collage = (
@@ -37,6 +38,7 @@ export default function AboutImages() {
   if (breakpoint === "tablet") {
     return (
       <div className="flex-shrink-0" style={{ width: "32%", marginTop: "0.5rem" }}>
+        <BuildPiece id="about-photos" how="toss" delay={0.3} className="w-full">
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
           <div className="rounded-xl overflow-hidden" style={{ aspectRatio: "3/4", boxShadow: "0 4px 14px rgba(0,0,0,0.45)" }}>
             <Image src="/about-me-pic.jpg" alt="Paco Lau" width={200} height={267} className="object-cover w-full h-full" />
@@ -45,6 +47,7 @@ export default function AboutImages() {
             <Image src="/about-me-pic-2.jpg" alt="Paco Lau" width={200} height={267} className="object-cover w-full h-full" />
           </div>
         </div>
+        </BuildPiece>
       </div>
     );
   }
@@ -53,9 +56,11 @@ export default function AboutImages() {
   if (breakpoint === "desktop") {
     return (
       <div className="flex-shrink-0 -mt-12" style={{ width: "48%", display: "flex", justifyContent: "center", paddingLeft: "5%" }}>
+        <BuildPiece id="about-photos" how="toss" delay={0.3} className="w-full">
         <div className="relative" style={{ width: "100%", aspectRatio: "576 / 630" }}>
           {collage}
         </div>
+        </BuildPiece>
       </div>
     );
   }
@@ -63,9 +68,11 @@ export default function AboutImages() {
   /* ── Mobile: overlapping absolute layout ── */
   return (
     <div className="mt-4" style={{ width: "100%", display: "flex", justifyContent: "center", paddingLeft: "5%" }}>
-      <div className="relative about-images-mobile" style={{ width: "88%", aspectRatio: "576 / 630" }}>
+      <BuildPiece id="about-photos" how="toss" delay={0.3} className="w-full">
+      <div className="relative about-images-mobile mx-auto" style={{ width: "88%", aspectRatio: "576 / 630" }}>
         {collage}
       </div>
+      </BuildPiece>
     </div>
   );
 }

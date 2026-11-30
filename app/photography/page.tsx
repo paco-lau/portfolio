@@ -2,6 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import Link from "next/link";
+import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
 import { useRef } from "react";
 import ThreeDoors from "../components/photography/ThreeDoors";
@@ -74,16 +75,15 @@ export default function PhotographyPage() {
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
           }}
         />
-        <motion.h1
+        <BuildPiece id="title-photography" how="shoot" className="w-fit">
+        <h1
           className="font-bold text-[#181a18]"
           // marginBottom offsets the empty space above the capitals so the gaps above and below look equal
           style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1, marginBottom: "0.18em" }}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease }}
         >
           Photography
-        </motion.h1>
+        </h1>
+        </BuildPiece>
       </section>
 
       <ThreeDoors />
