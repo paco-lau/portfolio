@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import Footer from "./Footer";
 
@@ -10,6 +9,7 @@ import grad26Banner from "../../assets/photography/grad-26-banner.jpg";
 import { projects as allProjects, DATA_FILTERS, DESIGN_CATEGORIES } from "../lib/projects";
 import Arrow from "./Arrow";
 import HoverCard from "./HoverCard";
+import BuildPiece from "./BuildPiece";
 import CtaButton from "./CtaButton";
 
 // The projects pinned on the Data and Design pages, pulled from the shared list so dates
@@ -33,15 +33,12 @@ const projects = [
   },
 ];
 
-const ease = [0.22, 1, 0.36, 1] as const;
+// How the cursors build each card
+const CARD_BUILDS = ["carry", "stretch", "focus"] as const;
 
 function CTASection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-
   return (
     <div
-      ref={ref}
       className="relative flex flex-col items-center gap-6 text-center py-20 overflow-hidden -mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16"
       style={{ backgroundColor: "#F5F0E8", marginTop: "5rem", marginBottom: "-5rem" }}
     >
@@ -52,23 +49,18 @@ function CTASection() {
           backgroundSize: "36px 36px",
         }}
       />
-      <motion.p
+      <BuildPiece id="cta" how="straighten">
+      <p
         className="relative font-bold"
         style={{ color: "#181a18", fontSize: "clamp(2rem, 4.5vw, 4rem)", lineHeight: 1.1 }}
-        initial={{ opacity: 0, y: 24 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 1.1, ease }}
       >
         Impressed?{" "}
         <span style={{ color: "#7EC8E3" }}>Let&apos;s talk.</span>
-      </motion.p>
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 1.1, delay: 0.2, ease }}
-      >
+      </p>
+      </BuildPiece>
+      <BuildPiece id="cta-button" how="pop">
         <CtaButton href="/contact">Get in touch</CtaButton>
-      </motion.div>
+      </BuildPiece>
     </div>
   );
 }
@@ -99,6 +91,7 @@ export default function ProjectsCard() {
         minHeight: "100vh",
       }}
     >
+      <BuildPiece id="heading" how="type">
       <h2
         ref={headingRef}
         className="font-bold text-white mb-10 whitespace-nowrap"
@@ -119,16 +112,11 @@ export default function ProjectsCard() {
         </span>
         :
       </h2>
+      </BuildPiece>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
         {projects.map(({ num, title, sub, gradient, banner, categories, current, discipline, more }, i) => (
-          <motion.div
-            key={num}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.2 }}
-            transition={{ duration: 1.1, delay: i * 0.18, ease: [0.22, 1, 0.36, 1] }}
-          >
+          <BuildPiece key={num} id={num} how={CARD_BUILDS[i]} delay={i * 0.35}>
           <HoverCard>
             {/* radius 24 = badge pill radius (~12) + its 12px inset, so the corners nest */}
             <Link
@@ -179,7 +167,7 @@ export default function ProjectsCard() {
           <Link href={more.href} className="group flex w-fit ml-auto mr-1 items-center gap-2 mt-4 text-sm text-[#7EC8E3] hover:text-white transition-colors">
             {more.label} <Arrow />
           </Link>
-          </motion.div>
+          </BuildPiece>
         ))}
       </div>
 
@@ -188,7 +176,7 @@ export default function ProjectsCard() {
 
       {/* Footer */}
       <div className="-mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
-        <Footer />
+        <BuildPiece id="footer" how="raise"><Footer /></BuildPiece>
       </div>
     </div>
   );

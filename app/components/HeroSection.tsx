@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import BuildIntro, { BUILD_MS } from "./BuildIntro";
 import harbour from "../../assets/photography/urban-landscape/urbanland-victoriaharbor-main.jpg";
 import tokyo from "../../assets/photography/urban-landscape/urbanland-tokyoskytree.jpg";
 import pointReyes from "../../assets/photography/urban-landscape/urbanland-pointreyes.jpg";
@@ -25,6 +26,9 @@ const PHOTO_LEFT = "4.4vw";
 const NAME = "Paco Lau";
 const BASE = 800, PEAK = 200;
 
+// The build intro plays once per page load, not on every return to the homepage
+let built = false;
+
 const nameStyle: React.CSSProperties = {
   position: "absolute", left: "3vw", top: "17vh", fontSize: "24vw",
   lineHeight: 0.8, letterSpacing: "-0.065em", fontWeight: 800, whiteSpace: "nowrap",
@@ -37,6 +41,15 @@ export default function HeroSection() {
   const [animate, setAnimate] = useState(true);
   const current = slides[i % slides.length];
   const [visible, setVisible] = useState(true);
+  const [building, setBuilding] = useState(!built);
+
+  // Runs to the end even if the visitor scrolls away
+  useEffect(() => {
+    if (!building) return;
+    const t = setTimeout(() => { built = true; setBuilding(false); }, BUILD_MS);
+    return () => clearTimeout(t);
+  }, [building]);
+
   // Each letter is drawn in both name layers; [dark, cream] spans per letter
   const letters = useRef<HTMLSpanElement[][]>(NAME.split("").map(() => []));
 
@@ -82,7 +95,7 @@ export default function HeroSection() {
   }, []);
 
   const name = (layer: number) => NAME.split("").map((c, k) => (
-    <span key={k} ref={el => { if (el) letters.current[k][layer] = el; }}>{c}</span>
+    <span key={k} className="build-letter" ref={el => { if (el) letters.current[k][layer] = el; }}>{c}</span>
   ));
 
   // Pause while the tab is hidden or Recent Works has scrolled fully over the pinned hero
@@ -101,17 +114,19 @@ export default function HeroSection() {
   }, []);
 
   useEffect(() => {
-    if (!visible || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!visible || building || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => { setAnimate(true); setI(n => n + 1); }, INTERVAL);
     return () => clearTimeout(t);
-  }, [i, visible]);
+  }, [i, visible, building]);
 
   // After sliding onto the copy of slide 0, jump back to the real one without animating
   const onSlid = () => { if (i === slides.length) { setAnimate(false); setI(0); } };
 
   return (
+    <>
+    {building && <BuildIntro />}
     <section
-      className="h-screen sticky top-0 overflow-hidden"
+      className={`h-screen sticky top-0 overflow-hidden ${building ? "hero-build" : ""}`}
       style={{
         backgroundColor: "#F5F0E8",
         backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)",
@@ -119,9 +134,11 @@ export default function HeroSection() {
         zIndex: 1, // Recent Works (z 10) slides over it
       }}
     >
+      {building && <div className="build-frame" style={{ left: PHOTO_LEFT, top: CUT }} />}
+
       {/* Photo carousel: from under the P to the right edge and the bottom */}
       <div
-        className="absolute right-0 bottom-0 overflow-hidden"
+        className="build-photo absolute right-0 bottom-0 overflow-hidden"
         style={{ left: PHOTO_LEFT, top: CUT }}
       >
         <div
@@ -138,7 +155,7 @@ export default function HeroSection() {
 
         <div className="absolute left-[2vw] right-[2.5vw] bottom-[3.5vh] flex items-center justify-between text-[#F5F0E8]">
           {/* editorial caption: a thin rule, then the place */}
-          <span className="font-sans flex items-center gap-3 text-[14px] tracking-[0.01em]" style={{ color: "rgba(245,240,232,0.88)" }}>
+          <span className="build-caption font-sans flex items-center gap-3 text-[14px] tracking-[0.01em]" style={{ color: "rgba(245,240,232,0.88)" }}>
             <span aria-hidden="true" className="block w-10 h-px bg-current" />
             {current.caption}
           </span>
@@ -150,16 +167,17 @@ export default function HeroSection() {
         className="absolute font-sans text-[#181a18]/75"
         style={{ left: "3.4vw", right: "3vw", top: "calc(17vh - 2.6rem)", fontSize: "clamp(15px, 1.3vw, 20px)", lineHeight: 1.3 }}
       >
-        I design products and find patterns in data.
+        <span className="build-copy inline-block">I design products and find patterns in data.</span>
       </p>
 
       {/* Name drawn twice: dark above the cut, cream where it enters the photo */}
       <div className="absolute inset-0 pointer-events-none" style={{ clipPath: `inset(0 0 calc(100% - ${CUT}) 0)` }}>
-        <h1 className="font-sans text-[#181a18] select-none" style={nameStyle} aria-label={NAME}>{name(0)}</h1>
+        <h1 className="font-sans text-[#181a18] select-none" style={{ ...nameStyle, "--ink": "24 26 24" } as React.CSSProperties} aria-label={NAME}>{name(0)}</h1>
       </div>
       <div className="absolute inset-0 pointer-events-none" style={{ clipPath: `inset(${CUT} 0 0 ${PHOTO_LEFT})` }} aria-hidden="true">
-        <p className="font-sans text-[#F5F0E8] select-none" style={nameStyle}>{name(1)}</p>
+        <p className="font-sans text-[#F5F0E8] select-none" style={{ ...nameStyle, "--ink": "245 240 232" } as React.CSSProperties}>{name(1)}</p>
       </div>
     </section>
+    </>
   );
 }
