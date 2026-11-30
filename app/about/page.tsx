@@ -23,7 +23,7 @@ const experience: Record<string, [company: string, what: string]> = {
   "11": ["Healthcare Fraud Detection", "Medicare Claims Risk Modeling"],
   "02": ["Global Inheritance", "Brand & Website Redesign"],
   "03": ["GoTourGlobal", "Mobile App"],
-  "05": ["Mozilla, Firefox", "Adaptive Performance Extension"],
+  "05": ["Mozilla Firefox", "Adaptive Performance Extension"],
   "06": ["Mill Pond Research", "Brand & Website Redesign"],
 };
 
