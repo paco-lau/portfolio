@@ -43,7 +43,7 @@ export default function SSLCaseStudyPage() {
 
       <CaseStudyHero
         github="https://github.com/ML-for-AGO-All-Sky-Imager"
-        badge={"Space Sciences Lab | Sep 2026 - Current"}
+        badge={"Space Sciences Lab | Sep 2026 - Dec 2026"}
         title="Auroral Image Classification"
         role="Data Science Researcher, Temporal Models"
         team={["1 Mentor", "1 Senior Data Science Researcher", "7 Data Science Researchers"]}

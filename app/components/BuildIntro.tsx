@@ -102,15 +102,19 @@ const css = [
   }),
 ].join("\n");
 
-export function AgentCursor({ blue }: { blue: boolean }) {
+// Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
+const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
+
+export function AgentCursor({ turn }: { turn: number }) {
+  const [fill, stroke] = STYLES[turn % STYLES.length];
   return (
-    <svg viewBox="0 0 20 20" width="22" height="22"><path d="M2 1l5.5 16 2.6-6.4L17 8z" fill={blue ? "#7EC8E3" : "#181a18"} stroke="#F5F0E8" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+    <svg viewBox="0 0 20 20" width="46" height="46"><path d="M2 1l5.5 16 2.6-6.4L17 8z" fill={fill} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" /></svg>
   );
 }
 
 const cursor = (i: number) => (
   <span key={i} className={`agent agent${i}`}>
-    <span className="block"><AgentCursor blue={i % 2 === 1} /></span>
+    <span className="block"><AgentCursor turn={i} /></span>
   </span>
 );
 

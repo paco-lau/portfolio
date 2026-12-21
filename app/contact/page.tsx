@@ -53,9 +53,6 @@ const LINKS = [
   },
 ];
 
-// How the cursors build each row
-const ROW_BUILDS = ["shove", "unroll", "carry", "stretch"] as const;
-
 function LinkRow({ value, href, description, icon, isLast }: {
   value: string; href: string; description: string; icon: React.ReactNode; isLast: boolean;
 }) {
@@ -107,6 +104,7 @@ function LinkRow({ value, href, description, icon, isLast }: {
   );
 }
 
+// Only the heading gets a cursor; everything is in place by 1.5s
 export default function ContactPage() {
 
   return (
@@ -131,7 +129,7 @@ export default function ContactPage() {
       <div style={{ backgroundColor: "#2a2c2a", borderRadius: "48px 48px 0 0" }}>
         <div className="px-6 sm:px-10 md:px-16 pt-12 md:pt-16">
 
-          <BuildPiece id="contact-text" how="write" delay={0.3} className="mb-12">
+          <BuildPiece id="contact-text" how="write" delay={0.4} duration={0.7} cursor={false} className="mb-12">
             <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "clamp(1rem, 1.5vw, 1.15rem)", margin: 0 }}>
               I&apos;m always open to new opportunities, collaborations, or just a good conversation.
             </p>
@@ -139,7 +137,7 @@ export default function ContactPage() {
 
           <div>
             {LINKS.map(({ value, href, description, icon }, i) => (
-              <BuildPiece key={value} id={`contact-${value}`} how={ROW_BUILDS[i]} delay={0.5 + i * 0.25}>
+              <BuildPiece key={value} id={`contact-${value}`} how="fold" delay={0.6 + i * 0.1} duration={0.6} cursor={false}>
               <LinkRow
                 value={value}
                 href={href}
@@ -154,7 +152,7 @@ export default function ContactPage() {
           <div style={{ height: 128 }} />
         </div>
 
-        <BuildPiece id="contact-footer" how="raise"><Footer /></BuildPiece>
+        <Footer />
       </div>
     </main>
   );
