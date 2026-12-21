@@ -22,7 +22,7 @@ export default function Cursor() {
     const show = (on: boolean) => { visible = on; ring.current?.style.setProperty("opacity", on ? "1" : "0"); };
 
     // Fading trail: recent pointer positions drawn as a tapering light-blue line on a full-screen canvas
-    const LIFE = 150; // ms a point stays on screen
+    const LIFE = 80; // ms a point stays on screen
     const ctx = trail.current!.getContext("2d")!;
     let points: { x: number; y: number; t: number }[] = [];
     const fit = () => {

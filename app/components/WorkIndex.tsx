@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import Image, { type StaticImageData } from "next/image";
 import BuildPiece from "./BuildPiece";
 import Footer from "./Footer";
 import ProjectGridCard from "./ProjectGridCard";
@@ -17,8 +18,10 @@ const inkFrom = (e: React.MouseEvent<HTMLElement>) => {
 };
 
 /** Title + category filters + project grid, shared by the Design and Data pages. */
-export default function WorkIndex({ title, items, categories, emptyText, pinned }: {
+export default function WorkIndex({ title, drawing, items, categories, emptyText, pinned }: {
   title: string;
+  /** cartoon of me standing on the filters */
+  drawing: { src: StaticImageData; alt: string };
   items: Project[];
   /** num of the project to show first, with the Featured badge, on this page */
   pinned: string;
@@ -34,7 +37,7 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
   return (
     <>
       {/* Hero */}
-      <section className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-28 pb-6 relative overflow-hidden">
+      <section className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-28 pb-6 relative overflow-x-clip">
         {/* Dot grid */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -45,6 +48,7 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
           }}
         />
+        <div className="relative">
         <BuildPiece id={`title-${title}`} how={title === "Design" ? "design" : "type"} className="w-fit">
         <h1
           className="font-bold text-[#181a18]"
@@ -53,6 +57,20 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
           {title}
         </h1>
         </BuildPiece>
+
+        {/* Exactly where the drawing on Photography stands: hops up from behind the project cards, which cover his legs (cards start 125px
+            below the heading). From 1640 to 1980px he is at the gap between two cards, so his legs are clipped there.
+            Where the filters may wrap under him (below lg), he stands on them instead */}
+        <div className="absolute right-0 -bottom-10 max-lg:[clip-path:inset(-3rem_-3rem_0)] lg:right-auto lg:left-[min(71.7vw,1033px)] lg:-bottom-[105px] lg:translate-y-1/5 min-[1640px]:max-[1980px]:[clip-path:inset(-3rem_-3rem_calc(20%-20px))]">
+          <BuildPiece id={`cast-${title}`} how="hop" delay={0.8} duration={1} cursor={false}>
+            <div>
+              <div className="cast">
+                <Image {...drawing} alt={drawing.alt} loading="eager" sizes="(min-width: 1024px) 275px, 130px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
+              </div>
+            </div>
+          </BuildPiece>
+        </div>
+        </div>
 
         {/* Category filters */}
         <motion.div
@@ -80,10 +98,10 @@ export default function WorkIndex({ title, items, categories, emptyText, pinned 
 
       {/* Projects grid */}
       <div className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-6 pb-32" style={{ minHeight: "60vh" }}>
-        {/* key replays the fade-in each time the filter changes */}
+        {/* key replays the fade-in each time the filter changes; z-10 puts the cards in front of the drawing */}
         <motion.div
           key={active}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
+          className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease }}

@@ -2,14 +2,20 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { CAST } from "./AboutCast";
+import standing from "../../assets/about/paco-standing.webp";
+import camera from "../../assets/about/paco-camera.webp";
+import pizza from "../../assets/about/paco-pizza.webp";
 import BuildPiece from "./BuildPiece";
 
 // Letters near the mouse thin from the base weight toward PEAK (DM Sans is variable, 100-1000).
 const NAME = "Paco Lau";
 const BASE = 800, PEAK = 200;
 
-const LABELS = ["Data & Design", "Photography", "Everything Else"]; // one per drawing in CAST
+const CAST = [
+  { src: standing, alt: "Cartoon of Paco standing in a blue shirt", label: "Data & Design" },
+  { src: camera, alt: "Cartoon of Paco taking a photo", label: "Photography" },
+  { src: pizza, alt: "Cartoon of Paco eating a big slice of pizza", label: "Everything Else" },
+];
 const row = "h-full grid grid-cols-3 gap-2 landscape:gap-7";
 const fill = "h-full [&>.piece-content]:h-full"; // lets a BuildPiece fill its box
 
@@ -88,11 +94,11 @@ export default function HeroSection() {
         <div className="absolute inset-0">
           <BuildPiece id="hero-cast" how="hop" delay={0.3} duration={1.5} className={fill}>
             <div className={row}>
-              {LABELS.map((label, i) => (
+              {CAST.map(({ src, alt, label }) => (
                 <div key={label} className="hero-cell cast">
                   <div className="hero-panel" />
                   <div className="hero-figure">
-                    <Image src={CAST[i].src} alt={CAST[i].alt} loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />
+                    <Image src={src} alt={alt} loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />
                   </div>
                   <span className="hero-label">{label}</span>
                 </div>

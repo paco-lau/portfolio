@@ -1,15 +1,15 @@
-import AboutCast from "./AboutCast";
+import AboutPhotos from "./AboutPhotos";
 import BuildPiece from "./BuildPiece";
 import CtaButton from "./CtaButton";
 
-/** "Hi, I'm Paco" intro + drawings for /about. */
+/** "Hi, I'm Paco" intro + photos for /about. */
 export default function AboutMe() {
   return (
     <>
       <BuildPiece id="about-heading" how="type" className="w-fit"><h2 className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>Hi, I&apos;m <span style={{ color: "#7EC8E3" }}>Paco</span>.</h2></BuildPiece>
 
-      <div className="flex flex-col md:flex-row gap-8 md:gap-12 md:items-end">
-        <div className="flex-1 min-w-0 md:pb-16">
+      <div className="flex flex-col md:flex-row gap-8 md:gap-12 md:items-start pb-12 md:pb-16">
+        <div className="flex-1 min-w-0">
           {/* Accent bar */}
           <BuildPiece id="about-bar" how="draw" delay={0.2} duration={0.7} cursor={false}><div className="about-accent-bar" style={{ width: "100%", maxWidth: "42rem", height: "3px", backgroundColor: "#181a18", borderRadius: "999px", marginTop: 0, marginBottom: "2rem" }} /></BuildPiece>
           <BuildPiece id="about-text" how="write" delay={0.4} duration={0.8} cursor={false}>
@@ -31,7 +31,7 @@ export default function AboutMe() {
             <CtaButton href="/RESUME-for-portfolio.pdf" newTab>View Resume</CtaButton>
           </BuildPiece>
         </div>
-        <AboutCast />
+        <AboutPhotos />
       </div>
     </>
   );

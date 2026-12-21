@@ -145,6 +145,10 @@ export default function AboutPage() {
 
       <section className={`${pad} pb-16`}>
         <div className={heading}><BuildPiece id="about-skills" how="type"><h2>Skills</h2></BuildPiece></div>
+        <p className="flex items-center gap-2.5 -mt-3 mb-6 text-sm text-white/60">
+          <span className="w-7 h-3.5 rounded-full bg-[#7EC8E3]" aria-hidden="true" />
+          Highlighted in blue: my core skills
+        </p>
         <div className="flex flex-col">
           {skills.map(({ group, items }, i) => (
             <BuildPiece key={group} id={group} how="sprinkle" delay={i * 0.12} duration={1.7} cursor={false}>

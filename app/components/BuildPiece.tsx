@@ -7,7 +7,7 @@ const built = new Set<string>();
 // Counts cursors as they appear, so their colors take turns
 let turns = 0;
 
-type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "raise" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "design" | "shoot" | "fold";
+type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "design" | "shoot" | "fold";
 
 // Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
 const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
@@ -32,9 +32,8 @@ export default function BuildPiece({ id, how, delay = 0, duration = how === "typ
   useEffect(() => {
     if (state !== "waiting") return;
     // A quarter of it showing, or of the screen filled (a tall piece on a short screen may never show a quarter)
-    const start = how === "raise" ? 0 : 0.25; // the footer starts at its first pixel
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && (e.intersectionRatio >= start || e.intersectionRect.height >= innerHeight * start)) {
+      if (e.isIntersecting && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= innerHeight * 0.25)) {
         setState("building");
         if (cursor) { setTurn(turns); turns += 1 + (HELPERS[how] ?? 0); }
         io.disconnect();

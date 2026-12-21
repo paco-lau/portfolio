@@ -176,12 +176,6 @@ html.custom-cursor * {
   @keyframes pop-box { 0%, 14% { clip-path: circle(0 at 38% 55%); transform: scale(0.9); } 36% { clip-path: circle(100% at 38% 55%); transform: scale(1.07); } 52%, 100% { clip-path: circle(150% at 38% 55%); transform: none; } }
   @keyframes pop-cursor { 0% { left: 90%; top: 160%; opacity: 0; scale: 1; } 5% { opacity: 1; } 12% { left: 38%; top: 55%; scale: 1; } 14% { left: 38%; top: 55%; scale: 0.7; } 18% { left: 38%; top: 55%; scale: 1; } 45% { left: 44%; top: 60%; opacity: 1; } 80%, 100% { left: 120%; top: -60%; opacity: 0; scale: 1; } }
 
-  /* raise: grabbed by the top edge and pulled up like a blind, with a slip halfway */
-  .piece-building.piece-raise .piece-content { animation-name: raise-box; }
-  .piece-building.piece-raise .piece-cursor { animation-name: raise-cursor; }
-  @keyframes raise-box { 0%, 5% { clip-path: inset(100% 0 0 0); } 20% { clip-path: inset(38% 0 0 0); } 26%, 30% { clip-path: inset(52% 0 0 0); } 50%, 100% { clip-path: inset(0); } }
-  @keyframes raise-cursor { 0% { left: 66%; top: 100%; opacity: 0; } 4% { opacity: 1; } 5% { left: 62%; top: 100%; } 20% { left: 57%; top: 38%; } 26%, 30% { left: 58%; top: 52%; } 50%, 54% { left: 63%; top: 0%; opacity: 1; } 80%, 100% { left: 76%; top: -18%; opacity: 0; } }
-
   /* draw: a line drawn left to right in one stroke, with a hesitation */
   .piece-building.piece-draw .piece-content { animation-name: draw-box; }
   .piece-building.piece-draw .piece-cursor { animation-name: draw-cursor; }
@@ -205,7 +199,7 @@ html.custom-cursor * {
   @keyframes hop-cursor { 0%, 13% { top: 126%; opacity: 1; } 40% { top: calc(21% - 20px); } 52%, 58% { top: 21%; opacity: 1; translate: 0 0; } 100% { top: 21%; opacity: 0; translate: 26vw -90px; } }
   @keyframes hop { 0% { translate: 0 105%; } 50% { translate: 0 -20px; scale: 1; animation-timing-function: ease-in; } 72% { translate: 0 0; scale: 1.05 0.93; } 100% { translate: 0 0; scale: 1; } }
 
-  /* About drawings: a little jump when pointed at (the wrapper takes the hover, so it doesn't jump out from under the mouse) */
+  /* Drawings of me: a little jump when pointed at (the wrapper takes the hover, so it doesn't jump out from under the mouse) */
   .cast img { transform-origin: 50% 100%; }
   .cast:hover img { animation: cast-jump 0.45s ease-out; }
   @keyframes cast-jump { 40% { translate: 0 -16px; scale: 0.98 1.03; animation-timing-function: ease-in; } 75% { translate: 0 0; scale: 1.04 0.95; } }

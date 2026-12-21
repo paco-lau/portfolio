@@ -49,7 +49,6 @@ function CTASection() {
           backgroundSize: "36px 36px",
         }}
       />
-      <BuildPiece id="cta" how="straighten">
       <p
         className="relative font-bold"
         style={{ color: "#181a18", fontSize: "clamp(2rem, 4.5vw, 4rem)", lineHeight: 1.1 }}
@@ -57,10 +56,9 @@ function CTASection() {
         Impressed?{" "}
         <span style={{ color: "#7EC8E3" }}>Let&apos;s talk.</span>
       </p>
-      </BuildPiece>
-      <BuildPiece id="cta-button" how="pop">
+      <div className="relative">
         <CtaButton href="/contact">Get in touch</CtaButton>
-      </BuildPiece>
+      </div>
     </div>
   );
 }
@@ -176,7 +174,7 @@ export default function ProjectsCard() {
 
       {/* Footer */}
       <div className="-mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
-        <BuildPiece id="footer" how="raise"><Footer /></BuildPiece>
+        <Footer />
       </div>
     </div>
   );
