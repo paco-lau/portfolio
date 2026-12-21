@@ -1,4 +1,4 @@
-/** The site's one arrow (from "Get in touch"); slides right when its `group` parent is hovered.
+/** The site's one arrow (from "Get in Touch"); slides right when its `group` parent is hovered.
  *  `head` draws just the arrowhead (a chevron) and slides it further, for cards. */
 export default function Arrow({ size = 14, head = false, className = "" }: { size?: number; head?: boolean; className?: string }) {
   return (

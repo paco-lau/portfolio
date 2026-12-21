@@ -108,8 +108,8 @@ html.custom-cursor * {
 .hero-panel, .hero-figure { --h: min(130cqh, 200cqw); --top: max(2cqh, 100cqh - var(--h)); position: absolute; left: 0; right: 0; }
 .hero-panel { top: calc(var(--top) + var(--h) * 0.15); bottom: -30px; /* no gap when it overshoots */ background: #7EC8E3; border-radius: clamp(16px, 2.2vw, 32px) clamp(16px, 2.2vw, 32px) 0 0; }
 .hero-figure { top: var(--top); height: var(--h); display: flex; justify-content: center; }
-/* Lettering across the character's middle: sized to its cell so the longest label nearly fills it, outlined like the drawings */
-.hero-label { position: absolute; left: 0; right: 0; bottom: 0.4em; text-align: center; white-space: nowrap; font-size: 12cqw; font-weight: 800; line-height: 1; letter-spacing: 0.01em; word-spacing: 0.08em; color: #fff; -webkit-text-stroke: 0.16em #181a18; paint-order: stroke fill; }
+/* Lettering in the panel's bottom left corner, sized to its cell and outlined like the drawings */
+.hero-label { position: absolute; left: 0.5em; bottom: 0.4em; white-space: nowrap; font-size: 12cqw; font-weight: 800; line-height: 1; letter-spacing: 0.01em; word-spacing: 0.08em; color: #fff; -webkit-text-stroke: 0.16em #181a18; paint-order: stroke fill; }
 @media (orientation: landscape) { .hero-panel, .hero-figure { --h: min(130cqh, 165cqw); } }
 
 /* The blinking text caret at the edge of anything being typed */
@@ -200,8 +200,8 @@ html.custom-cursor * {
   @keyframes hop { 0% { translate: 0 105%; } 50% { translate: 0 -20px; scale: 1; animation-timing-function: ease-in; } 72% { translate: 0 0; scale: 1.05 0.93; } 100% { translate: 0 0; scale: 1; } }
 
   /* Drawings of me: a little jump when pointed at (the wrapper takes the hover, so it doesn't jump out from under the mouse) */
-  .cast img { transform-origin: 50% 100%; }
-  .cast:hover img { animation: cast-jump 0.45s ease-out; }
+  .cast :is(img, .part) { transform-origin: 50% 100%; }
+  .cast:hover :is(img, .part) { animation: cast-jump 0.45s ease-out; }
   @keyframes cast-jump { 40% { translate: 0 -16px; scale: 0.98 1.03; animation-timing-function: ease-in; } 75% { translate: 0 0; scale: 1.04 0.95; } }
 
   /* unroll: pulled down by its bottom edge like a scroll, let go too early once, then all the way */

@@ -57,7 +57,7 @@ function CTASection() {
         <span style={{ color: "#7EC8E3" }}>Let&apos;s talk.</span>
       </p>
       <div className="relative">
-        <CtaButton href="/contact">Get in touch</CtaButton>
+        <CtaButton href="/contact">Get in Touch</CtaButton>
       </div>
     </div>
   );

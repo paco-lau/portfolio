@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import mailbox from "../../assets/contact/paco-mailbox.webp";
 import Footer from "../components/Footer";
 import Arrow from "../components/Arrow";
 import BuildPiece from "../components/BuildPiece";
+import MailHeader from "./MailHeader";
 
 const LINKS = [
   {
@@ -106,7 +105,7 @@ function LinkRow({ value, href, description, icon, isLast }: {
   );
 }
 
-// Only the heading gets a cursor; everything is in place by 1.5s
+// A bird brings the title (2s) and I post its letter (4s); everything else is in place by 1.5s
 export default function ContactPage() {
 
   return (
@@ -120,23 +119,7 @@ export default function ContactPage() {
           backgroundSize: "36px 36px",
         }} />
 
-        <BuildPiece id="contact-heading" how="type" className="w-fit">
-        <h1 style={{ color: "#181a18", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.03em", fontSize: "clamp(2rem, 10vw, 9rem)", position: "relative", margin: 0 }}>
-          Get in touch.
-        </h1>
-        </BuildPiece>
-
-        {/* Hops up from behind the dark card, which covers his legs (the bottom fifth of the drawing).
-            On wide screens he stands about 130px after the heading, which is 5.87 times its font size wide */}
-        <div className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(67.8vw,976px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
-          <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false}>
-            <div>
-              <div className="cast">
-                <Image src={mailbox} alt="Cartoon of Paco smiling and putting a letter in a mailbox" loading="eager" sizes="(min-width: 640px) 21vw, 28vw" className="w-full h-auto" />
-              </div>
-            </div>
-          </BuildPiece>
-        </div>
+        <MailHeader />
       </div>
 
       {/* DARK CARD */}
