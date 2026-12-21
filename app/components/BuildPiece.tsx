@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AgentCursor } from "./BuildIntro";
 
 // Pieces already built on this page load, so coming back to a page doesn't replay them
 const built = new Set<string>();
@@ -10,10 +9,20 @@ let turns = 0;
 
 type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "raise" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "design" | "shoot" | "fold";
 
+// Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
+const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
+
+function AgentCursor({ turn }: { turn: number }) {
+  const [fill, stroke] = STYLES[turn % STYLES.length];
+  return (
+    <svg viewBox="0 0 20 20" width="46" height="46"><path d="M2 1l5.5 16 2.6-6.4L17 8z" fill={fill} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" /></svg>
+  );
+}
+
 // Extra cursors, for moves that take more than one
 const HELPERS: Partial<Record<How, number>> = { carry: 1 };
 
-/** Continues the hero's build intro down the page: when scrolled into view, a cursor builds the content.
+/** Builds the page in front of the visitor: when scrolled into view, a cursor builds the content.
  *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor. */
 export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

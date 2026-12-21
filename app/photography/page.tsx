@@ -1,7 +1,9 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
+import camera from "../../assets/about/paco-camera.webp";
 import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
 import { useRef } from "react";
@@ -84,6 +86,18 @@ export default function PhotographyPage() {
           Photography
         </h1>
         </BuildPiece>
+
+        {/* As on Contact: hops up from behind the photos, which cover his legs (the bottom fifth of the drawing).
+            On wide screens he stands about 130px after the heading, which is 6.27 times its font size wide */}
+        <div className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] translate-y-1/5 w-[22vw] sm:w-[min(13vw,185px)]">
+          <BuildPiece id="photography-camera" how="hop" delay={0.5} duration={1} cursor={false}>
+            <div>
+              <div className="cast">
+                <Image src={camera} alt="Cartoon of Paco taking a photo" loading="eager" sizes="(min-width: 640px) 13vw, 22vw" className="w-full h-auto" />
+              </div>
+            </div>
+          </BuildPiece>
+        </div>
       </section>
 
       <ThreeDoors />

@@ -4,7 +4,7 @@ import camera from "../../assets/about/paco-camera.webp";
 import pizza from "../../assets/about/paco-pizza.webp";
 import BuildPiece from "./BuildPiece";
 
-const CAST = [
+export const CAST = [
   { src: standing, alt: "Cartoon of Paco standing in a blue shirt" },
   { src: camera, alt: "Cartoon of Paco taking a photo" },
   { src: pizza, alt: "Cartoon of Paco eating a big slice of pizza" },

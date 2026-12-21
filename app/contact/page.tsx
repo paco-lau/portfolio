@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import mailbox from "../../assets/contact/paco-mailbox.webp";
 import Footer from "../components/Footer";
 import Arrow from "../components/Arrow";
 import BuildPiece from "../components/BuildPiece";
@@ -123,10 +125,22 @@ export default function ContactPage() {
           Get in touch.
         </h1>
         </BuildPiece>
+
+        {/* Hops up from behind the dark card, which covers his legs (the bottom fifth of the drawing).
+            On wide screens he stands about 130px after the heading, which is 5.87 times its font size wide */}
+        <div className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(67.8vw,976px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
+          <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false}>
+            <div>
+              <div className="cast">
+                <Image src={mailbox} alt="Cartoon of Paco smiling and putting a letter in a mailbox" loading="eager" sizes="(min-width: 640px) 21vw, 28vw" className="w-full h-auto" />
+              </div>
+            </div>
+          </BuildPiece>
+        </div>
       </div>
 
       {/* DARK CARD */}
-      <div style={{ backgroundColor: "#2a2c2a", borderRadius: "48px 48px 0 0" }}>
+      <div style={{ position: "relative", backgroundColor: "#2a2c2a", borderRadius: "48px 48px 0 0" }}>
         <div className="px-6 sm:px-10 md:px-16 pt-12 md:pt-16">
 
           <BuildPiece id="contact-text" how="write" delay={0.4} duration={0.7} cursor={false} className="mb-12">
