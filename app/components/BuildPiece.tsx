@@ -23,10 +23,10 @@ function AgentCursor({ turn }: { turn: number }) {
 const HELPERS: Partial<Record<How, number>> = { carry: 1 };
 
 /** Builds the page in front of the visitor: when scrolled into view, a cursor builds the content.
- *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor. */
-export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; className?: string; children: React.ReactNode }) {
+ *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. */
+export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, replay = false, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; replay?: boolean; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<"waiting" | "building" | "done">(built.has(id) ? "done" : "waiting");
+  const [state, setState] = useState<"waiting" | "building" | "done">(!replay && built.has(id) ? "done" : "waiting");
   const [turn, setTurn] = useState(0);
 
   useEffect(() => {

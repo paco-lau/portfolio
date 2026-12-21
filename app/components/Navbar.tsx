@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import face from "../../assets/about/paco-head.webp";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -35,6 +37,9 @@ export default function Navbar() {
   }, [pathname]);
 
   const textColor = `rgb(${Math.round(24 + 231 * navOpacity)}, ${Math.round(26 + 229 * navOpacity)}, ${Math.round(24 + 231 * navOpacity)})`;
+
+  // A thin cream outline that fades in with the dark bar, so my dark hair doesn't disappear into it
+  const outline = ["1px 0", "-1px 0", "0 1px", "0 -1px"].map(o => `drop-shadow(${o} 0 rgba(245, 240, 232, ${navOpacity}))`).join(" ");
 
   const navLinks = [
     { href: "/about",       label: "About"        },
@@ -70,23 +75,24 @@ export default function Navbar() {
           <motion.div
             whileTap={{ scale: 0.92 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            style={{ display: "inline-block" }}
           >
           <Link
             href="/"
             onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-            className="font-[family-name:var(--font-dm-sans)] font-normal transition-colors duration-200"
+            className="flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-dm-sans)] font-normal transition-colors duration-200"
             style={{ fontSize: "20px", letterSpacing: "0.04em", color: "inherit" }}
             onMouseEnter={e => (e.currentTarget.style.color = "#7EC8E3")}
             onMouseLeave={e => (e.currentTarget.style.color = "inherit")}
           >
+            {/* a touch taller than the text; the negative margin keeps the bar's height */}
+            <Image src={face} alt="" loading="eager" sizes="38px" className="h-8 w-auto -my-px" style={{ filter: outline }} />
             Paco Lau
           </Link>
           </motion.div>
         </motion.div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex gap-16 font-sans" style={{ fontSize: "16px" }}>
+        <nav className="hidden md:flex gap-8 lg:gap-16 font-sans" style={{ fontSize: "16px" }}>
           {navLinks.map(({ href, label }, i) => {
             const active = pathname.startsWith(href);
             return (

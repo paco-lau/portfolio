@@ -77,7 +77,7 @@ export default function PhotographyPage() {
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
           }}
         />
-        <BuildPiece id="title-photography" how="shoot" className="w-fit">
+        <BuildPiece id="title-photography" how="shoot" replay className="w-fit">
         <h1
           className="font-bold text-[#181a18]"
           // marginBottom offsets the empty space above the capitals so the gaps above and below look equal
@@ -87,13 +87,13 @@ export default function PhotographyPage() {
         </h1>
         </BuildPiece>
 
-        {/* As on Contact: hops up from behind the photos, which cover his legs (the bottom fifth of the drawing).
-            On wide screens he stands about 130px after the heading, which is 6.27 times its font size wide */}
-        <div className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] translate-y-1/5 w-[22vw] sm:w-[min(13vw,185px)]">
-          <BuildPiece id="photography-camera" how="hop" delay={0.5} duration={1} cursor={false}>
+        {/* Same size, place and timing as the drawings on Data and Design (WorkIndex): hops up from behind the photos, which cover him
+            from the shirt down (the bottom fifth of the drawing). Below lg he stands on the photos instead */}
+        <div className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] lg:translate-y-1/5">
+          <BuildPiece id="photography-camera" how="hop" delay={0.8} duration={1} cursor={false} replay>
             <div>
               <div className="cast">
-                <Image src={camera} alt="Cartoon of Paco taking a photo" loading="eager" sizes="(min-width: 640px) 13vw, 22vw" className="w-full h-auto" />
+                <Image src={camera} alt="Cartoon of Paco taking a photo" loading="eager" sizes="(min-width: 1024px) 185px, 80px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
               </div>
             </div>
           </BuildPiece>

@@ -49,7 +49,7 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
           }}
         />
         <div className="relative">
-        <BuildPiece id={`title-${title}`} how={title === "Design" ? "design" : "type"} className="w-fit">
+        <BuildPiece id={`title-${title}`} how={title === "Design" ? "design" : "type"} replay className="w-fit">
         <h1
           className="font-bold text-[#181a18]"
           style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1 }}
@@ -62,7 +62,7 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
             below the heading). From 1640 to 1980px he is at the gap between two cards, so his legs are clipped there.
             Where the filters may wrap under him (below lg), he stands on them instead */}
         <div className="absolute right-0 -bottom-10 max-lg:[clip-path:inset(-3rem_-3rem_0)] lg:right-auto lg:left-[min(71.7vw,1033px)] lg:-bottom-[105px] lg:translate-y-1/5 min-[1640px]:max-[1980px]:[clip-path:inset(-3rem_-3rem_calc(20%-20px))]">
-          <BuildPiece id={`cast-${title}`} how="hop" delay={0.8} duration={1} cursor={false}>
+          <BuildPiece id={`cast-${title}`} how="hop" delay={0.8} duration={1} cursor={false} replay>
             <div>
               <div className="cast">
                 <Image {...drawing} alt={drawing.alt} loading="eager" sizes="(min-width: 1024px) 275px, 130px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
