@@ -7,24 +7,26 @@ import { hop } from "./CastHops";
 import CtaButton from "./CtaButton";
 import { flightMove } from "./flightMove";
 
-/** A word in the text that makes its character on the shelves (`data-cast` in AboutWall) hop: over and over while hovered, or twice when tapped. */
-function Jump({ who, children }: { who: "cal" | "tennis" | "pokemon" | "pizza"; children: React.ReactNode }) {
-  const cast = () => document.querySelector(`[data-cast="${who}"]`);
+/** A word in the text that makes its character on the shelves (`data-cast` in AboutWall) hop: over and over while hovered, or twice when tapped. Without `who`, it's all of them, and the word looks like plain text. */
+function Jump({ who, children }: { who?: "cal" | "tennis" | "pokemon" | "pizza"; children: React.ReactNode }) {
+  const Tag = who ? "button" : "span";
+  const casts = () => [...document.querySelectorAll(who ? `[data-cast="${who}"]` : "[data-cast]")];
+  const jump = (times?: number) => casts().forEach((cast, i) => hop(cast, times, [0, 225, 110, 340][i])); // scattered when it's everyone
   const tap = (e: React.MouseEvent) => {
     if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return; // it's already jumping
-    cast()?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // on phones the shelves can be below the screen
-    hop(cast(), 2);
+    casts()[0]?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // on phones the shelves can be below the screen
+    jump(2);
   };
   return (
-    <button
-      type="button"
-      onPointerEnter={e => { if (e.pointerType === "mouse") hop(cast(), Infinity); }}
-      onPointerLeave={e => { if (e.pointerType === "mouse") hop(cast()); }}
+    <Tag
+      type={who && "button"}
+      onPointerEnter={e => { if (e.pointerType === "mouse") jump(Infinity); }}
+      onPointerLeave={e => { if (e.pointerType === "mouse") jump(); }}
       onClick={tap}
-      className="cursor-pointer underline decoration-dotted decoration-2 decoration-[#7EC8E3] underline-offset-4"
+      className={who && "cursor-pointer underline decoration-dotted decoration-2 decoration-[#7EC8E3] underline-offset-4"}
     >
       {children}
-    </button>
+    </Tag>
   );
 }
 
@@ -33,7 +35,7 @@ export default function AboutMe() {
   return (
     <>
       <CanvasTitle move={flightMove} className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>
-        Hi, I&apos;m <span style={{ color: "#7EC8E3" }}>Paco</span>.
+        Hi, I&apos;m <span style={{ color: "#7EC8E3" }}><Jump>Paco</Jump></span>.
       </CanvasTitle>
 
       <div className="flex flex-col md:flex-row gap-8 md:gap-12 md:items-start pb-12 md:pb-16">

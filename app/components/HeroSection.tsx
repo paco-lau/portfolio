@@ -6,7 +6,7 @@ import Link from "next/link";
 import data from "../../assets/about/paco-data.webp";
 import designer from "../../assets/about/paco-designer.webp";
 import camera from "../../assets/about/paco-camera.webp";
-import BuildPiece from "./BuildPiece";
+import Opening from "./Opening";
 
 // Letters near the mouse thin from the base weight toward PEAK (DM Sans is variable, 100-1000).
 const NAME = "Paco Lau";
@@ -17,11 +17,9 @@ const CAST = [
   { src: designer, label: "Design", href: "/design" },
   { src: camera, label: "Photography", href: "/photography" },
 ];
-const row = "h-full grid grid-cols-3 gap-2 landscape:gap-7";
-const fill = "h-full [&>.piece-content]:h-full"; // lets a BuildPiece fill its box
 
 /** My name over three close-up drawings, each popping out of its own panel and linking to its page. Pinned so Recent Works slides over it.
- *  Two cursors build it: one types the name, one pulls up the panels with the drawings in them. Upright screens stack the name. */
+ *  My things get sorted into it (Opening). Upright screens stack the name. */
 export default function HeroSection() {
   const letters = useRef<HTMLSpanElement[]>([]);
 
@@ -80,7 +78,6 @@ export default function HeroSection() {
       }}
     >
       <div className="flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
-      <BuildPiece id="hero-name" how="type" className="w-fit">
         <h1
           aria-label={NAME}
           className="text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw,24svh)] landscape:text-[min(12vw,21svh)]"
@@ -88,31 +85,25 @@ export default function HeroSection() {
         >
           {word("Paco ", 0)}{word("Lau", 5)}
         </h1>
-      </BuildPiece>
-      <BuildPiece id="hero-intro" how="write" delay={0.9} duration={0.6} cursor={false} className="self-end">
-        <p className="landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw,1.6rem)]" style={{ lineHeight: 1.25 }}>
+        <p className="self-end landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw,1.6rem)]" style={{ lineHeight: 1.25 }}>
           A curious data scientist with<br />a designer&apos;s eye for the little things
         </p>
-      </BuildPiece>
       </div>
 
       <div className="relative flex-1 min-h-0 mt-4">
-        <div className="absolute inset-0">
-          <BuildPiece id="hero-cast" how="hop" delay={0.3} duration={1.5} className={fill}>
-            <div className={row}>
-              {CAST.map(({ src, label, href }) => (
-                <Link key={label} href={href} data-cursor={`View ${label.toLowerCase()} work`} data-cursor-eye className="hero-cell cast">
-                  <div className="hero-panel" />
-                  <div className="hero-figure">
-                    <Image src={src} alt="" loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />
-                  </div>
-                  <span className="hero-label">{label}</span>
-                </Link>
-              ))}
-            </div>
-          </BuildPiece>
+        <div className="absolute inset-0 grid grid-cols-3 gap-2 landscape:gap-7">
+          {CAST.map(({ src, label, href }) => (
+            <Link key={label} href={href} data-cursor={`View ${label.toLowerCase()} work`} data-cursor-eye className="hero-cell cast">
+              <div className="hero-panel" />
+              <div className="hero-figure">
+                <Image src={src} alt="" loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />
+              </div>
+              <span className="hero-label">{label}</span>
+            </Link>
+          ))}
         </div>
       </div>
+      <Opening />
     </section>
   );
 }
