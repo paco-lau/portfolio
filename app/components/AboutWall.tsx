@@ -22,7 +22,7 @@ const FRAMES = [
   { src: "/about-me-pic.jpg", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
   { src: "/about-panda.jpg", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
   { src: "/about-selfie.jpg", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
-  { src: "/about-boat.jpg", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
+  { src: "/about-friends.jpg", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 
 // Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`]
