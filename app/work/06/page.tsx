@@ -56,7 +56,7 @@ export default function MillPondCaseStudyPage() {
             <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw, 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
               Brand &amp; Website Re-Design
             </h1>
-            <HeroMeta role="UX Designer & Engineer" team={["2 Mentors", "1 Lead", "4 UX Designers", "2 UX Engineers"]} />
+            <HeroMeta role="UX Designer & Engineer" team={["1 Lead", "4 UX Designers", "2 UX Engineers", "2 Mentors"]} />
             <GithubLink href="https://github.com/design-millpondresearch/millpond-uxab-frontend" />
           </motion.div>
 

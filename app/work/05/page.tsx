@@ -61,7 +61,7 @@ export default function FirefoxCaseStudyPage() {
         badge={"Mozilla | Sep 2025 - Feb 2026"}
         title="Adaptive Performance Extension"
         role="Designer & Back-End Engineer"
-        team={["3 Mentors", "2 Leads", "2 Advisors", "6 Designers & Developers"]}
+        team={["2 Leads", "2 Advisors", "6 Designers & Developers", "3 Mentors"]}
         banner={firefoxBanner}
         accent={ACCENT}
         badgeText={LIGHT}
@@ -362,7 +362,7 @@ export default function FirefoxCaseStudyPage() {
 
           <FadeIn delay={0.1}>
             <p className="font-sans mt-10" style={{ fontSize: "13px", color: "rgba(24,26,24,0.45)", lineHeight: 1.8 }}>
-              Invention Corps of Berkeley &times; Mozilla, Fall 2025. Project Leads: Daniel Lee, Connor McSeveney. Designers: Paco Lau, Ethan Tam, Junho Choi, Samuel Hudson, Erin Pan, Kalyani Puthenpurayil. Advised by Seeun Ahn and Tommy Nguyen. Mentored by Mike Conca, Karen Kim, and Tyler Thorne.
+              Invention Corps of Berkeley &times; Mozilla, Fall 2025. Project Leads: Daniel Lee, Connor McSeveney. Advised by Seeun Ahn and Tommy Nguyen. Designers: Paco Lau, Ethan Tam, Junho Choi, Samuel Hudson, Erin Pan, Kalyani Puthenpurayil. Mentored by Mike Conca, Karen Kim, and Tyler Thorne.
             </p>
           </FadeIn>
         </section>

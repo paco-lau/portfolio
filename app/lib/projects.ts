@@ -29,7 +29,7 @@ export const projects = [
     gradient: "linear-gradient(135deg, #3D4A2A 0%, #161C0E 100%)",
     banner: replateBanner,
     categories: ["Brand", "Lead", "UI/UX", "Web"], pinned: false, current: false,
-    hover: "Coming soon",
+    hover: "View case study",
   },
   {
     num: "11", title: "Healthcare Fraud Detection", sub: "Feb 2026 - May 2026",

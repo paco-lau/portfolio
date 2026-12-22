@@ -46,7 +46,7 @@ export default function SSLCaseStudyPage() {
         badge={"Space Sciences Lab | Sep 2026 - Dec 2026"}
         title="Auroral Image Classification"
         role="Data Science Researcher, Temporal Models"
-        team={["1 Mentor", "1 Senior Data Science Researcher", "7 Data Science Researchers"]}
+        team={["1 Senior Data Science Researcher", "7 Data Science Researchers", "1 Mentor"]}
         banner={sslBanner}
         accent={ACCENT}
       />

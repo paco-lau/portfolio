@@ -46,7 +46,7 @@ export default function GlobalInheritanceCaseStudyPage() {
             <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw, 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
               Brand &amp; Website Re-Design
             </h1>
-            <HeroMeta role="Website UI/UX Designer" team={["1 Mentor", "1 Lead", "2 Advisors", "5 Designers"]} />
+            <HeroMeta role="Website UI/UX Designer" team={["1 Lead", "2 Advisors", "5 Designers", "1 Mentor"]} />
           </motion.div>
 
           <div className="relative">
@@ -419,7 +419,7 @@ export default function GlobalInheritanceCaseStudyPage() {
 
           <FadeIn delay={0.15}>
             <p className="font-sans mt-14" style={{ fontSize: "13px", color: "rgba(24,26,24,0.45)", lineHeight: 1.8 }}>
-              A collaboration between ICB and Global Inheritance in Spring 2026. Project Lead: Katie Wang. Designers: Paco Lau, Georgia Hadley, Julie Hsu, Katie Hion, Sasha Khajanchi, Shaylyn Tran. Advised by Taylor Tsan and Tanvi Patil. Mentored by Eric Ritz.
+              A collaboration between ICB and Global Inheritance in Spring 2026. Project Lead: Katie Wang. Advised by Taylor Tsan and Tanvi Patil. Designers: Paco Lau, Georgia Hadley, Julie Hsu, Katie Hion, Sasha Khajanchi, Shaylyn Tran. Mentored by Eric Ritz.
             </p>
           </FadeIn>
         </section>
