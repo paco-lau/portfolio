@@ -30,7 +30,7 @@ export default function GlobalInheritanceCaseStudyPage() {
 
       {/* Hero */}
       <section
-        className="relative w-full h-screen flex items-center overflow-hidden"
+        className="relative w-full min-h-screen pt-24 pb-12 lg:pb-24 flex items-center overflow-hidden"
         style={{
           backgroundColor: "#F5F0E8",
           backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.20) 1.5px, transparent 1.5px)",

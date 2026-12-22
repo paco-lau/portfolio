@@ -63,7 +63,8 @@ export function CaseStudyHero({ badge, title, role, team, banner, accent, badgeT
 }) {
   return (
     <section
-      className="relative w-full h-screen flex items-center overflow-hidden"
+      // grows past one screen when the content is taller; the padding clears the navbar
+      className="relative w-full min-h-screen pt-24 pb-12 lg:pb-24 flex items-center overflow-hidden"
       style={{
         backgroundColor: "#F5F0E8",
         backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.20) 1.5px, transparent 1.5px)",

@@ -50,6 +50,7 @@ function Photo({ photo, delay, inView }: { photo: GalleryPhoto; delay: number; i
           src={photo.image}
           alt=""
           fill
+          sizes="(min-width: 768px) 500px, 50vw"
           className="object-cover"
           style={photo.scale ? { transform: `scale(${photo.scale})` } : undefined}
         />

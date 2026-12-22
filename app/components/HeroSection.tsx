@@ -81,6 +81,7 @@ export default function HeroSection() {
         zIndex: 1, // Recent Works (z 10) slides over it
       }}
     >
+      <div className="flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
       <BuildPiece id="hero-name" how="type" className="w-fit">
         <h1
           aria-label={NAME}
@@ -90,6 +91,12 @@ export default function HeroSection() {
           {word("Paco ", 0)}{word("Lau", 5)}
         </h1>
       </BuildPiece>
+      <BuildPiece id="hero-intro" how="write" delay={0.9} duration={0.6} cursor={false} className="self-end">
+        <p className="landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw,1.6rem)]" style={{ lineHeight: 1.25 }}>
+          Data Science &amp; Economics<br />at UC Berkeley
+        </p>
+      </BuildPiece>
+      </div>
 
       <div className="relative flex-1 min-h-0 mt-4">
         <div className="absolute inset-0">

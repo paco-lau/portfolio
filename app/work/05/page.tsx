@@ -103,7 +103,7 @@ export default function FirefoxCaseStudyPage() {
                 <Card style={{ height: "100%", backgroundColor: ACCENT, color: LIGHT, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "2rem" }}>
                   <p className="font-sans font-bold" style={{ fontSize: "26px", color: LIGHT_SOFT }}>Key Finding</p>
                   <div>
-                    <div className="flex items-center gap-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
                       <p className="font-bold shrink-0" style={{ fontSize: "clamp(4.5rem, 10vw, 8rem)", lineHeight: 1 }}>9&ndash;21&times;</p>
                       <p className="font-sans" style={{ fontSize: "20px", lineHeight: 1.45 }}>slower on DOM-heavy pages for low-end laptops (&le;12 GB RAM) than high-end ones</p>
                     </div>

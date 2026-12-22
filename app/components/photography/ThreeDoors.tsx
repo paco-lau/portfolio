@@ -74,7 +74,7 @@ export default function ThreeDoors() {
               <Link href={door.href} aria-label={door.label} className="absolute inset-0 z-10" onFocus={() => setHovered(door.id)} onBlur={() => setHovered(null)} />
               {door.image && (
                 <>
-                  <Image src={door.image} alt={door.label} fill className="object-cover" priority={i === 0} />
+                  <Image src={door.image} alt={door.label} fill sizes="(min-width: 768px) 65vw, 100vw" className="object-cover" priority={i === 0} />
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 55%, rgba(0,0,0,0.35) 100%)" }}
@@ -164,7 +164,7 @@ export default function ThreeDoors() {
             >
               {door.image && (
                 <>
-                  <Image src={door.image} alt={door.label} fill className="object-cover" />
+                  <Image src={door.image} alt={door.label} fill sizes="(min-width: 768px) 65vw, 100vw" className="object-cover" />
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.15) 55%, rgba(0,0,0,0.35) 100%)" }}

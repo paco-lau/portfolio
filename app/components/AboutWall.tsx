@@ -25,10 +25,10 @@ const FRAMES = [
   { src: "/about-friends.jpg", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 
-// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`]
-const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number][] }[] = [
-  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0]] },
-  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0]] },
+// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by]
+const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string][] }[] = [
+  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4, "cal"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza"]] },
+  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4, "tennis"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon"]] },
   { x: 308, y: 604, turn: 1, fill: 0.9 }, // the record player
 ];
 const ROOM = 180; // above each shelf, for who stands on it
@@ -61,8 +61,8 @@ export default function AboutWall() {
           {cast ? (
             <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
               <div className="relative overflow-clip aspect-[262/180]">
-                {cast.map(([src, alt, along, w, after]) => (
-                  <div key={alt} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
+                {cast.map(([src, alt, along, w, after, name]) => (
+                  <div key={alt} data-cast={name} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
                     <Image src={src} alt={alt} loading="eager" sizes={sizes(w)} className="w-full h-auto" />
                   </div>
                 ))}

@@ -97,7 +97,8 @@ function LinkRow({ value, href, description, icon, isLast }: {
         </span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-        <span className="hidden sm:inline" aria-live="polite" style={{ color: copied ? "#7EC8E3" : "rgba(255,255,255,0.3)", fontSize: 14 }}>{copied ? "Copied to clipboard" : description}</span>
+        {/* Phones have no room for the hint, only for "Copied" */}
+        <span className={copied ? "" : "sr-only sm:not-sr-only"} aria-live="polite" style={{ color: copied ? "#7EC8E3" : "rgba(255,255,255,0.3)", fontSize: 14 }}>{copied ? <>Copied<span className="hidden sm:inline"> to clipboard</span></> : description}</span>
         <Arrow size={22} className="text-white/25 group-hover:text-white/70" />
       </div>
       </div>

@@ -57,7 +57,7 @@ export default function SelectedWork() {
               transition={{ duration: 1.0, delay: 0.1 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
             >
               {photo.image ? (
-                <Image src={photo.image} alt="" fill className="object-cover" />
+                <Image src={photo.image} alt="" fill sizes="(min-width: 768px) 390px, 50vw" className="object-cover" />
               ) : (
                 <div className="w-full h-full" style={{ background: photo.gradient }} />
               )}
