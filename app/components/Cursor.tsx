@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { makeOctahedron, OctahedronSvg } from "./Octahedron";
 
 /** Tumbling solid octahedron on the pointer; it also rolls the way the mouse moves. Grows and spins faster over clickable things;
- *  hides over gallery photos, where the viewfinder takes over. Mouse only; styles in globals.css (.cursor-ring). */
+ *  hides over gallery photos, where the viewfinder takes over, and over the music player. Mouse only; styles in globals.css (.cursor-ring). */
 export default function Cursor() {
   const ring = useRef<HTMLDivElement>(null);
   const faces = useRef<SVGPolygonElement[]>([]);
@@ -65,7 +65,7 @@ export default function Cursor() {
       if (lastX || lastY) { vx += e.clientX - lastX; vy += e.clientY - lastY; }
       lastX = e.clientX; lastY = e.clientY;
       const t = e.target as Element;
-      show(!t.closest("[data-viewfinder]"));
+      show(!t.closest("[data-viewfinder], [data-plain-cursor]"));
       if (visible && !still) points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
       hovering = !!t.closest("a, button, [role=button], label, select, input");
       ring.current?.toggleAttribute("data-hover", hovering);

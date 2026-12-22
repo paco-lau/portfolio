@@ -1,0 +1,76 @@
+import Image, { type StaticImageData } from "next/image";
+import cal from "../../assets/about/wall/paco-cal.webp";
+import pokemon from "../../assets/about/wall/paco-pokemon.webp";
+import tennis from "../../assets/about/wall/paco-tennis.webp";
+import pizza from "../../assets/about/paco-pizza.webp";
+import blueFrame from "../../assets/about/wall/frame-blue.webp";
+import navyFrame from "../../assets/about/wall/frame-navy.webp";
+import deepBlueFrame from "../../assets/about/wall/frame-deep-blue.webp";
+import woodFrame from "../../assets/about/wall/frame-wood.webp";
+import shelf from "../../assets/about/wall/shelf.webp";
+import BuildPiece from "./BuildPiece";
+import RecordShelf from "./RecordShelf";
+import Swing from "./Swing";
+
+// The wall is laid out as if it were this big, then scales with the page
+const WIDE = 570, TALL = 640;
+const spot = (x: number, y: number, w: number, h: number) => ({ left: `${x / WIDE * 100}%`, top: `${y / TALL * 100}%`, width: `${w / WIDE * 100}%`, height: `${h / TALL * 100}%` });
+const sizes = (w: number) => `(min-width: 768px) ${Math.ceil(w / WIDE * 46)}vw, ${Math.ceil(w / WIDE * 384)}px`;
+
+// `turn` scatters when things go up, in tenths of a second. x, y and size of the frame itself, drawn at `scale`; `focus` is the part of the photo to keep when it's cropped
+const FRAMES = [
+  { src: "/about-me-pic.jpg", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
+  { src: "/about-panda.jpg", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
+  { src: "/about-selfie.jpg", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
+  { src: "/about-boat.jpg", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
+];
+
+// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`]
+const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number][] }[] = [
+  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0]] },
+  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0]] },
+  { x: 308, y: 604, turn: 1, fill: 0.9 }, // the record player
+];
+const ROOM = 180; // above each shelf, for who stands on it
+
+/** A wall of framed photos and shelves. Everything goes up at scattered times while the title plays, each shelf just before the drawings that hop up from behind it. */
+export default function AboutWall() {
+  return (
+    // On wide screens it reaches up beside the heading, except on short ones, where that would put it under the navbar
+    <div className="relative w-full max-w-sm md:max-w-none md:w-[46%] xl:[@media(min-height:701px)]:-mt-28 shrink-0 mx-auto">
+      <BuildPiece id="about-wall" how="deal" delay={0.3} duration={1.5} cursor={false} replay>
+        <ul className="relative aspect-[570/640]">
+          {FRAMES.map(({ src, alt, frame, x, y, w, h, scale, focus, turn }) => (
+            <li key={src} className="absolute" style={{ ...spot(x - 8 * scale, y - 22 * scale, (w + 16) * scale, (h + 34) * scale), "--n": turn } as React.CSSProperties}>
+              <Swing>
+                <div className="absolute" style={{ left: `${27 / (w + 16) * 100}%`, right: `${27 / (w + 16) * 100}%`, top: `${41 / (h + 34) * 100}%`, bottom: `${31 / (h + 34) * 100}%` }}>
+                  <Image src={src} alt={alt} fill loading="eager" sizes={sizes(w * scale)} className="object-cover" style={{ objectPosition: focus }} />
+                </div>
+                <Image src={frame} alt="" fill loading="eager" sizes={sizes(w * scale)} />
+              </Swing>
+            </li>
+          ))}
+          {SHELVES.map(({ x, y, turn }) => (
+            <li key={y} className="absolute" style={{ ...spot(x - 6, y - 6, 274, 46), "--n": turn } as React.CSSProperties}><Image src={shelf} alt="" fill loading="eager" sizes={sizes(274)} /></li>
+          ))}
+        </ul>
+      </BuildPiece>
+
+      {SHELVES.map(({ x, y, fill, cast }) => (
+        <div key={y} className="absolute pointer-events-none" style={spot(x, y - ROOM + 3, 262, ROOM)}>
+          {cast ? (
+            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
+              <div className="relative overflow-clip aspect-[262/180]">
+                {cast.map(([src, alt, along, w, after]) => (
+                  <div key={alt} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
+                    <Image src={src} alt={alt} loading="eager" sizes={sizes(w)} className="w-full h-auto" />
+                  </div>
+                ))}
+              </div>
+            </BuildPiece>
+          ) : <RecordShelf delay={fill} />}
+        </div>
+      ))}
+    </div>
+  );
+}

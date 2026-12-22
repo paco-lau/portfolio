@@ -4,11 +4,16 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import Image, { type StaticImageData } from "next/image";
 import BuildPiece from "./BuildPiece";
+import CanvasTitle from "./CanvasTitle";
+import { clusterMove } from "./clusterMove";
+import { shapeMove } from "./shapeMove";
 import Footer from "./Footer";
 import ProjectGridCard from "./ProjectGridCard";
 import type { Project } from "../lib/projects";
 
 const ease = [0.22, 1, 0.36, 1] as const;
+
+const heading = { className: "font-bold text-[#181a18]", style: { fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1 } };
 
 // Hover tint spreads from where the cursor enters a filter (and drains to where it leaves), like the CTA buttons
 const inkFrom = (e: React.MouseEvent<HTMLElement>) => {
@@ -19,7 +24,7 @@ const inkFrom = (e: React.MouseEvent<HTMLElement>) => {
 
 /** Title + category filters + project grid, shared by the Design and Data pages. */
 export default function WorkIndex({ title, drawing, items, categories, emptyText, pinned }: {
-  title: string;
+  title: "Data" | "Design";
   /** cartoon of me standing on the filters */
   drawing: { src: StaticImageData; alt: string };
   items: Project[];
@@ -49,14 +54,7 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
           }}
         />
         <div className="relative">
-        <BuildPiece id={`title-${title}`} how={title === "Design" ? "design" : "type"} replay className="w-fit">
-        <h1
-          className="font-bold text-[#181a18]"
-          style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1 }}
-        >
-          {title}
-        </h1>
-        </BuildPiece>
+        <CanvasTitle move={title === "Data" ? clusterMove : shapeMove} {...heading}>{title}</CanvasTitle>
 
         {/* Exactly where the drawing on Photography stands: hops up from behind the project cards, which cover his legs (cards start 125px
             below the heading). From 1640 to 1980px he is at the gap between two cards, so his legs are clipped there.

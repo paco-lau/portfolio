@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import camera from "../../assets/about/paco-camera.webp";
 import BuildPiece from "../components/BuildPiece";
+import CanvasTitle from "../components/CanvasTitle";
+import { photoMove } from "../components/photoMove";
 import Footer from "../components/Footer";
 import { useRef } from "react";
 import ThreeDoors from "../components/photography/ThreeDoors";
@@ -77,20 +79,19 @@ export default function PhotographyPage() {
             WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
           }}
         />
-        <BuildPiece id="title-photography" how="shoot" replay className="w-fit">
-        <h1
+        <CanvasTitle
+          move={photoMove}
           className="font-bold text-[#181a18]"
           // marginBottom offsets the empty space above the capitals so the gaps above and below look equal
           style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1, marginBottom: "0.18em" }}
         >
           Photography
-        </h1>
-        </BuildPiece>
+        </CanvasTitle>
 
-        {/* Same size, place and timing as the drawings on Data and Design (WorkIndex): hops up from behind the photos, which cover him
+        {/* Same size and place as the drawings on Data and Design (WorkIndex), but first, as his camera takes the title: hops up from behind the photos, which cover him
             from the shirt down (the bottom fifth of the drawing). Below lg he stands on the photos instead */}
-        <div className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] lg:translate-y-1/5">
-          <BuildPiece id="photography-camera" how="hop" delay={0.8} duration={1} cursor={false} replay>
+        <div data-camera className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] lg:translate-y-1/5">
+          <BuildPiece id="photography-camera" how="hop" duration={1} cursor={false} replay>
             <div>
               <div className="cast">
                 <Image src={camera} alt="Cartoon of Paco taking a photo" loading="eager" sizes="(min-width: 1024px) 185px, 80px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />

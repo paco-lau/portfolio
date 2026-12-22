@@ -24,9 +24,6 @@ const held = (i: number) => {
   return { x: HANDS[i][0] + 7.71 * Math.cos(a) + 2.24 * Math.sin(a), y: HANDS[i][1] + 7.28 * Math.sin(a) - 2.12 * Math.cos(a), turn: turn - 8 };
 };
 
-// Plays once per page load, like the site's other build animations
-let delivered = false;
-
 type Point = [x: number, y: number];
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -79,10 +76,10 @@ function Bird({ perched = false }: { perched?: boolean }) {
   );
 }
 
-/** Contact's title and drawing. A bird tows the title in through a loop-de-loop, the letters fling out into place,
+/** Contact's title and drawing, played on every visit. A bird tows the title in through a loop-de-loop, the letters fling out into place,
  *  and it tosses me the letter on its way to my mailbox. I catch it and post it, and the flag goes up. The real h1 stays put (hidden while the towed letters stand in for it). */
 export default function MailHeader() {
-  const [done, setDone] = useState(delivered);
+  const [done, setDone] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const drawing = useRef<HTMLDivElement>(null);
   const flight = useRef<HTMLDivElement>(null);
@@ -91,7 +88,7 @@ export default function MailHeader() {
     if (done) return;
     let frame = 0;
     let left = false;
-    const land = () => { delivered = true; setDone(true); };
+    const land = () => setDone(true);
 
     document.fonts.ready.then(() => {
       if (left) return;
@@ -203,7 +200,7 @@ export default function MailHeader() {
       {/* Hops up from behind the dark card, which covers his legs (the bottom fifth of the drawing).
           On wide screens he stands about 130px after the heading, which is 5.87 times its font size wide */}
       <div ref={drawing} className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(67.8vw,976px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
-        <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false}>
+        <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false} replay>
           <div>
             <div className="cast relative">
               {/* The drawing in layers, back to front, so the arm, letter and flag can move */}

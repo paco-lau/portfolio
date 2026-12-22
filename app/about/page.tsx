@@ -99,7 +99,7 @@ function Row({ title, role, sub, href }: Entry) {
 export default function AboutPage() {
   return (
     <>
-      <section className={`about-section ${pad} pt-28 bg-[#F5F0E8]`} style={dots}>
+      <section className={`about-section overflow-x-clip ${pad} pt-28 bg-[#F5F0E8]`} style={dots}>
         <AboutMe />
       </section>
 

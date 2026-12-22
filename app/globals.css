@@ -65,6 +65,9 @@ html.custom-cursor * {
   margin: -10px 0 0 -10px;
   transition: opacity 0.2s, width 0.25s, height 0.25s, margin 0.25s;
 }
+/* The page can't follow the mouse over Spotify's player, so the whole pop-up around it uses the browser's own cursor */
+html.custom-cursor [data-plain-cursor] { cursor: auto !important; }
+html.custom-cursor [data-plain-cursor] button { cursor: pointer !important; }
 .cursor-trail {
   position: fixed;
   inset: 0;
@@ -128,8 +131,8 @@ html.custom-cursor * {
   /* A ring bursts from the tip on each click; a move sets --click (seconds in) to get one */
   .piece-cursor::before { content: ""; position: absolute; left: -26px; top: -28px; width: 60px; height: 60px; border: 4px solid #7EC8E3; border-radius: 50%; opacity: 0; }
   .piece-building .piece-cursor::before { animation: cursor-click 0.35s ease-out calc(var(--delay) + var(--click)); }
-  .piece-building.piece-pop, .piece-building.piece-focus, .piece-building.piece-design, .piece-building.piece-shoot { --click: calc(var(--dur) * var(--at)); }
-  .piece-pop { --at: 0.14; } .piece-focus { --at: 0.2; } .piece-design { --at: 0.64; } .piece-shoot { --at: 0.68; }
+  .piece-building.piece-pop, .piece-building.piece-focus { --click: calc(var(--dur) * var(--at)); }
+  .piece-pop { --at: 0.14; } .piece-focus { --at: 0.2; }
   @keyframes cursor-click { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 
   /* type: the cursor swoops in across the page, clicks, rides along under the words as they come in bursts, loops around
@@ -199,6 +202,12 @@ html.custom-cursor * {
   @keyframes hop-cursor { 0%, 13% { top: 126%; opacity: 1; } 40% { top: calc(21% - 20px); } 52%, 58% { top: 21%; opacity: 1; translate: 0 0; } 100% { top: 21%; opacity: 0; translate: 26vw -90px; } }
   @keyframes hop { 0% { translate: 0 105%; } 50% { translate: 0 -20px; scale: 1; animation-timing-function: ease-in; } 72% { translate: 0 0; scale: 1.05 0.93; } 100% { translate: 0 0; scale: 1; } }
 
+  /* Record player (RecordShelf.tsx): the record turns and notes drift up while a song plays */
+  .record-spin { animation: record-spin 2.4s linear infinite; }
+  @keyframes record-spin { to { rotate: 360deg; } }
+  .record-note { animation: record-note 2.1s ease-out infinite both; }
+  @keyframes record-note { 0% { top: 22%; opacity: 0; rotate: -12deg; } 25% { opacity: 1; } 100% { top: -8%; opacity: 0; rotate: 14deg; } }
+
   /* Drawings of me: a little jump when pointed at (the wrapper takes the hover, so it doesn't jump out from under the mouse) */
   .cast :is(img, .part) { transform-origin: 50% 100%; }
   .cast:hover :is(img, .part) { animation: cast-jump 0.45s ease-out; }
@@ -222,37 +231,6 @@ html.custom-cursor * {
   .piece-deal li:nth-child(6) { --n: 5; } .piece-deal li:nth-child(7) { --n: 6; } .piece-deal li:nth-child(n + 8) { --n: 7; }
   @keyframes deal { 0% { translate: 70px -20px; rotate: 4deg; opacity: 0; } 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }
   @keyframes deal-cursor { 0% { left: 100%; top: -30px; opacity: 0; } 8% { opacity: 1; } 18% { left: 34%; top: 14%; } 26% { left: 60%; top: 27%; } 34% { left: 30%; top: 38%; } 42% { left: 63%; top: 50%; } 50% { left: 36%; top: 61%; } 58% { left: 58%; top: 73%; } 66% { left: 33%; top: 84%; } 76% { left: 48%; top: 95%; opacity: 1; } 100% { left: 90%; top: 106%; opacity: 0; } }
-
-  /* Frame around a title: a design tool's selection box (design) or a viewfinder (shoot); <i> = its corners */
-  .piece-frame { position: absolute; inset: 0; margin: -6px -14px calc(-1 * clamp(8px, 1.6vw, 24px)); }
-  .piece-frame i { position: absolute; }
-  .piece-frame i:nth-child(-n + 2) { top: 0; } .piece-frame i:nth-child(n + 3) { bottom: 0; }
-  .piece-frame i:nth-child(odd) { left: 0; } .piece-frame i:nth-child(even) { right: 0; }
-  .piece-building .piece-frame { animation: 2.2s cubic-bezier(0.5, 0.05, 0.2, 1) var(--delay) both; }
-
-  /* design: a selection box is dragged out over an outlined title, then one click fills it with color */
-  .piece-design .piece-frame { border: 2px solid #7EC8E3; }
-  .piece-design .piece-frame i { width: 10px; height: 10px; margin: -6px; background: #F5F0E8; border: 2px solid #7EC8E3; }
-  .piece-building.piece-design .piece-content { animation-name: design-box; }
-  .piece-building.piece-design .piece-content > * { animation: design-fill 2.2s linear var(--delay) both; -webkit-text-stroke: 2px #7EC8E3; paint-order: stroke fill; }
-  .piece-building.piece-design .piece-frame { animation-name: design-frame; }
-  .piece-building.piece-design .piece-cursor { animation-name: design-cursor; }
-  @keyframes design-box { 0%, 14% { clip-path: inset(0 100% 100% 0); } 28% { clip-path: inset(0 45% 60% -5%); } 33% { clip-path: inset(0 41% 52% -5%); } 46% { clip-path: inset(-20% -5% -20% -5%); } 100% { clip-path: inset(-20% -5%); } }
-  @keyframes design-fill { 0%, 64% { color: #F5F0E8; -webkit-text-stroke-color: #7EC8E3; } 72%, 100% { color: #181a18; -webkit-text-stroke-color: transparent; } }
-  /* The cursor's tip (5px, 2px into its box) stays on the frame's corner, which sits out by the frame's margins */
-  @keyframes design-frame { 0%, 13% { right: calc(100% + 28px); bottom: calc(100% + 6px + clamp(8px, 1.6vw, 24px)); opacity: 0; } 14% { right: calc(100% + 28px); bottom: calc(100% + 6px + clamp(8px, 1.6vw, 24px)); opacity: 1; } 28% { right: 45%; bottom: 60%; } 33% { right: 41%; bottom: 52%; } 46% { right: 0; bottom: 0; } 86% { right: 0; bottom: 0; opacity: 1; } 94%, 100% { right: 0; bottom: 0; opacity: 0; } }
-  @keyframes design-cursor { 0% { left: -20%; top: -60%; opacity: 0; scale: 1; } 8% { opacity: 1; } 12%, 14% { left: -19px; top: -8px; } 28% { left: calc(55% + 9px); top: calc(40% + clamp(8px, 1.6vw, 24px) - 2px); } 33% { left: calc(59% + 9px); top: calc(48% + clamp(8px, 1.6vw, 24px) - 2px); } 46%, 50% { left: calc(100% + 9px); top: calc(100% + clamp(8px, 1.6vw, 24px) - 2px); scale: 1; } 61% { left: 52%; top: 55%; scale: 1; } 64% { left: 52%; top: 55%; scale: 0.7; } 68% { left: 52%; top: 55%; scale: 1; } 80% { left: 56%; top: 62%; opacity: 1; } 100% { left: 120%; top: 120%; opacity: 0; scale: 1; } }
-
-  /* shoot: viewfinder brackets close in while the focus hunts, lock blue, then the shutter blinks */
-  .piece-shoot .piece-frame i { width: 26px; height: 26px; border: 0 solid currentColor; }
-  .piece-shoot .piece-frame i:nth-child(-n + 2) { border-top-width: 4px; } .piece-shoot .piece-frame i:nth-child(n + 3) { border-bottom-width: 4px; }
-  .piece-shoot .piece-frame i:nth-child(odd) { border-left-width: 4px; } .piece-shoot .piece-frame i:nth-child(even) { border-right-width: 4px; }
-  .piece-building.piece-shoot .piece-content { animation-name: shoot-focus; animation-timing-function: ease-in-out; }
-  .piece-building.piece-shoot .piece-frame { animation-name: shoot-frame; }
-  .piece-building.piece-shoot .piece-cursor { animation-name: shoot-cursor; }
-  @keyframes shoot-focus { 0%, 8% { opacity: 0; filter: blur(26px); } 20% { opacity: 1; filter: blur(22px); } 36% { filter: blur(3px); } 46% { filter: blur(12px); } 58%, 100% { opacity: 1; filter: blur(0); } }
-  @keyframes shoot-frame { 0% { inset: -30% -12%; opacity: 0; color: #181a18; } 12% { opacity: 1; } 36% { inset: 2% 1%; } 46% { inset: -8% -2%; } 58% { inset: 0; color: #181a18; } 60%, 68% { color: #7EC8E3; background: transparent; } 69%, 73% { inset: 0; color: #7EC8E3; background: #181a18; } 80% { background: transparent; } 86% { inset: 0; opacity: 1; } 100% { inset: -10% -3%; color: #7EC8E3; background: transparent; opacity: 0; } }
-  @keyframes shoot-cursor { 0% { left: 112%; top: 160%; opacity: 0; scale: 1; } 12% { opacity: 1; } 30% { left: 57%; top: 62%; } 64% { left: 54%; top: 52%; scale: 1; } 68% { left: 54%; top: 52%; scale: 0.7; } 72% { left: 54%; top: 52%; scale: 1; opacity: 1; } 100% { left: 112%; top: -30%; opacity: 0; scale: 1; } }
 
   /* sprinkle: pills pop in left to right as the cursor runs along the row */
   .piece-building.piece-sprinkle .piece-content { animation-name: hold; }

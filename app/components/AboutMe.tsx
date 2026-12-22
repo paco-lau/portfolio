@@ -1,17 +1,23 @@
-import AboutPhotos from "./AboutPhotos";
-import BuildPiece from "./BuildPiece";
-import CtaButton from "./CtaButton";
+"use client";
 
-/** "Hi, I'm Paco" intro + photos for /about. */
+import AboutWall from "./AboutWall";
+import BuildPiece from "./BuildPiece";
+import CanvasTitle from "./CanvasTitle";
+import CtaButton from "./CtaButton";
+import { flightMove } from "./flightMove";
+
+/** "Hi, I'm Paco" intro + wall of photos and drawings for /about. */
 export default function AboutMe() {
   return (
     <>
-      <BuildPiece id="about-heading" how="type" className="w-fit"><h2 className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>Hi, I&apos;m <span style={{ color: "#7EC8E3" }}>Paco</span>.</h2></BuildPiece>
+      <CanvasTitle move={flightMove} className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>
+        Hi, I&apos;m <span style={{ color: "#7EC8E3" }}>Paco</span>.
+      </CanvasTitle>
 
       <div className="flex flex-col md:flex-row gap-8 md:gap-12 md:items-start pb-12 md:pb-16">
         <div className="flex-1 min-w-0">
-          {/* Accent bar */}
-          <BuildPiece id="about-bar" how="draw" delay={0.2} duration={0.7} cursor={false}><div className="about-accent-bar" style={{ width: "100%", maxWidth: "42rem", height: "3px", backgroundColor: "#181a18", borderRadius: "999px", marginTop: 0, marginBottom: "2rem" }} /></BuildPiece>
+          {/* Accent bar; the title's cities stand on it */}
+          <BuildPiece id="about-bar" how="draw" duration={0.4} cursor={false}><div data-title-line className="about-accent-bar" style={{ width: "100%", maxWidth: "42rem", height: "3px", backgroundColor: "#181a18", borderRadius: "999px", marginTop: 0, marginBottom: "2rem" }} /></BuildPiece>
           <BuildPiece id="about-text" how="write" delay={0.4} duration={0.8} cursor={false}>
           <p className="about-text text-[#181a18] leading-relaxed" style={{ maxWidth: "650px" }}>
             I was born &amp; raised in Hong Kong, went to high school in the Bay Area, and am now studying Data Science &amp; Economics at UC Berkeley. I&apos;m drawn to the overlap between how things work and how they look. I build <span style={{ color: "#2A82A8" }}>websites</span>, find patterns in <span style={{ color: "#2A82A8" }}>data</span>, shoot <span style={{ color: "#2A82A8" }}>photos</span>, and think a lot about <span style={{ color: "#2A82A8" }}>design</span>.
@@ -31,7 +37,7 @@ export default function AboutMe() {
             <CtaButton href="/RESUME-for-portfolio.pdf" newTab>View Resume</CtaButton>
           </BuildPiece>
         </div>
-        <AboutPhotos />
+        <AboutWall />
       </div>
     </>
   );
