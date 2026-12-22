@@ -14,6 +14,12 @@ import AboutMe from "../components/AboutMe";
 import shelf from "../../assets/about/wall/shelf.webp";
 import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
+import berkeleyPhoto from "../../assets/about/clubs/berkeley.webp";
+import datagoodPhoto from "../../assets/about/clubs/datagood.webp";
+import hksaPhoto from "../../assets/about/clubs/hksa.webp";
+import inventionPhoto from "../../assets/about/clubs/invention-corps.webp";
+import imagicalPhoto from "../../assets/about/clubs/imagical.webp";
+import uxPhoto from "../../assets/about/clubs/ux.webp";
 import Swing from "../components/Swing";
 import PickPaco from "../components/PickPaco";
 import { projects } from "../lib/projects";
@@ -53,13 +59,15 @@ const history: Entry[] = projects
   .map(p => ({ title: experience[p.num]?.[0] ?? p.title, role: experience[p.num]?.[1], sub: p.sub, href: `/work/${p.num}`, hover: p.hover }))
   .sort(newestFirst);
 
-// Shown as club badges, leadership roles first.
-const campus: { club: string; about: string; role: string; prev?: string; sub: string; href?: string }[] = [
-  { club: "DataGood at Berkeley", about: "Data Science for Social Good, Tech Consulting", role: "VP of Marketing", prev: "Research Associate", sub: "Feb 2026 - Current", href: "https://datagood.studentorg.berkeley.edu" },
-  { club: "Hong Kong Student Association", about: "Hong Kong Culture & Community", role: "Vice President", prev: "Media & Marketing Head, Intern", sub: "Feb 2026 - Current" },
-  { club: "Invention Corps of Berkeley", about: "Design + Engineering, & Consulting", role: "Project Manager", prev: "Design Associate", sub: "Sep 2025 - Current", href: "https://inventioncorps.org" },
-  { club: "imagiCal (AAF)", about: "Marketing, from Strategy to Design", role: "Design Associate", sub: "Sep 2026 - Current", href: "https://imagical.club" },
-  { club: "UX at Berkeley", about: "UX Design & Engineering Consulting", role: "UX Engineering Associate", prev: "UX Design Associate", sub: "Sep 2025 - May 2026", href: "https://uxab.org" },
+// Shown as badges: the clubs, leadership roles first, then Berkeley. `paint` picks the header color from PAINT: 0 blue, 1 yellow, 2 red.
+// Newest role first, each with when it was held
+const campus: { club: string; paint: number; about: string; photo: StaticImageData; roles: [title: string, when: string, degrees?: string][]; past?: boolean; href?: string }[] = [
+  { club: "DataGood at Berkeley", paint: 1, about: "Data Science for Social Good, Tech Consulting", photo: datagoodPhoto, roles: [["VP of Marketing", "May 2026 - Current"], ["Research Associate", "Feb 2026 - May 2026"]], href: "https://datagood.studentorg.berkeley.edu" },
+  { club: "Hong Kong Student Association", paint: 2, about: "Hong Kong Culture & Community", photo: hksaPhoto, roles: [["Vice President", "Dec 2026 - Current"], ["Media & Marketing Head", "May 2026 - Dec 2026"], ["Media & Marketing Intern", "Feb 2026 - May 2026"]] },
+  { club: "Invention Corps of Berkeley", paint: 2, about: "Design + Engineering, Consulting", photo: inventionPhoto, roles: [["Design Advisor", "Dec 2026 - Current"], ["Project Manager", "May 2026 - Dec 2026"], ["Design Associate", "Sep 2025 - May 2026"]], href: "https://inventioncorps.org" },
+  { club: "imagiCal (AAF)", paint: 0, about: "Marketing: from Strategy to Design", photo: imagicalPhoto, roles: [["Design Associate", "Sep 2026 - Current"]], href: "https://imagical.club" },
+  { club: "UX at Berkeley", paint: 1, about: "UX Design & Engineering Consulting", photo: uxPhoto, roles: [["UX Engineering Associate", "Dec 2025 - May 2026"], ["UX Design Associate", "Sep 2025 - Dec 2025"]], past: true, href: "https://uxab.org" },
+  { club: "UC Berkeley", paint: 0, about: "I am a student above all these, after all", photo: berkeleyPhoto, roles: [["Undergraduate Student", "Expected May 2028", "B.A. Data Science\nB.A. Economics"]], href: "https://www.berkeley.edu" },
 ];
 
 // Courses grouped by subject, so each kind of recruiter finds theirs fast.
@@ -103,9 +111,9 @@ function Row({ title, role, sub, href, hover = "View organization", children }: 
         {role && <span className="block text-[#181a18]/65 mt-1"><span className={words}>{role}</span></span>}
         {children}
       </span>
-      <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#2A82A8] font-medium" : "text-[#181a18]/60"}`}>
+      <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#7EC8E3] font-semibold" : "text-[#181a18]/60"}`}>
         <span className={words}>
-          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2A82A8] mr-2 align-middle" />}
+          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7EC8E3] mr-2 align-middle" />}
           {sub}
         </span>
       </span>
@@ -136,25 +144,31 @@ const PAINT = ["#7EC8E3", "#F2BE45", "#DE5C4E"];
 
 const campusCard = (
   <BuildPiece id="about-campus-list" how="deal" duration={1.45} cursor={false}>
-  <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-    {campus.map(({ club, about, role, prev, sub, href }, i) => {
-      const Tag = href ? "a" : "div", current = sub.endsWith("Current");
+  <ul className="grid auto-rows-fr grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
+    {campus.map(({ club, paint, about, photo, roles, past, href }) => {
+      const Tag = href ? "a" : "div";
       return (
         <li key={club} className="relative hover:z-10">
-          <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group block h-full text-center [--top:124px] xl:[--top:100px]">
+          <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group block h-full [--top:124px] sm:[--top:100px]">
             <Swing amount={0.6} light={2.5}>
             <div className="relative flex flex-col h-full">
-            <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[i % 3]} var(--top), #3a4157 var(--top) calc(var(--top) + 3px), transparent 0)` }} />
+            <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[paint]} var(--top), #3a4157 var(--top) calc(var(--top) + 3px), transparent 0)` }} />
             <span className="inked rounded-full !inset-x-[calc(50%-24px)] !top-3 !bottom-auto h-3 bg-[#F5F0E8]" />
-            <span className="relative will-change-transform h-(--top) pt-6 flex flex-col justify-center px-1 leading-tight"><span className="block font-bold text-xl xl:text-[19px] min-[90rem]:text-[22px] leading-tight"><span className={href ? "sweep" : ""}>{club}</span></span><span className="block mt-1 text-sm leading-tight text-balance">{about}</span></span>
-            <span className="relative flex-1 flex flex-col px-4 py-9 min-h-[168px]">
-              <span className="font-semibold text-[19px] xl:text-lg min-[90rem]:text-xl leading-tight">{role}</span>
-              {prev && <span className="mt-1.5 text-[15px] text-[#181a18]/65">prev. {prev}</span>}
-              <span className={`mt-auto pt-3 text-sm ${current ? "font-medium text-[#2A82A8]" : "text-[#181a18]/60"}`}>
-                {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2A82A8] mr-2 align-middle" />}
-                {sub}
-              </span>
-            </span>
+            <span className="relative will-change-transform h-(--top) pt-6 flex flex-col justify-center px-1 text-center leading-tight"><span className="block font-bold text-xl xl:text-[19px] min-[90rem]:text-[22px] leading-tight"><span className={href ? "sweep" : ""}>{club}</span></span><span className="block mt-1 text-sm leading-tight text-balance">{about}</span></span>
+            <div className="relative flex-1 flex gap-2.5 sm:gap-4 xl:gap-2.5 min-[90rem]:gap-4 px-2.5 sm:px-4 xl:px-2.5 min-[90rem]:px-4 pt-5 pb-6">
+              <span className="relative shrink-0 w-[25vw] max-w-24 sm:max-w-none sm:w-[118px] xl:w-[104px] min-[90rem]:w-[118px] max-[359px]:w-16 max-[359px]:max-h-28 rounded-xl border-3 border-[#3a4157] bg-[#fff8ea] overflow-hidden"><Image src={photo} alt="" sizes="118px" className="absolute inset-0 size-full object-cover object-top" /></span>
+              <div className="flex-1 min-w-0">
+                {roles.map(([title, when, degrees], n) => (
+                  <div key={title} className="relative pl-5 pb-3 last:pb-0 leading-tight">
+                    {n < roles.length - 1 && <span className="absolute left-[4.5px] top-3 -bottom-1.5 w-[2.5px] bg-[#3a4157]" />}
+                    <span className={`absolute left-0 top-[5px] size-[11.5px] rounded-full border-[2.5px] border-[#3a4157] ${n || past ? "bg-[#F5F0E8]" : "bg-[#7EC8E3]"}`} />
+                    <span className={n ? "block text-[12.5px] sm:text-[15px] xl:text-[13px] min-[90rem]:text-[15px] text-[#181a18]/75" : "block font-bold text-[17px] max-[359px]:text-sm sm:text-lg min-[90rem]:text-[19px] leading-tight"}>{title}</span>
+                    {degrees && <span className="block my-1 text-[13px] sm:text-[15px] xl:text-[13.5px] min-[90rem]:text-[15px] text-[#181a18]/75 whitespace-pre-line">{degrees}</span>}
+                    <span className={`block mt-0.5 text-[13px] ${n || past ? "text-[#181a18]/60" : "font-semibold text-[#7EC8E3]"}`}>{when}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
             </div>
             </Swing>
           </Tag>

@@ -124,7 +124,7 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 @media (hover: hover) { .sweep { margin: 0 -0.3em; padding-inline: 0.3em; } }
 
 /* A colored shape with a hand-drawn outline, behind the words of a club badge or book on About */
-.inked { position: absolute; inset: 0; border: 3px solid #3a4157; filter: url(#ink); }
+.inked { position: absolute; inset: 0; border: 3px solid #3a4157; filter: url(#ink); will-change: transform; } /* its own layer: selecting the words over it would redraw patches of it, and Safari leaves white lines at their edges */
 
 /* Build-on-scroll pieces (BuildPiece.tsx): content and cursor share keyframe times and easing, so they stay together.
    Names are set only under .piece-building: a name set earlier would run at 0s and never replay */
