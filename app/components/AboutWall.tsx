@@ -38,7 +38,7 @@ export default function AboutWall() {
   return (
     // On wide screens it reaches up beside the heading, except on short ones, where that would put it under the navbar
     <div className="relative w-full max-w-sm md:max-w-none md:w-[46%] xl:[@media(min-height:701px)]:-mt-28 shrink-0 mx-auto">
-      <BuildPiece id="about-wall" how="deal" delay={0.3} duration={1.5} cursor={false} replay>
+      <BuildPiece id="about-wall" how="deal" delay={0.3} duration={1.5} cursor={false}>
         <ul className="relative aspect-[570/640]">
           {FRAMES.map(({ src, hover, alt, frame, x, y, w, h, scale, focus, turn }) => (
             <li key={src} data-cursor={hover} className="absolute" style={{ ...spot(x - 8 * scale, y - 22 * scale, (w + 16) * scale, (h + 34) * scale), "--n": turn } as React.CSSProperties}>
@@ -59,7 +59,7 @@ export default function AboutWall() {
       {SHELVES.map(({ x, y, fill, cast }) => (
         <div key={y} className="absolute pointer-events-none" style={spot(x, y - ROOM + 3, 262, ROOM)}>
           {cast ? (
-            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
+            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false}>
               {/* Hides only what is below the shelf, so nobody loses the top of their head when they hop */}
               <div className="relative [clip-path:inset(-100px_-100px_0)] aspect-[262/180]">
                 {cast.map(([src, alt, along, w, after, name, says, href]) => {

@@ -34,7 +34,7 @@ function Jump({ who, children }: { who?: "cal" | "tennis" | "pokemon" | "pizza";
 export default function AboutMe() {
   return (
     <>
-      <CanvasTitle move={flightMove} className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>
+      <CanvasTitle move={flightMove} once className="about-heading font-bold text-[#181a18] mb-4" style={{ lineHeight: 1 }}>
         Hi, I&apos;m <span style={{ color: "#7EC8E3" }}><Jump>Paco</Jump></span>.
       </CanvasTitle>
 

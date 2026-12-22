@@ -35,13 +35,16 @@ const load = (src: string) => {
   return img.decode().then(() => img);
 };
 
-/** A title that draws itself on a canvas on every visit. The real h1 stays put, hidden until the drawing hands over to it. */
-export default function CanvasTitle({ children, move, className, style }: { children: React.ReactNode; move: TitleMove; className: string; style: React.CSSProperties }) {
-  const [done, setDone] = useState(false);
+const drawn = new Set<TitleMove>(); // since the page loaded
+
+/** A title that draws itself on a canvas on every visit, or just the first with `once`. The real h1 stays put, hidden until the drawing hands over to it. */
+export default function CanvasTitle({ children, move, once = false, className, style }: { children: React.ReactNode; move: TitleMove; once?: boolean; className: string; style: React.CSSProperties }) {
+  const [done, setDone] = useState(once && drawn.has(move));
   const h1 = useRef<HTMLHeadingElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    if (once && drawn.has(move)) return;
     let frame = 0, left = false;
     Promise.all([Promise.all((move.art ?? []).map(load)), document.fonts.ready]).then(([art]) => {
       if (left) return;
@@ -85,6 +88,7 @@ export default function CanvasTitle({ children, move, className, style }: { chil
           heading.style.opacity = "1";
           heading.style.clipPath = "";
           c.style.display = "none";
+          drawn.add(move);
           return setDone(true);
         }
         g.clearRect(-pad, -above, wide, tall);
@@ -94,7 +98,7 @@ export default function CanvasTitle({ children, move, className, style }: { chil
       frame = requestAnimationFrame(tick);
     }).catch(() => setDone(true)); // a picture didn't load: just show the title
     return () => { left = true; cancelAnimationFrame(frame); };
-  }, [move]);
+  }, [move, once]);
 
   return (
     <div className="relative w-fit">
