@@ -217,6 +217,11 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
   .piece-building.piece-fold .piece-content { transform-origin: 50% 0; animation-name: fold; }
   @keyframes fold { 0% { transform: perspective(900px) rotateX(90deg); opacity: 0; animation-timing-function: ease-in; } 10% { opacity: 1; } 65% { transform: perspective(900px) rotateX(0); animation-timing-function: ease-out; } 80% { transform: perspective(900px) rotateX(14deg); animation-timing-function: ease-in; } 100% { transform: perspective(900px) rotateX(0); opacity: 1; } }
 
+  /* folds: a list whose rows fold down one after another, all from one scroll (make the duration last until the final row lands) */
+  .piece-building.piece-folds .piece-content { animation-name: hold; }
+  .piece-building.piece-folds .piece-content > * { transform-origin: 50% 0; animation: fold 0.6s calc(var(--delay) + var(--n, 0) * 0.15s) both; }
+  .piece-folds .piece-content > :nth-child(2) { --n: 1; } .piece-folds .piece-content > :nth-child(3) { --n: 2; } .piece-folds .piece-content > :nth-child(4) { --n: 3; } .piece-folds .piece-content > :nth-child(n + 5) { --n: 4; }
+
   /* deal: entries flicked into place one by one, the cursor hopping down the list */
   .piece-building.piece-deal .piece-content { animation-name: hold; }
   .piece-building.piece-deal li { animation: deal 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.15) calc(var(--delay) + 0.2s + var(--n, 0) * 0.1s) both; }

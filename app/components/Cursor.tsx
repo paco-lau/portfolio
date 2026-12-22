@@ -20,7 +20,7 @@ export default function Cursor() {
     const root = document.documentElement;
     root.classList.add("custom-cursor");
 
-    let frame = 0, visible = false, pressed = false, label = "", x = 0, target: Element | null = null;
+    let frame = 0, visible = false, pressed = false, label = "", x = 0, y = 0, target: Element | null = null;
     const show = (on: boolean) => { visible = on; spot.current!.style.opacity = on ? "1" : "0"; };
 
     // Fading trail: recent pointer positions drawn as a tapering light-blue line on a full-screen canvas
@@ -51,7 +51,8 @@ export default function Cursor() {
     };
 
     const tick = () => {
-      // Checked every frame, since what's under a still mouse can change (Play to Pause, or a new page)
+      // Looked up every frame, since what's under a still mouse can change (scrolling, Play to Pause, or a new page). A drag keeps what it started on
+      if (!pressed) target = document.elementFromPoint(x, y);
       const over = target?.isConnected ? target : null;
       const labeled = pressed ? null : over?.closest<HTMLElement>("[data-cursor]");
       const next = labeled?.dataset.cursor || "";
@@ -79,7 +80,7 @@ export default function Cursor() {
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       spot.current!.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      x = e.clientX;
+      x = e.clientX; y = e.clientY;
       target = e.target as Element;
       pressed = e.buttons > 0;
       show(!target.closest(PLAIN));

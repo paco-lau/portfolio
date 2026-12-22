@@ -6,8 +6,23 @@ import Arrow from "../components/Arrow";
 import BuildPiece from "../components/BuildPiece";
 import MailHeader from "./MailHeader";
 
+const SCHEDULE = "https://calendar.app.google/yVayt8TpRHXoGxfg9"; // Google Calendar booking page
+
 // `hover` is what the cursor says, with the eyes if `eye`
 const LINKS = [
+  {
+    value: "Schedule a Time with Me",
+    href: SCHEDULE,
+    description: "Find a time on my calendar",
+    hover: "View my calendar",
+    eye: true,
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </svg>
+    ),
+  },
   {
     value: "pacolau@berkeley.edu",
     href: "mailto:pacolau@berkeley.edu",
@@ -52,6 +67,7 @@ const LINKS = [
     href: "https://github.com/paco-lau",
     description: "See what I'm building",
     hover: "See what I'm building",
+    eye: true,
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
@@ -114,7 +130,7 @@ function LinkRow({ value, href, description, hover, eye, icon, isLast }: {
   );
 }
 
-// A bird brings the title (2s) and I post its letter (4s); everything else is in place by 1.5s
+// A bird brings the title (2s) and I post its letter (4s); everything else is in place by 1.6s
 export default function ContactPage() {
 
   return (
@@ -136,10 +152,10 @@ export default function ContactPage() {
             </p>
           </BuildPiece>
 
-          <div>
+          <BuildPiece id="contact-links" how="folds" delay={0.4} duration={1.2} cursor={false}>
             {LINKS.map(({ value, href, description, hover, eye, icon }, i) => (
-              <BuildPiece key={value} id={`contact-${value}`} how="fold" delay={0.6 + i * 0.1} duration={0.6} cursor={false}>
               <LinkRow
+                key={value}
                 value={value}
                 href={href}
                 description={description}
@@ -148,9 +164,8 @@ export default function ContactPage() {
                 icon={icon}
                 isLast={i === LINKS.length - 1}
               />
-              </BuildPiece>
             ))}
-          </div>
+          </BuildPiece>
 
           <div style={{ height: 128 }} />
         </div>
