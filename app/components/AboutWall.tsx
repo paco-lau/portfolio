@@ -25,9 +25,9 @@ const FRAMES = [
   { src: "/about-friends.jpg", hover: "SF with Friends!", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 
-// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by, what the cursor says]
-const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string, string][] }[] = [
-  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4, "cal", "Go Bears!"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza", "Artichoke Basille's Pizza"]] },
+// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by, what the cursor says, link if it opens one]
+const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string, string, string?][] }[] = [
+  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4, "cal", "Go Bears!"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza", "Artichoke Basille's Pizza", "https://www.artichokepizza.com"]] },
   { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4, "tennis", "Tennis!"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon", "I ♥ Pokémon"]] },
   { x: 308, y: 604, turn: 1, fill: 0.9 }, // the record player
 ];
@@ -61,11 +61,14 @@ export default function AboutWall() {
           {cast ? (
             <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
               <div className="relative overflow-clip aspect-[262/180]">
-                {cast.map(([src, alt, along, w, after, name, says]) => (
-                  <div key={alt} data-cast={name} data-cursor={says} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
-                    <Image src={src} alt={alt} loading="eager" sizes={sizes(w)} className="w-full h-auto" />
-                  </div>
-                ))}
+                {cast.map(([src, alt, along, w, after, name, says, href]) => {
+                  const Tag = href ? "a" : "div";
+                  return (
+                    <Tag key={alt} {...(href && { href, target: "_blank", rel: "noopener noreferrer" })} data-cast={name} data-cursor={says} className="cast block absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
+                      <Image src={src} alt={alt} loading="eager" sizes={sizes(w)} className="w-full h-auto" />
+                    </Tag>
+                  );
+                })}
               </div>
             </BuildPiece>
           ) : <RecordShelf delay={fill} />}
