@@ -43,16 +43,6 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
     <>
       {/* Hero */}
       <section className="bg-[#F5F0E8] px-4 sm:px-8 md:px-12 lg:px-16 pt-28 pb-6 relative overflow-x-clip">
-        {/* Dot grid */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)",
-            backgroundSize: "36px 36px",
-            maskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
-          }}
-        />
         <div className="relative">
         <CanvasTitle move={title === "Data" ? clusterMove : shapeMove} {...heading}>{title}</CanvasTitle>
 
@@ -62,7 +52,7 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
         <div className="absolute right-0 -bottom-10 max-lg:[clip-path:inset(-3rem_-3rem_0)] lg:right-auto lg:left-[min(71.7vw,1033px)] lg:-bottom-[105px] lg:translate-y-1/5 min-[1640px]:max-[1980px]:[clip-path:inset(-3rem_-3rem_calc(20%-20px))]">
           <BuildPiece id={`cast-${title}`} how="hop" delay={0.8} duration={1} cursor={false} replay>
             <div>
-              <div className="cast">
+              <div className="cast" data-cursor={`${title === "Data" ? "Data Scientist" : "Designer"} Paco`}>
                 <Image {...drawing} alt={drawing.alt} loading="eager" sizes="(min-width: 1024px) 275px, 130px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
               </div>
             </div>

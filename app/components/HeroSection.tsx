@@ -76,8 +76,6 @@ export default function HeroSection() {
       className="h-svh sticky top-0 overflow-hidden flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
       style={{
         backgroundColor: "#F5F0E8",
-        backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)",
-        backgroundSize: "36px 36px",
         zIndex: 1, // Recent Works (z 10) slides over it
       }}
     >
@@ -103,7 +101,7 @@ export default function HeroSection() {
           <BuildPiece id="hero-cast" how="hop" delay={0.3} duration={1.5} className={fill}>
             <div className={row}>
               {CAST.map(({ src, label, href }) => (
-                <Link key={label} href={href} className="hero-cell cast">
+                <Link key={label} href={href} data-cursor={`View ${label.toLowerCase()} work`} data-cursor-eye className="hero-cell cast">
                   <div className="hero-panel" />
                   <div className="hero-figure">
                     <Image src={src} alt="" loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />

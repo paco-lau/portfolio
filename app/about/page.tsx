@@ -6,7 +6,7 @@ import { projects } from "../lib/projects";
 
 export const metadata = { title: "About" };
 
-type Entry = { title: string; role?: string; sub: string; href?: string };
+type Entry = { title: string; role?: string; sub: string; href?: string; hover?: string }; // `hover` is what the cursor says over a link
 
 // Jobs shown under Employment; projects come from lib/projects.
 const roles: Entry[] = [
@@ -36,7 +36,7 @@ const newestFirst = (a: Entry, b: Entry) => (endOf(b.sub) - endOf(a.sub)) || (st
 // DataGood lives under Campus Involvement.
 const history: Entry[] = projects
   .filter(p => !p.current && p.num !== "04")
-  .map(p => ({ title: experience[p.num]?.[0] ?? p.title, role: experience[p.num]?.[1], sub: p.sub, href: `/work/${p.num}` }))
+  .map(p => ({ title: experience[p.num]?.[0] ?? p.title, role: experience[p.num]?.[1], sub: p.sub, href: `/work/${p.num}`, hover: p.hover }))
   .sort(newestFirst);
 
 const campus: Entry[] = [
@@ -73,33 +73,36 @@ const pad = "px-6 sm:px-12 md:px-16 lg:px-24";
 const rule = "flex items-center gap-4 after:content-[''] after:flex-1 after:h-px";
 const heading = `${rule} after:bg-white/15 font-bold text-white text-4xl md:text-6xl mb-8`;
 const label = `${rule} after:bg-white/15 font-bold text-white text-3xl md:text-4xl mb-3`;
-const dots = { backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)", backgroundSize: "36px 36px" };
 
 const entryTitle = "block text-xl md:text-2xl font-medium leading-tight text-white";
 
 /** Stacked entry: company, what you did, then dates. Current roles get a blue dot. */
-function Row({ title, role, sub, href }: Entry) {
+function Row({ title, role, sub, href, hover = "View organization" }: Entry) {
   const current = sub.endsWith("Current");
+  // Only the words can be hovered or clicked, not the space beside them; the padding closes the gaps between lines
+  const words = "pointer-events-auto py-1";
   const body = (
     <>
-      <span className={`${entryTitle} group-hover:text-[#7EC8E3] transition-colors`}>{title}</span>
-      {role && <span className="block text-white/60 mt-0.5">{role}</span>}
+      <span className={`${entryTitle} group-hover:text-[#7EC8E3] transition-colors`}><span className={words}>{title}</span></span>
+      {role && <span className="block text-white/60 mt-0.5"><span className={words}>{role}</span></span>}
       {sub && (
         <span className={`block text-sm mt-0.5 ${current ? "text-[#7EC8E3]" : "text-white/45"}`}>
-          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7EC8E3] mr-2 align-middle" />}
-          {sub}
+          <span className={words}>
+            {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7EC8E3] mr-2 align-middle" />}
+            {sub}
+          </span>
         </span>
       )}
     </>
   );
   const cls = "block py-2";
-  return <li>{href ? <Link href={href} className={`${cls} group`} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+  return <li>{href ? <Link href={href} data-cursor={hover} data-cursor-eye className={`${cls} group pointer-events-none`} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
 }
 
 export default function AboutPage() {
   return (
     <>
-      <section className={`about-section overflow-x-clip ${pad} pt-28 bg-[#F5F0E8]`} style={dots}>
+      <section className={`about-section overflow-x-clip ${pad} pt-28 bg-[#F5F0E8]`}>
         <AboutMe />
       </section>
 
@@ -117,7 +120,7 @@ export default function AboutPage() {
             <p className="text-white/60 mt-0.5">B.A. Data Science</p>
             <p className="text-white/60">B.A. Economics</p>
             <p className="text-sm text-white/45 mt-0.5">Expected May 2028</p>
-            <a href="#coursework" className="block text-sm text-[#7EC8E3] hover:text-white transition-colors mt-1.5">See relevant coursework below &darr;</a>
+            <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="block w-fit text-sm text-[#7EC8E3] hover:text-white transition-colors mt-1.5">See relevant coursework below &darr;</a>
           </li>
           <li className="py-2">
             <p className={entryTitle}>The Chinese University of Hong Kong (CUHK)</p>

@@ -43,8 +43,6 @@ export default function MillPondCaseStudyPage() {
         className="relative w-full min-h-screen pt-24 pb-12 lg:pb-24 flex items-center overflow-hidden"
         style={{
           backgroundColor: "#F5F0E8",
-          backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.20) 1.5px, transparent 1.5px)",
-          backgroundSize: "36px 36px",
         }}
       >
         <div className="relative w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48">

@@ -15,6 +15,7 @@ const doors = [
     label: "Portrait & Group",
     location: "Berkeley, CA, USA",
     href: "/photography/portrait",
+    hover: "View portraits", // what the cursor says
     gradient: "linear-gradient(160deg, #2a1f1a 0%, #4a2e24 40%, #7a4a38 100%)",
     image: portraitAndyMain,
     accent: "#C8957E",
@@ -24,6 +25,7 @@ const doors = [
     label: "Urban & Landscape",
     location: "Hong Kong",
     href: "/photography/urban-landscape",
+    hover: "View cityscapes",
     gradient: "linear-gradient(160deg, #0d1f2d 0%, #1a3a4a 40%, #2d6080 100%)",
     image: urbanLandscapeMain,
     accent: "#E8552E",
@@ -33,6 +35,7 @@ const doors = [
     label: "Graduation",
     location: "Berkeley, CA, USA",
     href: "/photography/graduation",
+    hover: "View grad photos",
     gradient: "linear-gradient(160deg, #1a140a 0%, #3a2a10 40%, #6a4a20 100%)",
     image: graduateIcbMain,
     accent: "#F2B134",
@@ -71,7 +74,7 @@ export default function ThreeDoors() {
               onMouseEnter={() => setHovered(door.id)}
               onMouseLeave={() => setHovered(null)}
             >
-              <Link href={door.href} aria-label={door.label} className="absolute inset-0 z-10" onFocus={() => setHovered(door.id)} onBlur={() => setHovered(null)} />
+              <Link href={door.href} aria-label={door.label} data-cursor={door.hover} data-cursor-eye className="absolute inset-0 z-10" onFocus={() => setHovered(door.id)} onBlur={() => setHovered(null)} />
               {door.image && (
                 <>
                   <Image src={door.image} alt={door.label} fill sizes="(min-width: 768px) 65vw, 100vw" className="object-cover" priority={i === 0} />

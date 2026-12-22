@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { makeOctahedron, OctahedronSvg } from "./Octahedron";
+import Image from "next/image";
+import eyes from "../../assets/cursor-eyes.webp";
 
-/** Tumbling solid octahedron on the pointer; it also rolls the way the mouse moves. Grows and spins faster over clickable things;
- *  hides over gallery photos, where the viewfinder takes over, and over the music player. Mouse only; styles in globals.css (.cursor-ring). */
+const PLAIN = "[data-plain-cursor]"; // the music player uses the browser's cursor
+
+/** A light-blue dot on the pointer. It grows over links and buttons, and opens into a label over anything with `data-cursor="Label"` (plus a pair of eyes, with `data-cursor-eye`; a ♥ is drawn in red).
+ *  Holding the mouse down closes the label, so it's out of the way while dragging. Mouse only; styles in globals.css (.cursor-dot). */
 export default function Cursor() {
-  const ring = useRef<HTMLDivElement>(null);
-  const faces = useRef<SVGPolygonElement[]>([]);
+  const spot = useRef<HTMLDivElement>(null);
+  const dot = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLSpanElement>(null); // the eyes and the words
   const trail = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -16,10 +20,8 @@ export default function Cursor() {
     const root = document.documentElement;
     root.classList.add("custom-cursor");
 
-    const shape = makeOctahedron(faces);
-    let time = 0, frame = 0, hovering = false, lastX = 0, lastY = 0, vx = 0, vy = 0;
-    let visible = false;
-    const show = (on: boolean) => { visible = on; ring.current?.style.setProperty("opacity", on ? "1" : "0"); };
+    let frame = 0, visible = false, pressed = false, label = "", x = 0, target: Element | null = null;
+    const show = (on: boolean) => { visible = on; spot.current!.style.opacity = on ? "1" : "0"; };
 
     // Fading trail: recent pointer positions drawn as a tapering light-blue line on a full-screen canvas
     const LIFE = 80; // ms a point stays on screen
@@ -49,44 +51,63 @@ export default function Cursor() {
     };
 
     const tick = () => {
-      time += 1 / 60;
-      // Idle tumble about a slowly wandering axis
-      shape.rotate(Math.sin(time * 0.31), Math.cos(time * 0.23), Math.sin(time * 0.17 + 1), hovering ? 0.09 : 0.018);
-      // Roll the way the mouse moves, like a die across the page
-      shape.rotate(vy, -vx, 0, Math.min(Math.hypot(vx, vy) * 0.012, 0.3)); // capped so flicks don't blur it
-      vx *= 0.85; vy *= 0.85;
-      shape.draw();
+      // Checked every frame, since what's under a still mouse can change (Play to Pause, or a new page)
+      const over = target?.isConnected ? target : null;
+      const labeled = pressed ? null : over?.closest<HTMLElement>("[data-cursor]");
+      const next = labeled?.dataset.cursor || "";
+      if (next !== label) {
+        label = next;
+        if (label) { // otherwise the old word stays while it fades
+          text.current!.lastElementChild!.replaceChildren(...label.split(/(♥)/).map(part => {
+            if (part !== "♥") return part;
+            const heart = document.createElement("i");
+            heart.className = "cursor-heart";
+            return heart;
+          }));
+          text.current!.toggleAttribute("data-eye", labeled!.hasAttribute("data-cursor-eye"));
+        }
+        dot.current!.style.width = label ? `${text.current!.offsetWidth + 28}px` : "";
+      }
+      dot.current!.toggleAttribute("data-label", !!label);
+      dot.current!.toggleAttribute("data-hover", !!over?.closest("a, button, [role=button], label, select, input, [data-cursor]"));
+      // A long label slides over rather than off the side of the page
+      const half = dot.current!.offsetWidth > 34 ? dot.current!.offsetWidth / 2 : 0;
+      dot.current!.style.left = `${Math.max(half - x, 0) + Math.min(root.clientWidth - half - x, 0)}px`;
       drawTrail();
       frame = requestAnimationFrame(tick);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      ring.current?.style.setProperty("transform", `translate(${e.clientX}px, ${e.clientY}px)`);
-      if (lastX || lastY) { vx += e.clientX - lastX; vy += e.clientY - lastY; }
-      lastX = e.clientX; lastY = e.clientY;
-      const t = e.target as Element;
-      show(!t.closest("[data-viewfinder], [data-plain-cursor]"));
+      spot.current!.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      x = e.clientX;
+      target = e.target as Element;
+      pressed = e.buttons > 0;
+      show(!target.closest(PLAIN));
       if (visible && !still) points.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-      hovering = !!t.closest("a, button, [role=button], label, select, input");
-      ring.current?.toggleAttribute("data-hover", hovering);
-      if (still) shape.draw();
-      else if (!frame) frame = requestAnimationFrame(tick);
+      if (!frame) frame = requestAnimationFrame(tick);
     };
+    const press = (e: PointerEvent) => { pressed = e.buttons > 0; };
     const leave = () => show(false);
     // A click that moves a pixel would start the browser's own link/image drag, which stops
     // pointer events (the cursor froze, then jumped). Nothing on the site needs dragging.
     const noDrag = (e: DragEvent) => e.preventDefault();
 
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerover", move); // the only sign of the mouse going into Spotify's player, which keeps its moves to itself
+    window.addEventListener("pointerdown", press);
+    window.addEventListener("pointerup", press);
     window.addEventListener("resize", fit);
     root.addEventListener("pointerleave", leave);
     window.addEventListener("dragstart", noDrag);
     return () => {
-      window.removeEventListener("dragstart", noDrag);
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerover", move);
+      window.removeEventListener("pointerdown", press);
+      window.removeEventListener("pointerup", press);
       window.removeEventListener("resize", fit);
       root.removeEventListener("pointerleave", leave);
+      window.removeEventListener("dragstart", noDrag);
       root.classList.remove("custom-cursor");
     };
   }, []);
@@ -94,8 +115,13 @@ export default function Cursor() {
   return (
     <>
       <canvas ref={trail} aria-hidden="true" className="cursor-trail" />
-      <div ref={ring} aria-hidden="true" className="cursor-ring">
-        <OctahedronSvg faces={faces} />
+      <div ref={spot} aria-hidden="true" className="cursor-spot">
+        <div ref={dot} className="cursor-dot">
+          <span ref={text}>
+            <Image src={eyes} alt="" loading="eager" sizes="31px" className="h-[18px] w-auto max-w-none" />
+            <span />
+          </span>
+        </div>
       </div>
     </>
   );

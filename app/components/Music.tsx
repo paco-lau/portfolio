@@ -2,6 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
+import labelArcticMonkeys from "../../assets/about/wall/label-arctic-monkeys.webp";
+import labelBleachers from "../../assets/about/wall/label-bleachers.webp";
+import labelDanielCaesar from "../../assets/about/wall/label-daniel-caesar.webp";
+import labelJoji from "../../assets/about/wall/label-joji.webp";
+import labelThe1975 from "../../assets/about/wall/label-the-1975.webp";
+import labelWaveToEarth from "../../assets/about/wall/label-wave-to-earth.webp";
 import arcticMonkeys from "../../assets/about/wall/sign-arctic-monkeys.webp";
 import bleachers from "../../assets/about/wall/sign-bleachers.webp";
 import danielCaesar from "../../assets/about/wall/sign-daniel-caesar.webp";
@@ -9,14 +15,14 @@ import joji from "../../assets/about/wall/sign-joji.webp";
 import the1975 from "../../assets/about/wall/sign-the-1975.webp";
 import waveToEarth from "../../assets/about/wall/sign-wave-to-earth.webp";
 
-// Spotify artist ids, the color of each record's sleeve and label, and the sign in the player's lid
+// Spotify artist ids, the color and picture for the middle of each record, and the sign in the player's lid
 export const RECORDS = [
-  { artist: "The 1975", id: "3mIj9lX2MWuHmhNCA7LSCW", color: "#e879a6", sign: the1975 },
-  { artist: "Bleachers", id: "2eam0iDomRHGBypaDQLwWI", color: "#DE5C4E", sign: bleachers },
-  { artist: "wave to earth", id: "5069JTmv5ZDyPeZaCCXiCg", color: "#7EC8E3", sign: waveToEarth },
-  { artist: "Arctic Monkeys", id: "7Ln80lUS6He07XvHI8qqHH", color: "#fffdf8", sign: arcticMonkeys },
-  { artist: "Daniel Caesar", id: "20wkVLutqVOYrc0kxFs7rA", color: "#2f4be0", sign: danielCaesar },
-  { artist: "Joji", id: "3MZsBdqDrRTJihTHQrO6Dq", color: "#c3cbda", sign: joji },
+  { artist: "The 1975", id: "3mIj9lX2MWuHmhNCA7LSCW", color: "#e879a6", sign: the1975, label: labelThe1975 },
+  { artist: "Bleachers", id: "2eam0iDomRHGBypaDQLwWI", color: "#DE5C4E", sign: bleachers, label: labelBleachers },
+  { artist: "wave to earth", id: "5069JTmv5ZDyPeZaCCXiCg", color: "#7EC8E3", sign: waveToEarth, label: labelWaveToEarth },
+  { artist: "Arctic Monkeys", id: "7Ln80lUS6He07XvHI8qqHH", color: "#fffdf8", sign: arcticMonkeys, label: labelArcticMonkeys },
+  { artist: "Daniel Caesar", id: "20wkVLutqVOYrc0kxFs7rA", color: "#2f4be0", sign: danielCaesar, label: labelDanielCaesar },
+  { artist: "Joji", id: "3MZsBdqDrRTJihTHQrO6Dq", color: "#c3cbda", sign: joji, label: labelJoji },
 ];
 
 // The parts of Spotify's iFrame API used here: developer.spotify.com/documentation/embeds/references/iframe-api

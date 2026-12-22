@@ -28,7 +28,7 @@ const projects = [
     gradient: "linear-gradient(135deg, #2A4A3A 0%, #0F1F18 100%)",
     banner: grad26Banner,
     categories: ["Graduation Photography"],
-    pinned: false, current: false,
+    pinned: false, current: false, hover: "View gallery",
     discipline: "Photography", more: { href: "/photography", label: "See all photography" },
   },
 ];
@@ -42,13 +42,6 @@ function CTASection() {
       className="relative flex flex-col items-center gap-6 text-center py-20 overflow-hidden -mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16"
       style={{ backgroundColor: "#F5F0E8", marginTop: "5rem", marginBottom: "-5rem" }}
     >
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)",
-          backgroundSize: "36px 36px",
-        }}
-      />
       <p
         className="relative font-bold"
         style={{ color: "#181a18", fontSize: "clamp(2rem, 4.5vw, 4rem)", lineHeight: 1.1 }}
@@ -113,9 +106,9 @@ export default function ProjectsCard() {
       </BuildPiece>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {projects.map(({ num, title, sub, gradient, banner, categories, current, discipline, more }, i) => (
+        {projects.map(({ num, title, sub, gradient, banner, categories, current, hover, discipline, more }, i) => (
           <BuildPiece key={num} id={num} how={CARD_BUILDS[i]} delay={i * 0.35}>
-          <HoverCard>
+          <HoverCard label={hover}>
             {/* radius 24 = badge pill radius (~12) + its 12px inset, so the corners nest */}
             <Link
               href={num === "photography" ? "/photography/graduation" : `/work/${num}`}
@@ -162,7 +155,7 @@ export default function ProjectsCard() {
               </div>
             </Link>
           </HoverCard>
-          <Link href={more.href} className="group flex w-fit ml-auto mr-1 items-center gap-2 mt-4 text-sm text-[#7EC8E3] hover:text-white transition-colors">
+          <Link href={more.href} data-cursor={`View ${discipline.toLowerCase()} work`} data-cursor-eye className="group flex w-fit ml-auto mr-1 items-center gap-2 mt-4 text-sm text-[#7EC8E3] hover:text-white transition-colors">
             {more.label} <Arrow />
           </Link>
           </BuildPiece>

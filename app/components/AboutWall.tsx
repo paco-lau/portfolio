@@ -17,18 +17,18 @@ const WIDE = 570, TALL = 640;
 const spot = (x: number, y: number, w: number, h: number) => ({ left: `${x / WIDE * 100}%`, top: `${y / TALL * 100}%`, width: `${w / WIDE * 100}%`, height: `${h / TALL * 100}%` });
 const sizes = (w: number) => `(min-width: 768px) ${Math.ceil(w / WIDE * 46)}vw, ${Math.ceil(w / WIDE * 384)}px`;
 
-// `turn` scatters when things go up, in tenths of a second. x, y and size of the frame itself, drawn at `scale`; `focus` is the part of the photo to keep when it's cropped
+// `hover` is what the cursor says. `turn` scatters when things go up, in tenths of a second. x, y and size of the frame itself, drawn at `scale`; `focus` is the part of the photo to keep when it's cropped
 const FRAMES = [
-  { src: "/about-me-pic.jpg", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
-  { src: "/about-panda.jpg", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
-  { src: "/about-selfie.jpg", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
-  { src: "/about-friends.jpg", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
+  { src: "/about-me-pic.jpg", hover: "Santa Barbara, CA!", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
+  { src: "/about-panda.jpg", hover: "Chengdu, China!", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
+  { src: "/about-selfie.jpg", hover: "Twain Harte, CA!", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
+  { src: "/about-friends.jpg", hover: "SF with Friends!", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 
-// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by]
-const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string][] }[] = [
-  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4, "cal"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza"]] },
-  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4, "tennis"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon"]] },
+// Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by, what the cursor says]
+const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string, string][] }[] = [
+  { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal sweater, waving a Cal pennant", 12, 132, 0.4, "cal", "Go Bears!"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza", "Artichoke Basille's Pizza"]] },
+  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4, "tennis", "Tennis!"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon", "I ♥ Pokémon"]] },
   { x: 308, y: 604, turn: 1, fill: 0.9 }, // the record player
 ];
 const ROOM = 180; // above each shelf, for who stands on it
@@ -40,8 +40,8 @@ export default function AboutWall() {
     <div className="relative w-full max-w-sm md:max-w-none md:w-[46%] xl:[@media(min-height:701px)]:-mt-28 shrink-0 mx-auto">
       <BuildPiece id="about-wall" how="deal" delay={0.3} duration={1.5} cursor={false} replay>
         <ul className="relative aspect-[570/640]">
-          {FRAMES.map(({ src, alt, frame, x, y, w, h, scale, focus, turn }) => (
-            <li key={src} className="absolute" style={{ ...spot(x - 8 * scale, y - 22 * scale, (w + 16) * scale, (h + 34) * scale), "--n": turn } as React.CSSProperties}>
+          {FRAMES.map(({ src, hover, alt, frame, x, y, w, h, scale, focus, turn }) => (
+            <li key={src} data-cursor={hover} className="absolute" style={{ ...spot(x - 8 * scale, y - 22 * scale, (w + 16) * scale, (h + 34) * scale), "--n": turn } as React.CSSProperties}>
               <Swing>
                 <div className="absolute" style={{ left: `${27 / (w + 16) * 100}%`, right: `${27 / (w + 16) * 100}%`, top: `${41 / (h + 34) * 100}%`, bottom: `${31 / (h + 34) * 100}%` }}>
                   <Image src={src} alt={alt} fill loading="eager" sizes={sizes(w * scale)} className="object-cover" style={{ objectPosition: focus }} />
@@ -61,8 +61,8 @@ export default function AboutWall() {
           {cast ? (
             <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
               <div className="relative overflow-clip aspect-[262/180]">
-                {cast.map(([src, alt, along, w, after, name]) => (
-                  <div key={alt} data-cast={name} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
+                {cast.map(([src, alt, along, w, after, name, says]) => (
+                  <div key={alt} data-cast={name} data-cursor={says} className="cast absolute bottom-0 pointer-events-auto" style={{ left: `${along / 262 * 100}%`, width: `${w / 262 * 100}%`, animationDelay: `calc(var(--delay) + ${after}s)` }}>
                     <Image src={src} alt={alt} loading="eager" sizes={sizes(w)} className="w-full h-auto" />
                   </div>
                 ))}

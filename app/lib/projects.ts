@@ -8,60 +8,70 @@ import replateBanner from "../../assets/projects/design/replate/replate-banner.p
 import healthcareBanner from "../../assets/projects/data-science/healthcare-fraud/healthcare-fraud-banner.png";
 import datagoodBanner from "../../assets/projects/design/datagood-merch-design/datagood-banner.png";
 
+// `hover` is what the cursor says over the project's card
 export const projects = [
   {
     num: "12", title: "Space Sciences Lab Auroral Classification", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #1F4D3A 0%, #0B1C20 100%)",
     banner: sslBanner,
     categories: ["Data Science", "Machine Learning", "Modeling & Simulation", "Research"], pinned: false, current: false,
+    hover: "View research",
   },
   {
     num: "09", title: "Zipline Split Risk Model & Simulator", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #1F3A4D 0%, #0B1620 100%)",
     banner: ziplineBanner,
     categories: ["Data Science", "Modeling & Simulation", "Product"], pinned: false, current: false,
+    hover: "Coming soon",
   },
   {
     num: "10", title: "Replate Dashboard Design", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #3D4A2A 0%, #161C0E 100%)",
     banner: replateBanner,
     categories: ["Brand", "Lead", "UI/UX", "Web"], pinned: false, current: false,
+    hover: "Coming soon",
   },
   {
     num: "11", title: "Healthcare Fraud Detection", sub: "Feb 2026 - May 2026",
     gradient: "linear-gradient(135deg, #4D1F2A 0%, #1C0B10 100%)",
     banner: healthcareBanner,
     categories: ["Data Science", "Machine Learning"], pinned: false, current: false,
+    hover: "View analysis",
   },
   {
     num: "02", title: "Global Inheritance Brand & Website Re-Design", sub: "Feb 2026 - May 2026",
     gradient: "linear-gradient(135deg, #2A4A3A 0%, #0F1F18 100%)",
     banner: globalBanner,
     categories: ["Brand", "UI/UX", "Web"], pinned: false, current: false,
+    hover: "View case study",
   },
   {
     num: "03", title: "GoTourGlobal Mobile App", sub: "Feb 2026 - May 2026",
     gradient: "linear-gradient(135deg, #5C3D6E 0%, #2A1A3A 100%)",
     banner: gotourBanner,
     categories: ["Coded", "Mobile", "UI/UX"], pinned: false, current: false,
+    hover: "View case study",
   },
   {
     num: "04", title: "UC Berkeley DataGood VP of Marketing", sub: "Feb 2026 - Current",
     gradient: "linear-gradient(135deg, #030001 0%, #030001 100%)",
     banner: datagoodBanner,
     categories: ["Brand", "Marketing"], pinned: false, current: false,
+    hover: "Coming soon",
   },
   {
     num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Sep 2025 - Feb 2026",
     gradient: "linear-gradient(135deg, #A0522D 0%, #4A1A0A 100%)",
     banner: firefoxBanner,
     categories: ["Coded", "Data Science", "Modeling & Simulation", "Product", "UI/UX", "Web"], pinned: false, current: false,
+    hover: "View case study",
   },
   {
     num: "06", title: "Mill Pond Research Brand & Website Re-Design", sub: "Sep 2025 - Dec 2025",
     gradient: "linear-gradient(135deg, #1A5276 0%, #0A2840 100%)",
     banner: millpondBanner,
     categories: ["Brand", "Coded", "Web", "UI/UX"], pinned: false, current: false,
+    hover: "View case study",
   },
 ];
 

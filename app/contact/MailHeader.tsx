@@ -7,6 +7,11 @@ import letterImage from "../../assets/contact/mailbox/letter.webp";
 import flagImage from "../../assets/contact/mailbox/flag.webp";
 import arms from "../../assets/contact/mailbox/arms.webp";
 import head from "../../assets/contact/mailbox/head.webp";
+import birdBody from "../../assets/contact/mailbox/bird-body.webp";
+import birdFold from "../../assets/contact/mailbox/bird-fold.webp";
+import birdLegs from "../../assets/contact/mailbox/bird-legs.webp";
+import birdMail from "../../assets/contact/mailbox/bird-mail.webp";
+import birdWing from "../../assets/contact/mailbox/bird-wing.webp";
 import BuildPiece from "../components/BuildPiece";
 
 const TITLE = "Get in Touch";
@@ -53,26 +58,17 @@ function flightPath(points: Point[]) {
   } };
 }
 
-/** The mail bird, drawn around 0,0. */
+/** The mail bird, drawn around 0,0. Its wing is up in flight (and flaps by stretching) and folded once it sits;
+ *  the legs stay tucked in until it lands. */
 function Bird({ perched = false }: { perched?: boolean }) {
   return (
-    <g stroke="#3a4157" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
-      {!perched && (
-        <g className="mail" fill="none" strokeWidth="3">
-          <path d="M4 18v8" />
-          <rect x="-14" y="25" width="36" height="24" rx="3" fill="#fff" strokeWidth="4" />
-          <path d="M-13 27L4 39 21 27" />
-          <circle cx="4" cy="39" r="3.5" fill="#E2503C" stroke="none" />
-        </g>
-      )}
-      <path d="M-20 2L-48-8l5 13-7 10 32-2z" fill="#2A82A8" />
-      <path d="M36-15l17 7-17 6z" fill="#F2B134" />
-      <path d="M-26 4C-22-14-4-19 9-18 13-32 37-32 39-11 40 8 20 21 0 21-14 21-25 15-26 4z" fill="#7EC8E3" />
-      <path d="M34 3C28 14 14 19 0 18 8 14 14 6 34 3z" fill="#F5F0E8" stroke="none" />
-      <rect x="23" y="-19" width="6.5" height="8" rx="1" fill="#181a18" stroke="none" />
-      <ellipse cx="23" cy="-5" rx="5" ry="3" fill="#f3a18f" stroke="none" />
-      <path className="wing" d="M10-3C2-28-16-42-33-41-35-20-24 3-5 7 2 7 9 3 10-3z" fill="#2A82A8" transform={perched ? "scale(1 -.42)" : undefined} />
-    </g>
+    <>
+      {!perched && <image className="mail" href={birdMail.src} x="-17" y="14.5" width="41.5" height="40" />}
+      <image className="legs" href={birdLegs.src} x="-11.0" y="14.5" width="27.75" height="21.25" transform={perched ? undefined : "scale(0)"} />
+      <image href={birdBody.src} x="-53.25" y="-30.75" width="112.5" height="54.25" />
+      {!perched && <image className="wing" href={birdWing.src} x="-37" y="-44" width="49.5" height="55" />}
+      <image className="fold" href={birdFold.src} x="-38.25" y="-6.25" width="52.75" height="24.5" opacity={perched ? 1 : 0} />
+    </>
   );
 }
 
@@ -106,7 +102,7 @@ export default function MailHeader() {
       });
       const path = flightPath([
         ...([[-184, 134], [-4, 134], [186, 150], ...loop, [556, 140], [736, 107]] as Point[]).map(byTitle),
-        ...([[-0.18, 0.32], [0.07, 0.09], [0.4, 0.03], [0.72, 0.135], [0.827, 0.35]] as Point[]).map(byDrawing), // behind my head, down to the mailbox
+        ...([[-0.18, 0.32], [0.07, 0.09], [0.4, 0.03], [0.72, 0.135], [0.827, 0.342]] as Point[]).map(byDrawing), // behind my head, down to the mailbox
       ]);
 
       const text = title.current!.firstChild!;
@@ -118,7 +114,7 @@ export default function MailHeader() {
         return { el, half: r.width / 2, x: r.left - from.left + r.width / 2 };
       });
       const top = h1.top - from.top, last = letters[letters.length - 1].x;
-      const bird = layer.querySelector(".bird")!, wing = layer.querySelector(".wing")!, mail = layer.querySelector(".mail")!, rope = layer.querySelector(".rope")!;
+      const bird = layer.querySelector(".bird")!, wing = layer.querySelector(".wing")!, fold = layer.querySelector(".fold")!, legs = layer.querySelector(".legs")!, mail = layer.querySelector(".mail")!, rope = layer.querySelector(".rope")!;
       const size = me.width / 300;
       const part = (name: string) => drawing.current!.querySelector<HTMLElement>(`[data-part=${name}]`)!;
       const arm = part("arm"), flag = part("flag"), letter = part("letter");
@@ -150,7 +146,12 @@ export default function MailHeader() {
         const since = toss ? (t - toss.at) / SPEED : -1;
         const hop = landing === 1 ? Math.sin(clamp((since - 1.44) / 0.3) * Math.PI) * 13 * size : 0;
         bird.setAttribute("transform", `translate(${x} ${y - hop}) rotate(${mix(angle, 0, landing)}) scale(${size * mix(1, 0.8, landing)})`);
-        wing.setAttribute("transform", `scale(1 ${landing === 1 ? (hop ? -0.1 : -0.42) : 0.225 + 0.775 * Math.sin(t * 12 * Math.PI)})`);
+        const down = clamp(landing * 2 - 1); // out from under the body over the last bit of the way
+        legs.setAttribute("transform", `translate(0 ${18 * (1 - down)}) scale(1 ${down})`);
+        const sitting = landing === 1 && !hop;
+        fold.setAttribute("opacity", sitting ? "1" : "0");
+        wing.setAttribute("opacity", sitting ? "0" : "1");
+        wing.setAttribute("transform", `scale(1 ${landing === 1 ? 0.4 : 0.225 + 0.775 * Math.sin(t * 12 * Math.PI)})`);
         mail.setAttribute("opacity", toss ? "0" : "1");
 
         if (toss) {
@@ -202,9 +203,9 @@ export default function MailHeader() {
       <div ref={drawing} className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(67.8vw,976px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
         <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false} replay>
           <div>
-            <div className="cast relative">
+            <div className="cast relative" data-cursor="Contact Paco">
               {/* The drawing in layers, back to front, so the arm, letter and flag can move */}
-              {done && <div aria-hidden="true" className="part absolute inset-0"><svg viewBox="-52 -45 108 70" className="absolute left-[68.8%] top-[24.2%] w-[28.8%]"><Bird perched /></svg></div>}
+              {done && <div aria-hidden="true" className="part absolute inset-0"><svg viewBox="-52 -45 108 70" className="overflow-visible absolute left-[68.8%] top-[22.7%] w-[28.8%]"><Bird perched /></svg></div>}
               <Image src={base} alt="Cartoon of Paco waving next to his mailbox" loading="eager" sizes={sizes} className="relative w-full h-auto" />
               {!done && <div className="absolute inset-0"><Image data-part="letter" src={letterImage} alt="" loading="eager" sizes={sizes} className="opacity-0" style={{ transformOrigin: "51.2% 48.3%" }} /></div>}
               <Image data-part="flag" src={flagImage} alt="" loading="eager" sizes={sizes} className="absolute inset-0" style={done ? undefined : { transformOrigin: "91.3% 53.6%", transform: "rotate(90deg)" }} />

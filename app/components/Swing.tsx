@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const PULL = 33, DRAG = 2.2; // gravity (one sway takes about a second) and how soon it settles
 const PUSH = 90, FASTEST = 90, FURTHEST = 13; // how hard the mouse pushes; most degrees a second, and most degrees
@@ -10,7 +10,8 @@ export default function Swing({ children }: { children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const swing = useRef({ angle: 0, speed: 0, frame: 0, last: 0 });
 
-  useEffect(() => { const s = swing.current; return () => { cancelAnimationFrame(s.frame); s.frame = 0; }; }, []);
+  // A layout effect, so it stops the moment the frame goes: a plain effect cleans up late enough for one more step
+  useLayoutEffect(() => { const s = swing.current; return () => { cancelAnimationFrame(s.frame); s.frame = 0; }; }, []);
 
   const step = (now: number) => {
     const s = swing.current, dt = Math.min((now - s.last) / 1000, 0.03);

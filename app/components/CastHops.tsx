@@ -19,20 +19,17 @@ export function hop(cast: Element | null, times = 1) {
   }
 }
 
-/** Every drawing on the site hops once when the mouse reaches it, or when tapped. */
+/** Every drawing on the site keeps hopping while the mouse is on it, and hops once when tapped. */
 export default function CastHops() {
   useEffect(() => {
     const onPointer = (e: PointerEvent) => {
       const cast = (e.target as Element).closest(".cast");
-      const mouse = e.pointerType === "mouse";
-      if (e.type === "pointerover" ? mouse && !cast?.contains(e.relatedTarget as Node | null) : !mouse) hop(cast);
+      if (e.pointerType !== "mouse") { if (e.type === "pointerup") hop(cast); }
+      else if (e.type !== "pointerup" && !cast?.contains(e.relatedTarget as Node | null)) hop(cast, e.type === "pointerover" ? Infinity : 1);
     };
-    document.addEventListener("pointerover", onPointer);
-    document.addEventListener("pointerup", onPointer);
-    return () => {
-      document.removeEventListener("pointerover", onPointer);
-      document.removeEventListener("pointerup", onPointer);
-    };
+    const events = ["pointerover", "pointerout", "pointerup"] as const;
+    events.forEach(type => document.addEventListener(type, onPointer));
+    return () => events.forEach(type => document.removeEventListener(type, onPointer));
   }, []);
   return null;
 }

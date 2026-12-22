@@ -9,7 +9,7 @@ import HoverCard from "./HoverCard";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export default function ProjectGridCard({ num, title, sub, gradient, banner, categories, pinned, current, i, featuredIn }: Project & { i: number; featuredIn?: string }) {
+export default function ProjectGridCard({ num, title, sub, gradient, banner, categories, pinned, current, hover, i, featuredIn }: Project & { i: number; featuredIn?: string }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 40 }}
@@ -17,7 +17,7 @@ export default function ProjectGridCard({ num, title, sub, gradient, banner, cat
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.7, delay: (i % 3) * 0.1, ease }}
     >
-      <HoverCard>
+      <HoverCard label={hover}>
       {/* radius 24 = badge pill radius (~12) + its 12px inset, so the corners nest */}
       <Link
         href={`/work/${num}`}

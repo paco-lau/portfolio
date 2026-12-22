@@ -28,6 +28,7 @@ function Slider() {
   return (
     <div
       ref={containerRef}
+      data-cursor="Drag me!"
       className="relative overflow-hidden rounded-sm select-none cursor-ew-resize w-full"
       style={{ aspectRatio: "3/2" }}
       onMouseDown={() => { dragging.current = true; }}

@@ -2,10 +2,10 @@
 
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import camera from "../../assets/about/paco-camera.webp";
 import BuildPiece from "../components/BuildPiece";
 import CanvasTitle from "../components/CanvasTitle";
+import CtaButton from "../components/CtaButton";
 import { photoMove } from "../components/photoMove";
 import Footer from "../components/Footer";
 import { useRef } from "react";
@@ -36,28 +36,7 @@ function PhotographyCTA() {
         transition={{ duration: 1.1, delay: 0.35, ease }}
         className="mt-8"
       >
-        <motion.div
-          whileHover={{ scale: 1.04, boxShadow: "0 8px 32px rgba(126,200,227,0.45), 0 2px 8px rgba(126,200,227,0.25)" }}
-          whileTap={{ scale: 0.97, boxShadow: "0 2px 8px rgba(126,200,227,0.2)" }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          style={{ display: "inline-block", borderRadius: "9999px", cursor: "pointer" }}
-        >
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-3 font-[family-name:var(--font-dm-sans)] font-medium group"
-            style={{
-              backgroundColor: "#7EC8E3",
-              color: "#181a18",
-              padding: "14px 32px",
-              borderRadius: "999px",
-              fontSize: "0.9rem",
-              letterSpacing: "0.05em",
-              boxShadow: "0 4px 20px rgba(126,200,227,0.35)",
-            }}
-          >
-            Book a Session
-          </Link>
-        </motion.div>
+        <CtaButton href="/contact">Book a Session</CtaButton>
       </motion.div>
     </section>
   );
@@ -69,16 +48,6 @@ export default function PhotographyPage() {
       {/* Cream header + three doors = exactly one viewport height */}
       <div className="flex flex-col" style={{ height: "100svh" }}>
       <section className="bg-[#F5F0E8] px-4 sm:px-8 md:px-16 pt-32 pb-16 relative overflow-hidden flex-shrink-0">
-        {/* Dot grid */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle, rgba(24,26,24,0.18) 1.5px, transparent 1.5px)",
-            backgroundSize: "36px 36px",
-            maskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 70%, transparent 100%)",
-          }}
-        />
         <CanvasTitle
           move={photoMove}
           className="font-bold text-[#181a18]"
@@ -93,7 +62,7 @@ export default function PhotographyPage() {
         <div data-camera className="absolute bottom-0 right-4 sm:right-8 md:right-16 lg:right-auto lg:left-[calc(4rem+min(71.7vw,1033px))] lg:translate-y-1/5">
           <BuildPiece id="photography-camera" how="hop" duration={1} cursor={false} replay>
             <div>
-              <div className="cast">
+              <div className="cast" data-cursor="Photographer Paco">
                 <Image src={camera} alt="Cartoon of Paco taking a photo" loading="eager" sizes="(min-width: 1024px) 185px, 80px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
               </div>
             </div>
