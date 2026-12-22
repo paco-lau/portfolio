@@ -5,11 +5,16 @@ import courseworkHead from "../../assets/about/heads/coursework.webp";
 import educationHead from "../../assets/about/heads/education.webp";
 import employmentHead from "../../assets/about/heads/employment.webp";
 import experienceHead from "../../assets/about/heads/experience.webp";
+import dataTool from "../../assets/about/tools/data.webp";
+import modelingTool from "../../assets/about/tools/modeling.webp";
+import designTool from "../../assets/about/tools/design.webp";
+import leadershipTool from "../../assets/about/tools/leadership.webp";
 import skillsHead from "../../assets/about/heads/skills.webp";
 import AboutMe from "../components/AboutMe";
 import shelf from "../../assets/about/wall/shelf.webp";
 import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
+import Swing from "../components/Swing";
 import PickPaco from "../components/PickPaco";
 import { projects } from "../lib/projects";
 
@@ -49,12 +54,12 @@ const history: Entry[] = projects
   .sort(newestFirst);
 
 // Shown as club badges, leadership roles first.
-const campus: { club: string; role: string; prev?: string; sub: string; href?: string }[] = [
-  { club: "DataGood at Berkeley", role: "VP of Marketing", prev: "Research Associate", sub: "Feb 2026 - Current", href: "https://datagood.studentorg.berkeley.edu" },
-  { club: "Hong Kong Student Association", role: "Vice President", prev: "Media & Marketing Head, Intern", sub: "Feb 2026 - Current" },
-  { club: "Invention Corps of Berkeley", role: "Project Manager", prev: "Design Associate", sub: "Sep 2025 - Current", href: "https://inventioncorps.org" },
-  { club: "imagiCal (AAF)", role: "Design Associate", sub: "Sep 2026 - Current", href: "https://imagical.club" },
-  { club: "UX at Berkeley", role: "UX Engineering Associate", prev: "UX Design Associate", sub: "Sep 2025 - May 2026", href: "https://uxab.org" },
+const campus: { club: string; about: string; role: string; prev?: string; sub: string; href?: string }[] = [
+  { club: "DataGood at Berkeley", about: "Data Science for Social Good, Tech Consulting", role: "VP of Marketing", prev: "Research Associate", sub: "Feb 2026 - Current", href: "https://datagood.studentorg.berkeley.edu" },
+  { club: "Hong Kong Student Association", about: "Hong Kong Culture & Community", role: "Vice President", prev: "Media & Marketing Head, Intern", sub: "Feb 2026 - Current" },
+  { club: "Invention Corps of Berkeley", about: "Design + Engineering, & Consulting", role: "Project Manager", prev: "Design Associate", sub: "Sep 2025 - Current", href: "https://inventioncorps.org" },
+  { club: "imagiCal (AAF)", about: "Marketing, from Strategy to Design", role: "Design Associate", sub: "Sep 2026 - Current", href: "https://imagical.club" },
+  { club: "UX at Berkeley", about: "UX Design & Engineering Consulting", role: "UX Engineering Associate", prev: "UX Design Associate", sub: "Sep 2025 - May 2026", href: "https://uxab.org" },
 ];
 
 // Courses grouped by subject, so each kind of recruiter finds theirs fast.
@@ -65,18 +70,13 @@ const coursework: [subject: string, courses: [code: string, name: string][]][] =
   ["Economics & Business", [["ECON 140", "Econometrics"], ["ECON 101A", "Microeconomics (Quantitative)"], ["ECON 101B", "Macroeconomics (Quantitative)"], ["UGBA 10X", "Foundations of Business"]]],
 ];
 
-// What I can do, the skills behind it, and the projects (by num) that show it.
-const skills: { can: string; items: string[]; seen: string[] }[] = [
-  { can: "Explore data", items: ["Python", "SQL", "R", "Excel", "Pandas", "Polars", "NumPy", "Matplotlib", "Seaborn", "Tableau", "Power BI", "Snowflake", "dbt", "Airflow", "AWS"], seen: ["11"] },
-  { can: "Model and predict", items: ["Machine Learning", "Statistical Modeling & Regression", "scikit-learn", "Feature Engineering", "Time-Series Analysis", "Anomaly & Outlier Detection", "statsmodels", "PyTorch"], seen: ["11", "12"] },
-  { can: "Test and simulate", items: ["A/B Testing", "Probability", "Monte Carlo Simulation", "Linear Algebra", "Financial Modeling & Valuation"], seen: ["05"] },
-  { can: "Design products", items: ["Figma", "Wireframing & Prototyping", "User Research", "Usability Testing", "Visual & Brand Design", "Design Systems", "Adobe Creative Suite"], seen: ["10", "02"] },
-  { can: "Build websites and apps", items: ["React", "JavaScript", "HTML/CSS", "Java", "Git"], seen: ["03", "06"] },
-  { can: "Lead teams", items: ["Project Leadership", "Product Roadmapping", "Cross-Functional Teamwork", "in English, Cantonese and Mandarin (all native)"], seen: ["10"] },
+// `key` skills are the strongest, marked with a highlighter.
+const skills: { group: string; tool: StaticImageData; key: string[]; rest: string[] }[] = [
+  { group: "Data & Code", tool: dataTool, key: ["Python", "SQL", "R", "Excel", "Pandas", "Git"], rest: ["Java", "Polars", "NumPy", "Matplotlib", "Seaborn", "Tableau", "Power BI", "Snowflake", "dbt", "Airflow", "AWS"] },
+  { group: "Modeling & Statistics", tool: modelingTool, key: ["Machine Learning", "Statistical Modeling & Regression", "scikit-learn", "A/B Testing", "Probability"], rest: ["Feature Engineering", "Time-Series Analysis", "Anomaly & Outlier Detection", "Financial Modeling & Valuation"] },
+  { group: "Design", tool: designTool, key: ["Figma", "React"], rest: ["JavaScript", "HTML/CSS", "Wireframing & Prototyping", "User Research", "Usability Testing", "Visual & Brand Design", "Design Systems", "Adobe Creative Suite"] },
+  { group: "Leadership & Spoken Languages", tool: leadershipTool, key: [], rest: ["Project Leadership", "Product Roadmapping", "Cross-Functional Teamwork", "Languages: English, Cantonese and Mandarin (all native)"] },
 ];
-
-// Core skills, in bold.
-const keySkills = new Set(["Python", "SQL", "R", "Excel", "Pandas", "scikit-learn", "Machine Learning", "Statistical Modeling & Regression", "Probability", "A/B Testing", "Figma", "React"]);
 
 const pad = "px-6 sm:px-12 md:px-16 lg:px-24";
 const card = "rounded-[28px] bg-[#F5F0E8] px-6 md:px-9 pt-7 pb-4";
@@ -117,22 +117,18 @@ function Row({ title, role, sub, href, hover = "View organization", children }: 
 
 const skillsCard = (
   <BuildPiece id="about-skills-list" how="deal" duration={1.45} cursor={false}>
-  <ul className="grid lg:grid-cols-2 lg:gap-x-16">
-    {skills.map(({ can, items, seen }) => (
-      <li key={can} className="py-7 border-t border-[#181a18]/12 first:border-t-0 first:pt-1 lg:nth-2:border-t-0 lg:nth-2:pt-1">
-        <h3 className="font-sans font-bold text-2xl md:text-3xl leading-tight">{can}</h3>
-        <p className="mt-3 text-[17px] leading-relaxed text-[#181a18]/65">
-          {items.map((s, i) => <span key={s}>{i > 0 && ", "}<span className={keySkills.has(s) ? "font-bold text-[#181a18]" : ""}>{s}</span></span>)}
-        </p>
-        <p className="mt-3">
-          See it in{" "}
-          {seen.map((num, i) => (
-            <span key={num}>{i > 0 && " and "}<Link href={`/work/${num}`} data-cursor={projects.find(p => p.num === num)?.hover} data-cursor-eye className="font-semibold text-[#2A82A8] hover:text-[#7EC8E3] transition-colors">{experience[num][0]}</Link></span>
-          ))}
-        </p>
-      </li>
+  <p className="mb-7 -ml-[0.35em]"><mark className="marker">Highlighted</mark> = my strongest skills</p>
+  <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10 pb-5">
+    {skills.map(({ group, tool, key, rest }) => (
+      <div key={group}>
+        <h3 className="flex items-center gap-3.5 mb-4 font-sans font-bold text-2xl md:text-3xl leading-tight"><Image src={tool} alt="" sizes="56px" className="size-14 shrink-0 object-contain" />{group}</h3>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-lg leading-relaxed">
+          {key.map(s => <li key={s} className="-ml-[0.35em]"><mark className="marker">{s}</mark></li>)}
+          {rest.map(s => <li key={s}>{s}</li>)}
+        </ul>
+      </div>
     ))}
-  </ul>
+  </div>
   </BuildPiece>
 );
 
@@ -141,22 +137,26 @@ const PAINT = ["#7EC8E3", "#F2BE45", "#DE5C4E"];
 const campusCard = (
   <BuildPiece id="about-campus-list" how="deal" duration={1.45} cursor={false}>
   <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
-    {campus.map(({ club, role, prev, sub, href }, i) => {
+    {campus.map(({ club, about, role, prev, sub, href }, i) => {
       const Tag = href ? "a" : "div", current = sub.endsWith("Current");
       return (
-        <li key={club}>
-          <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group relative flex flex-col h-full text-center">
-            <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[i % 3]} 72px, #3a4157 72px 75px, transparent 75px)` }} />
+        <li key={club} className="relative hover:z-10">
+          <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group block h-full text-center [--top:124px] xl:[--top:100px]">
+            <Swing amount={0.6} light={2.5}>
+            <div className="relative flex flex-col h-full">
+            <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[i % 3]} var(--top), #3a4157 var(--top) calc(var(--top) + 3px), transparent 0)` }} />
             <span className="inked rounded-full !inset-x-[calc(50%-24px)] !top-3 !bottom-auto h-3 bg-[#F5F0E8]" />
-            <span className="relative h-[72px] pt-8 px-3 font-bold leading-tight">{club}</span>
+            <span className="relative will-change-transform h-(--top) pt-6 flex flex-col justify-center px-1 leading-tight"><span className="block font-bold text-xl xl:text-[19px] min-[90rem]:text-[22px] leading-tight"><span className={href ? "sweep" : ""}>{club}</span></span><span className="block mt-1 text-sm leading-tight text-balance">{about}</span></span>
             <span className="relative flex-1 flex flex-col px-4 py-9 min-h-[168px]">
-              <span className={`font-bold text-2xl leading-tight transition-colors ${href ? "group-hover:text-[#7EC8E3]" : ""}`}>{role}</span>
+              <span className="font-semibold text-[19px] xl:text-lg min-[90rem]:text-xl leading-tight">{role}</span>
               {prev && <span className="mt-1.5 text-[15px] text-[#181a18]/65">prev. {prev}</span>}
               <span className={`mt-auto pt-3 text-sm ${current ? "font-medium text-[#2A82A8]" : "text-[#181a18]/60"}`}>
                 {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2A82A8] mr-2 align-middle" />}
                 {sub}
               </span>
             </span>
+            </div>
+            </Swing>
           </Tag>
         </li>
       );
@@ -176,9 +176,10 @@ const PILES: [left: number, right: number, thick: number, tilt: number, color: s
 
 // Each course is a book, stacked on a shelf for its subject.
 const courseworkCard = (
-  <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10 items-end">
+  // Clipped at the card's top edge, so the books don't fall across the buttons
+  <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10 items-end [clip-path:inset(-1.75rem_-1.5rem)]">
     {coursework.map(([subject, courses], n) => (
-      <BuildPiece key={subject} id={subject} how="fold" delay={n * 0.08} duration={0.6} cursor={false}>
+      <BuildPiece key={subject} id={subject} how="drop" delay={n * 0.1} duration={1.1} cursor={false}>
         <div className="flex flex-col">
           <h3 className="order-last font-sans font-bold text-2xl mt-1">{subject}</h3>
           <ul>

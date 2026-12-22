@@ -115,6 +115,14 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 .caret { display: none; position: absolute; top: 4%; bottom: 4%; left: 0; width: max(2px, 0.05em); margin-left: 2px; background: #7EC8E3; }
 @keyframes caret-blink { 50% { background: transparent; } }
 
+/* A highlighter stroke behind key skills. When the words wrap, each line gets its own */
+.marker { padding: 0.12em 0.35em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath fill='%23F7CF5E' d='M1.2 4 14 2.200 31 3.300 52 1.400 74 2.600 98.600 1.200 99.500 8 98.700 15 99.700 22 98.900 27.500 80 28.800 61 27.600 40 29.200 19 28 .8 29 1.500 21 .4 14z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; color: inherit; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* An off-white stroke that sweeps across a club's name when its badge is hovered or focused */
+.sweep { padding: 0.08em 0; border-radius: 3px 8px 4px 9px; background: linear-gradient(#F5F0E8, #F5F0E8) 0 0 / 0% 100% no-repeat; transition: background-size 0.3s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.group:is(:hover, :focus-visible) .sweep { background-size: 100% 100%; }
+@media (hover: hover) { .sweep { margin: 0 -0.3em; padding-inline: 0.3em; } }
+
 /* A colored shape with a hand-drawn outline, behind the words of a club badge or book on About */
 .inked { position: absolute; inset: 0; border: 3px solid #3a4157; filter: url(#ink); }
 
@@ -216,14 +224,17 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
   @keyframes unroll-box { 0%, 12% { clip-path: inset(0 0 100% 0); } 36% { clip-path: inset(0 0 48% 0); } 44%, 48% { clip-path: inset(0 0 60% 0); } 78%, 100% { clip-path: inset(0); } }
   @keyframes unroll-cursor { 0% { left: 70%; top: -40px; opacity: 0; } 8% { opacity: 1; } 12% { left: 46%; top: 0%; } 36% { left: 53%; top: 52%; } 44%, 48% { left: 51%; top: 40%; } 78% { left: 57%; top: 100%; opacity: 1; } 100% { left: 82%; top: 106%; opacity: 0; } }
 
-  /* fold: a flip-clock page hinged at its top edge falls toward you, lands, and bounces once (no cursor move; use cursor={false}) */
-  .piece-building.piece-fold .piece-content { transform-origin: 50% 0; animation-name: fold; }
-  @keyframes fold { 0% { transform: perspective(900px) rotateX(90deg); opacity: 0; animation-timing-function: ease-in; } 10% { opacity: 1; } 65% { transform: perspective(900px) rotateX(0); animation-timing-function: ease-out; } 80% { transform: perspective(900px) rotateX(14deg); animation-timing-function: ease-in; } 100% { transform: perspective(900px) rotateX(0); opacity: 1; } }
-
   /* folds: a list whose rows fold down one after another, all from one scroll (make the duration last until the final row lands) */
   .piece-building.piece-folds .piece-content { animation-name: hold; }
   .piece-building.piece-folds .piece-content > * { transform-origin: 50% 0; animation: fold 0.6s calc(var(--delay) + var(--n, 0) * 0.15s) both; }
   .piece-folds .piece-content > :nth-child(2) { --n: 1; } .piece-folds .piece-content > :nth-child(3) { --n: 2; } .piece-folds .piece-content > :nth-child(4) { --n: 3; } .piece-folds .piece-content > :nth-child(n + 5) { --n: 4; }
+  @keyframes fold { 0% { transform: perspective(900px) rotateX(90deg); opacity: 0; animation-timing-function: ease-in; } 10% { opacity: 1; } 65% { transform: perspective(900px) rotateX(0); animation-timing-function: ease-out; } 80% { transform: perspective(900px) rotateX(14deg); animation-timing-function: ease-in; } 100% { transform: perspective(900px) rotateX(0); opacity: 1; } }
+
+  /* drop: books fall onto their shelf from the bottom one up, each landing with a small bounce (make the duration last until the top one lands) */
+  .piece-building.piece-drop .piece-content { animation-name: hold; }
+  .piece-building.piece-drop li { will-change: translate; animation: drop 0.6s calc(var(--delay) + var(--n, 0) * 0.15s) both; }
+  .piece-drop li:nth-last-child(2) { --n: 1; } .piece-drop li:nth-last-child(3) { --n: 2; } .piece-drop li:nth-last-child(4) { --n: 3; }
+  @keyframes drop { 0% { translate: 0 -150px; rotate: -5deg; opacity: 0; animation-timing-function: ease-in; } 20% { opacity: 1; } 58% { translate: 0 0; rotate: 0deg; animation-timing-function: ease-out; } 74% { translate: 0 -9px; rotate: 0.8deg; animation-timing-function: ease-in; } 88%, 100% { translate: 0 0; rotate: 0deg; opacity: 1; } }
 
   /* deal: entries flicked into place one by one, the cursor hopping down the list */
   .piece-building.piece-deal .piece-content { animation-name: hold; }

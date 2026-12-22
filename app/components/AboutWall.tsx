@@ -19,9 +19,9 @@ const sizes = (w: number) => `(min-width: 768px) ${Math.ceil(w / WIDE * 46)}vw, 
 
 // `hover` is what the cursor says. `turn` scatters when things go up, in tenths of a second. x, y and size of the frame itself, drawn at `scale`; `focus` is the part of the photo to keep when it's cropped
 const FRAMES = [
-  { src: "/about-me-pic.jpg", hover: "Santa Barbara, CA!", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
-  { src: "/about-panda.jpg", hover: "Chengdu, China!", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
-  { src: "/about-selfie.jpg", hover: "Twain Harte, CA!", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
+  { src: "/about-me-pic.jpg", hover: "Roadtripping through Santa Barbara, CA!", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
+  { src: "/about-panda.jpg", hover: "Seeing the Red Pandas in Chengdu, China!", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
+  { src: "/about-selfie.jpg", hover: "Selfie of Myself!", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
   { src: "/about-friends.jpg", hover: "SF with Friends!", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 
@@ -60,7 +60,8 @@ export default function AboutWall() {
         <div key={y} className="absolute pointer-events-none" style={spot(x, y - ROOM + 3, 262, ROOM)}>
           {cast ? (
             <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false} replay>
-              <div className="relative overflow-clip aspect-[262/180]">
+              {/* Hides only what is below the shelf, so nobody loses the top of their head when they hop */}
+              <div className="relative [clip-path:inset(-100px_-100px_0)] aspect-[262/180]">
                 {cast.map(([src, alt, along, w, after, name, says, href]) => {
                   const Tag = href ? "a" : "div";
                   return (

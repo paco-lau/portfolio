@@ -7,7 +7,7 @@ const built = new Set<string>();
 // Counts cursors as they appear, so their colors take turns
 let turns = 0;
 
-type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "fold" | "folds";
+type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "folds" | "drop";
 
 // Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
 const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
