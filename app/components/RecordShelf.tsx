@@ -42,7 +42,7 @@ export default function RecordShelf({ delay }: { delay: number }) {
     <>
       <BuildPiece id="about-records" how="hop" delay={delay} duration={1.4} cursor={false} replay>
         <div className="relative overflow-clip aspect-[262/180]">
-          <button type="button" onClick={() => { if (!started || failed) setOpen("player"); toggle(); }} aria-label={`${playing ? "Pause" : "Play"} ${RECORDS[on].artist}`} data-cursor={playing ? "Pause" : "Play"} className="group absolute bottom-0 left-[4.5%] w-[55.2%] pointer-events-auto cursor-pointer">
+          <button type="button" onClick={() => { if (!started || failed) setOpen("player"); toggle(); }} aria-label={`${playing ? "Pause" : "Play"} ${RECORDS[on].artist}`} data-cursor={playing ? "Pause" : "Click to play"} className="group absolute bottom-0 left-[4.5%] w-[55.2%] pointer-events-auto cursor-pointer">
             <span className="relative block motion-safe:transition-transform motion-safe:group-hover:-translate-y-1">
               <Image src={player} alt="" loading="eager" sizes="(min-width: 768px) 12vw, 100px" className="w-full h-auto" />
               {/* They're all there from the start, so changing records never waits for one to load */}
