@@ -1,7 +1,16 @@
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
+import campusHead from "../../assets/about/heads/campus.webp";
+import courseworkHead from "../../assets/about/heads/coursework.webp";
+import educationHead from "../../assets/about/heads/education.webp";
+import employmentHead from "../../assets/about/heads/employment.webp";
+import experienceHead from "../../assets/about/heads/experience.webp";
+import skillsHead from "../../assets/about/heads/skills.webp";
 import AboutMe from "../components/AboutMe";
+import shelf from "../../assets/about/wall/shelf.webp";
 import BuildPiece from "../components/BuildPiece";
 import Footer from "../components/Footer";
+import PickPaco from "../components/PickPaco";
 import { projects } from "../lib/projects";
 
 export const metadata = { title: "About" };
@@ -39,12 +48,13 @@ const history: Entry[] = projects
   .map(p => ({ title: experience[p.num]?.[0] ?? p.title, role: experience[p.num]?.[1], sub: p.sub, href: `/work/${p.num}`, hover: p.hover }))
   .sort(newestFirst);
 
-const campus: Entry[] = [
-  { title: "DataGood at Berkeley", role: "VP of Marketing; prev. Research Associate", sub: "Feb 2026 - Current", href: "https://datagood.studentorg.berkeley.edu" },
-  { title: "Invention Corps of Berkeley", role: "Project Manager; prev. Design Associate", sub: "Sep 2025 - Current", href: "https://inventioncorps.org" },
-  { title: "imagiCal (AAF)", role: "Design Associate", sub: "Sep 2026 - Current", href: "https://imagical.club" },
-  { title: "UX at Berkeley", role: "UX Engineering Associate; prev. UX Design Associate", sub: "Sep 2025 - May 2026", href: "https://uxab.org" },
-  { title: "Hong Kong Student Association", role: "Media & Marketing Head; prev. Intern", sub: "Feb 2026 - Current" },
+// Shown as club badges, leadership roles first.
+const campus: { club: string; role: string; prev?: string; sub: string; href?: string }[] = [
+  { club: "DataGood at Berkeley", role: "VP of Marketing", prev: "Research Associate", sub: "Feb 2026 - Current", href: "https://datagood.studentorg.berkeley.edu" },
+  { club: "Hong Kong Student Association", role: "Vice President", prev: "Media & Marketing Head, Intern", sub: "Feb 2026 - Current" },
+  { club: "Invention Corps of Berkeley", role: "Project Manager", prev: "Design Associate", sub: "Sep 2025 - Current", href: "https://inventioncorps.org" },
+  { club: "imagiCal (AAF)", role: "Design Associate", sub: "Sep 2026 - Current", href: "https://imagical.club" },
+  { club: "UX at Berkeley", role: "UX Engineering Associate", prev: "UX Design Associate", sub: "Sep 2025 - May 2026", href: "https://uxab.org" },
 ];
 
 // Courses grouped by subject, so each kind of recruiter finds theirs fast.
@@ -55,49 +65,146 @@ const coursework: [subject: string, courses: [code: string, name: string][]][] =
   ["Economics & Business", [["ECON 140", "Econometrics"], ["ECON 101A", "Microeconomics (Quantitative)"], ["ECON 101B", "Macroeconomics (Quantitative)"], ["UGBA 10X", "Foundations of Business"]]],
 ];
 
-const skills = [
-  { group: "Languages & Tools", items: ["Python", "R", "SQL", "Java", "Git", "Excel"] },
-  { group: "Python Libraries", items: ["Pandas", "Polars", "NumPy", "Matplotlib", "Seaborn", "statsmodels", "scikit-learn", "PyTorch"] },
-  { group: "Data Platforms & BI", items: ["Snowflake", "dbt", "Airflow", "AWS", "Tableau", "Power BI"] },
-  { group: "Methods", items: ["Machine Learning", "Statistical Modeling & Regression", "Feature Engineering", "Time-Series Analysis", "Anomaly & Outlier Detection", "A/B Testing", "Probability", "Linear Algebra", "Monte Carlo Simulation", "Financial Modeling & Valuation"] },
-  { group: "Design & Web", items: ["Figma", "Wireframing & Prototyping", "User Research", "Usability Testing", "Visual & Brand Design", "Design Systems", "Adobe Creative Suite", "HTML/CSS", "JavaScript", "React"] },
-  { group: "Product & Leadership", items: ["Project Leadership", "Product Roadmapping", "Cross-Functional Teamwork"] },
-  { group: "Spoken Languages", items: ["English (Native)", "Cantonese (Native)", "Mandarin (Native)"] },
+// What I can do, the skills behind it, and the projects (by num) that show it.
+const skills: { can: string; items: string[]; seen: string[] }[] = [
+  { can: "Explore data", items: ["Python", "SQL", "R", "Excel", "Pandas", "Polars", "NumPy", "Matplotlib", "Seaborn", "Tableau", "Power BI", "Snowflake", "dbt", "Airflow", "AWS"], seen: ["11"] },
+  { can: "Model and predict", items: ["Machine Learning", "Statistical Modeling & Regression", "scikit-learn", "Feature Engineering", "Time-Series Analysis", "Anomaly & Outlier Detection", "statsmodels", "PyTorch"], seen: ["11", "12"] },
+  { can: "Test and simulate", items: ["A/B Testing", "Probability", "Monte Carlo Simulation", "Linear Algebra", "Financial Modeling & Valuation"], seen: ["05"] },
+  { can: "Design products", items: ["Figma", "Wireframing & Prototyping", "User Research", "Usability Testing", "Visual & Brand Design", "Design Systems", "Adobe Creative Suite"], seen: ["10", "02"] },
+  { can: "Build websites and apps", items: ["React", "JavaScript", "HTML/CSS", "Java", "Git"], seen: ["03", "06"] },
+  { can: "Lead teams", items: ["Project Leadership", "Product Roadmapping", "Cross-Functional Teamwork", "in English, Cantonese and Mandarin (all native)"], seen: ["10"] },
 ];
 
-// Core skills, highlighted like the active filter pill.
+// Core skills, in bold.
 const keySkills = new Set(["Python", "SQL", "R", "Excel", "Pandas", "scikit-learn", "Machine Learning", "Statistical Modeling & Regression", "Probability", "A/B Testing", "Figma", "React"]);
 
 const pad = "px-6 sm:px-12 md:px-16 lg:px-24";
-// Headings trail off into a thin rule: "Skills ——————"
-const rule = "flex items-center gap-4 after:content-[''] after:flex-1 after:h-px";
-const heading = `${rule} after:bg-white/15 font-bold text-white text-4xl md:text-6xl mb-8`;
-const label = `${rule} after:bg-white/15 font-bold text-white text-3xl md:text-4xl mb-3`;
+const card = "rounded-[28px] bg-[#F5F0E8] px-6 md:px-9 pt-7 pb-4";
+const list = "divide-y divide-[#181a18]/12";
+/** A card's title, with my head dressed for it. */
+function Title({ head, delay, cursor = false, children }: { head: StaticImageData; delay?: number; cursor?: boolean; children: string }) {
+  return (
+    <div className="flex items-center gap-4 mb-3">
+      <div className="cast shrink-0"><Image src={head} alt="" sizes="96px" className="w-20 md:w-24 h-auto" /></div>
+      <BuildPiece id={`about-${children.toLowerCase()}`} how="type" delay={delay} duration={cursor ? 1.1 : 0.8} cursor={cursor}><h2 className="font-bold text-[28px] md:text-4xl leading-tight">{children}</h2></BuildPiece>
+    </div>
+  );
+}
 
-const entryTitle = "block text-xl md:text-2xl font-medium leading-tight text-white";
-
-/** Stacked entry: company, what you did, then dates. Current roles get a blue dot. */
-function Row({ title, role, sub, href, hover = "View organization" }: Entry) {
+/** One line of a card: company and what you did, with the dates across from them. Current roles get a blue dot. */
+function Row({ title, role, sub, href, hover = "View organization", children }: Entry & { children?: React.ReactNode }) {
   const current = sub.endsWith("Current");
   // Only the words can be hovered or clicked, not the space beside them; the padding closes the gaps between lines
   const words = "pointer-events-auto py-1";
   const body = (
     <>
-      <span className={`${entryTitle} group-hover:text-[#7EC8E3] transition-colors`}><span className={words}>{title}</span></span>
-      {role && <span className="block text-white/60 mt-0.5"><span className={words}>{role}</span></span>}
-      {sub && (
-        <span className={`block text-sm mt-0.5 ${current ? "text-[#7EC8E3]" : "text-white/45"}`}>
-          <span className={words}>
-            {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7EC8E3] mr-2 align-middle" />}
-            {sub}
-          </span>
+      <span className="block">
+        <span className="block text-xl font-semibold leading-tight group-hover:text-[#7EC8E3] transition-colors"><span className={words}>{title}</span></span>
+        {role && <span className="block text-[#181a18]/65 mt-1"><span className={words}>{role}</span></span>}
+        {children}
+      </span>
+      <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#2A82A8] font-medium" : "text-[#181a18]/60"}`}>
+        <span className={words}>
+          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2A82A8] mr-2 align-middle" />}
+          {sub}
         </span>
-      )}
+      </span>
     </>
   );
-  const cls = "block py-2";
+  const cls = "block sm:flex justify-between gap-6 py-4";
   return <li>{href ? <Link href={href} data-cursor={hover} data-cursor-eye className={`${cls} group pointer-events-none`} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
 }
+
+const skillsCard = (
+  <BuildPiece id="about-skills-list" how="deal" duration={1.45} cursor={false}>
+  <ul className="grid lg:grid-cols-2 lg:gap-x-16">
+    {skills.map(({ can, items, seen }) => (
+      <li key={can} className="py-7 border-t border-[#181a18]/12 first:border-t-0 first:pt-1 lg:nth-2:border-t-0 lg:nth-2:pt-1">
+        <h3 className="font-sans font-bold text-2xl md:text-3xl leading-tight">{can}</h3>
+        <p className="mt-3 text-[17px] leading-relaxed text-[#181a18]/65">
+          {items.map((s, i) => <span key={s}>{i > 0 && ", "}<span className={keySkills.has(s) ? "font-bold text-[#181a18]" : ""}>{s}</span></span>)}
+        </p>
+        <p className="mt-3">
+          See it in{" "}
+          {seen.map((num, i) => (
+            <span key={num}>{i > 0 && " and "}<Link href={`/work/${num}`} data-cursor={projects.find(p => p.num === num)?.hover} data-cursor-eye className="font-semibold text-[#2A82A8] hover:text-[#7EC8E3] transition-colors">{experience[num][0]}</Link></span>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+  </BuildPiece>
+);
+
+const PAINT = ["#7EC8E3", "#F2BE45", "#DE5C4E"];
+
+const campusCard = (
+  <BuildPiece id="about-campus-list" how="deal" duration={1.45} cursor={false}>
+  <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+    {campus.map(({ club, role, prev, sub, href }, i) => {
+      const Tag = href ? "a" : "div", current = sub.endsWith("Current");
+      return (
+        <li key={club}>
+          <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group relative flex flex-col h-full text-center">
+            <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[i % 3]} 72px, #3a4157 72px 75px, transparent 75px)` }} />
+            <span className="inked rounded-full !inset-x-[calc(50%-24px)] !top-3 !bottom-auto h-3 bg-[#F5F0E8]" />
+            <span className="relative h-[72px] pt-8 px-3 font-bold leading-tight">{club}</span>
+            <span className="relative flex-1 flex flex-col px-4 py-9 min-h-[168px]">
+              <span className={`font-bold text-2xl leading-tight transition-colors ${href ? "group-hover:text-[#7EC8E3]" : ""}`}>{role}</span>
+              {prev && <span className="mt-1.5 text-[15px] text-[#181a18]/65">prev. {prev}</span>}
+              <span className={`mt-auto pt-3 text-sm ${current ? "font-medium text-[#2A82A8]" : "text-[#181a18]/60"}`}>
+                {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#2A82A8] mr-2 align-middle" />}
+                {sub}
+              </span>
+            </span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+  </BuildPiece>
+);
+
+// How each book lies in its subject's pile, top to bottom, so no two piles match (each pair of touching colors is used once): space on its left and right (% of the shelf), half its thickness (px), tilt (degrees), color
+const [BLUE, YELLOW, RED] = PAINT, CREAM = "#F5F0E8";
+const PILES: [left: number, right: number, thick: number, tilt: number, color: string][][] = [
+  [[9, 3, 11, -0.6, CREAM], [2, 17, 16, 0, BLUE]],
+  [[1, 8, 12, 0, BLUE], [16, 3, 9, 0, YELLOW]],
+  [[4, 5, 15, 0, CREAM], [7, 13, 10, 0, RED]],
+  [[19, 4, 10, 0.7, CREAM], [3, 12, 15, 0, YELLOW], [6, 9, 9, 0, RED], [2, 3, 13, 0, BLUE]],
+];
+
+// Each course is a book, stacked on a shelf for its subject.
+const courseworkCard = (
+  <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10 items-end">
+    {coursework.map(([subject, courses], n) => (
+      <BuildPiece key={subject} id={subject} how="fold" delay={n * 0.08} duration={0.6} cursor={false}>
+        <div className="flex flex-col">
+          <h3 className="order-last font-sans font-bold text-2xl mt-1">{subject}</h3>
+          <ul>
+            {courses.map(([code, name], i) => {
+              const [left, right, thick, tilt, color] = PILES[n][i];
+              return (
+                <li key={code} className="relative -mb-[3px] flex items-center justify-between gap-3 pl-8 sm:pl-9 pr-4 leading-tight font-semibold" style={{ marginLeft: `${left}%`, marginRight: `${right}%`, paddingBlock: thick, transform: `rotate(${tilt}deg)` }}>
+                  <span className="inked rounded-l-[10px] rounded-r-[5px]" style={{ background: `linear-gradient(90deg, transparent 14px, #3a4157 14px 17px, transparent 17px), ${color}` }} />
+                  <span className="relative">{name}</span>
+                  <span className="relative shrink-0 text-[13px] font-bold">{code}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <Image src={shelf} alt="" sizes="(min-width: 1024px) 40vw, 90vw" className="relative w-full h-auto -mt-[1.2%]" />
+        </div>
+      </BuildPiece>
+    ))}
+  </div>
+);
+
+const picks = [
+  { id: "skills", label: "Skills", head: skillsHead, content: skillsCard },
+  { id: "campus", label: "Campus Involvement", head: campusHead, content: campusCard },
+  { id: "coursework", label: "Coursework", head: courseworkHead, content: courseworkCard },
+];
 
 export default function AboutPage() {
   return (
@@ -108,80 +215,34 @@ export default function AboutPage() {
 
       <div className="bg-[#F5F0E8]">
       <div className="bg-[#2a2c2a] rounded-t-[48px]">
-      <section className={`${pad} pt-16 pb-20`}>
-        {/* one cursor per section, on its first heading */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-14 lg:gap-12">
-        <div>
-          <div className={label}><BuildPiece id="about-education" how="type"><h2>Education</h2></BuildPiece></div>
-          <BuildPiece id="about-education-list" how="deal" delay={0.2} duration={1.45} cursor={false}>
-          <ul>
-          <li className="py-2">
-            <p className={entryTitle}>University of California, Berkeley</p>
-            <p className="text-white/60 mt-0.5">B.A. Data Science</p>
-            <p className="text-white/60">B.A. Economics</p>
-            <p className="text-sm text-white/45 mt-0.5">Expected May 2028</p>
-            <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="block w-fit text-sm text-[#7EC8E3] hover:text-white transition-colors mt-1.5">See relevant coursework below &darr;</a>
-          </li>
-          <li className="py-2">
-            <p className={entryTitle}>The Chinese University of Hong Kong (CUHK)</p>
-            <p className="text-white/60 mt-0.5">Summer Study Abroad</p>
-            <p className="text-sm text-white/45 mt-0.5">Jun 2026 - Jul 2026</p>
-          </li>
-          </ul>
-          </BuildPiece>
-
-          <div className={`${label} mt-10`}><BuildPiece id="about-employment" how="type" delay={0.3} duration={0.8} cursor={false}><h2>Employment</h2></BuildPiece></div>
-          <BuildPiece id="about-employment-list" how="deal" delay={0.5} duration={1.45} cursor={false}><ul>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
-        </div>
-
-        <div>
-          <div className={label}><BuildPiece id="about-experience" how="type" delay={0.1} duration={0.8} cursor={false}><h2>Experience</h2></BuildPiece></div>
-          <BuildPiece id="about-experience-list" how="deal" delay={0.3} duration={1.45} cursor={false}><ul>{history.map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
-        </div>
-
-        <div>
-          <div className={label}><BuildPiece id="about-campus" how="type" delay={0.2} duration={0.8} cursor={false}><h2>Campus Involvement</h2></BuildPiece></div>
-          <BuildPiece id="about-campus-list" how="deal" delay={0.4} duration={1.45} cursor={false}><ul>{[...campus].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
-        </div>
-        </div>
-      </section>
-
-      <section className={`${pad} pb-16`}>
-        <div className={heading}><BuildPiece id="about-skills" how="type"><h2>Skills</h2></BuildPiece></div>
-        <p className="flex items-center gap-2.5 -mt-3 mb-6 text-sm text-white/60">
-          <span className="w-7 h-3.5 rounded-full bg-[#7EC8E3]" aria-hidden="true" />
-          Highlighted in blue: my core skills
-        </p>
-        <div className="flex flex-col">
-          {skills.map(({ group, items }, i) => (
-            <BuildPiece key={group} id={group} how="sprinkle" delay={i * 0.12} duration={1.7} cursor={false}>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
-              <h3 className="font-sans text-sm font-medium text-white/50 sm:w-56 shrink-0 whitespace-nowrap sm:pt-5 sm:pb-3 sm:pr-6 sm:border-r border-white/15">{group}</h3>
-              <ul className="flex flex-wrap gap-2 sm:py-3 sm:pl-6">
-                {items.map(s => (
-                  <li key={s} className={`text-sm px-3.5 py-1.5 rounded-full border ${keySkills.has(s) ? "bg-[#7EC8E3] border-[#7EC8E3] text-[#181a18] font-medium" : "border-white/20 text-white/85"}`}>{s}</li>
-                ))}
+      <section className={`${pad} pt-16 pb-20 text-[#181a18]`}>
+        <div className="grid xl:grid-cols-2 gap-3 lg:gap-5 items-start mb-14 lg:mb-20">
+          <div className="grid gap-3 lg:gap-5">
+            <div className={card}>
+              <Title head={educationHead} cursor>Education</Title>
+              <BuildPiece id="about-education-list" how="deal" delay={0.2} duration={1.45} cursor={false}>
+              <ul className={list}>
+                <Row title="University of California, Berkeley" role="B.A. Data Science & B.A. Economics" sub="Expected May 2028">
+                  <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="block w-fit font-bold text-[#7EC8E3] hover:text-[#181a18] transition-colors mt-2">See relevant coursework below &darr;</a>
+                </Row>
+                <Row title="The Chinese University of Hong Kong" role="Summer Study Abroad" sub="Jun 2026 - Jul 2026" />
               </ul>
+              </BuildPiece>
             </div>
-            </BuildPiece>
-          ))}
-        </div>
-      </section>
-
-      <section id="coursework" className={`${pad} pb-20`}>
-        <div className={heading}><BuildPiece id="about-coursework" how="type"><h2>Coursework</h2></BuildPiece></div>
-        <div className="flex flex-col">
-          {coursework.map(([subject, courses], i) => (
-            <BuildPiece key={subject} id={subject} how="fold" delay={i * 0.08} duration={0.6} cursor={false}>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 py-3 sm:py-0">
-              <h3 className="font-sans text-sm font-medium text-white/50 sm:w-56 shrink-0 whitespace-nowrap sm:pt-4 sm:pb-3 sm:pr-6 sm:border-r border-white/15">{subject}</h3>
-              <ul className="sm:py-3 sm:pl-6 space-y-1 text-white/60">
-                {courses.map(([code, name]) => <li key={code}><span className="text-white">{code}</span>&ensp;{name}</li>)}
-              </ul>
+            <div className={card}>
+              <Title head={employmentHead} delay={0.3}>Employment</Title>
+              <BuildPiece id="about-employment-list" how="deal" delay={0.5} duration={1.45} cursor={false}><ul className={list}>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
             </div>
-            </BuildPiece>
-          ))}
+          </div>
+          <div className={card}>
+            <Title head={experienceHead} delay={0.1}>Experience</Title>
+            <BuildPiece id="about-experience-list" how="deal" delay={0.3} duration={1.45} cursor={false}><ul className={list}>{history.map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
+          </div>
         </div>
+        <div className="mb-5 lg:mb-7"><BuildPiece id="about-more" how="type" duration={0.8} cursor={false}><h2 className="font-bold text-white text-4xl md:text-5xl">Check out more</h2></BuildPiece></div>
+        {/* Roughens the outlines of the badges and books (.inked), so they look drawn */}
+        <svg className="absolute w-0 h-0" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
+        <PickPaco picks={picks} />
       </section>
 
       <Footer />

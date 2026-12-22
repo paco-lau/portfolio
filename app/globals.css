@@ -115,6 +115,9 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 .caret { display: none; position: absolute; top: 4%; bottom: 4%; left: 0; width: max(2px, 0.05em); margin-left: 2px; background: #7EC8E3; }
 @keyframes caret-blink { 50% { background: transparent; } }
 
+/* A colored shape with a hand-drawn outline, behind the words of a club badge or book on About */
+.inked { position: absolute; inset: 0; border: 3px solid #3a4157; filter: url(#ink); }
+
 /* Build-on-scroll pieces (BuildPiece.tsx): content and cursor share keyframe times and easing, so they stay together.
    Names are set only under .piece-building: a name set earlier would run at 0s and never replay */
 .piece-agents { display: none; position: absolute; inset: 0; z-index: 20; pointer-events: none; }

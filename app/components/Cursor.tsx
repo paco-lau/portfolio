@@ -20,7 +20,7 @@ export default function Cursor() {
     const root = document.documentElement;
     root.classList.add("custom-cursor");
 
-    let frame = 0, visible = false, pressed = false, label = "", x = 0, y = 0, target: Element | null = null;
+    let frame = 0, visible = false, pressed = false, label = "", x = 0, y = 0, dx = 0, dy = 0, moved = 0, target: Element | null = null;
     const show = (on: boolean) => { visible = on; spot.current!.style.opacity = on ? "1" : "0"; };
 
     // Fading trail: recent pointer positions drawn as a tapering light-blue line on a full-screen canvas
@@ -50,7 +50,15 @@ export default function Cursor() {
       }
     };
 
+    // Safari can report a quick exit as one last move inside the page, and never say the mouse left.
+    // So when the mouse goes quiet, was its next step off the page?
+    const slippedOut = () => {
+      const nextX = x + dx * 2, nextY = y + dy * 2;
+      return !pressed && performance.now() - moved > 120 && (Math.min(nextX, nextY) < 4 || nextX > root.clientWidth - 4 || nextY > innerHeight - 4);
+    };
+
     const tick = () => {
+      if (visible && slippedOut()) show(false);
       // Looked up every frame, since what's under a still mouse can change (scrolling, Play to Pause, or a new page). A drag keeps what it started on
       if (!pressed) target = document.elementFromPoint(x, y);
       const over = target?.isConnected ? target : null;
@@ -80,7 +88,9 @@ export default function Cursor() {
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       spot.current!.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      x = e.clientX; y = e.clientY;
+      if (!visible) dx = dy = 0; // just came in
+      else if (e.clientX !== x || e.clientY !== y) { dx = e.clientX - x; dy = e.clientY - y; }
+      x = e.clientX; y = e.clientY; moved = performance.now();
       target = e.target as Element;
       pressed = e.buttons > 0;
       show(!target.closest(PLAIN));
@@ -99,6 +109,7 @@ export default function Cursor() {
     window.addEventListener("pointerup", press);
     window.addEventListener("resize", fit);
     root.addEventListener("pointerleave", leave);
+    window.addEventListener("blur", leave); // clicking into the address bar, or another window
     window.addEventListener("dragstart", noDrag);
     return () => {
       cancelAnimationFrame(frame);
@@ -108,6 +119,7 @@ export default function Cursor() {
       window.removeEventListener("pointerup", press);
       window.removeEventListener("resize", fit);
       root.removeEventListener("pointerleave", leave);
+      window.removeEventListener("blur", leave);
       window.removeEventListener("dragstart", noDrag);
       root.classList.remove("custom-cursor");
     };
