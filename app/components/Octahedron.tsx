@@ -1,11 +1,9 @@
-"use client";
+import type { RefObject } from "react";
 
-import { useEffect, useRef, type RefObject } from "react";
-
-// Solid octahedron like the favicon: 8 faces, one per octant, each (sx,0,0)-(0,sy,0)-(0,0,sz)
+// Solid octahedron: 8 faces, one per octant, each (sx,0,0)-(0,sy,0)-(0,0,sz)
 const SIGNS = [-1, 1];
 const FACES = SIGNS.flatMap(sx => SIGNS.flatMap(sy => SIGNS.map(sz => [sx, sy, sz])));
-// Favicon blues, shadow to highlight
+// Blues, shadow to highlight
 const DARK = [0x2b, 0x74, 0x99], LIGHT = [0x7e, 0xc8, 0xe3];
 const LIGHT_DIR = [-0.45, -0.65, -0.6]; // from the upper left, toward the viewer
 
@@ -60,26 +58,4 @@ export function OctahedronSvg({ faces }: { faces: RefObject<SVGPolygonElement[]>
       {FACES.map((_, k) => <polygon key={k} ref={el => { if (el) faces.current[k] = el; }} visibility="hidden" />)}
     </svg>
   );
-}
-
-/** A standalone octahedron that tumbles slowly on its own (still for reduced-motion visitors). */
-export default function Octahedron({ className }: { className?: string }) {
-  const faces = useRef<SVGPolygonElement[]>([]);
-
-  useEffect(() => {
-    const shape = makeOctahedron(faces);
-    shape.draw();
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let time = 0, frame = 0;
-    const tick = () => {
-      time += 1 / 60;
-      shape.rotate(Math.sin(time * 0.31), Math.cos(time * 0.23), Math.sin(time * 0.17 + 1), 0.012);
-      shape.draw();
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  return <div className={className}><OctahedronSvg faces={faces} /></div>;
 }

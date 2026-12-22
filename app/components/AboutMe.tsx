@@ -1,40 +1,25 @@
 "use client";
 
-import { useRef } from "react";
 import AboutWall from "./AboutWall";
 import BuildPiece from "./BuildPiece";
 import CanvasTitle from "./CanvasTitle";
+import { hop } from "./CastHops";
 import CtaButton from "./CtaButton";
 import { flightMove } from "./flightMove";
 
-const HOP = 450; // ms
-
-/** A word in the text that makes its character on the shelves (`data-cast` in AboutWall) do its hover hop: over and over while hovered, or twice when tapped. */
+/** A word in the text that makes its character on the shelves (`data-cast` in AboutWall) hop: over and over while hovered, or twice when tapped. */
 function Jump({ who, children }: { who: "cal" | "tennis" | "pokemon" | "pizza"; children: React.ReactNode }) {
-  const hops = useRef<Animation>(undefined);
-  const jump = (times: number) => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (hops.current?.playState === "running") return hops.current.effect!.updateTiming({ iterations: times }); // still landing from last time
-    // same as cast-jump in globals.css
-    hops.current = document.querySelector(`[data-cast="${who}"] img`)?.animate([
-      { translate: "0 0", scale: "1", easing: "ease-out" },
-      { offset: 0.4, translate: "0 -16px", scale: "0.98 1.03", easing: "ease-in" },
-      { offset: 0.75, translate: "0 0", scale: "1.04 0.95", easing: "ease-out" },
-      { translate: "0 0", scale: "1" },
-    ], { duration: HOP, iterations: times });
-  };
-  // Finishes the hop it's in, so it never drops out of the air
-  const land = () => hops.current?.effect?.updateTiming({ iterations: Math.ceil(Number(hops.current.currentTime) / HOP) || 1 });
+  const cast = () => document.querySelector(`[data-cast="${who}"]`);
   const tap = (e: React.MouseEvent) => {
     if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return; // it's already jumping
-    document.querySelector(`[data-cast="${who}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // on phones the shelves can be below the screen
-    jump(2);
+    cast()?.scrollIntoView({ block: "nearest", behavior: "smooth" }); // on phones the shelves can be below the screen
+    hop(cast(), 2);
   };
   return (
     <button
       type="button"
-      onPointerEnter={e => { if (e.pointerType === "mouse") jump(Infinity); }}
-      onPointerLeave={e => { if (e.pointerType === "mouse") land(); }}
+      onPointerEnter={e => { if (e.pointerType === "mouse") hop(cast(), Infinity); }}
+      onPointerLeave={e => { if (e.pointerType === "mouse") hop(cast()); }}
       onClick={tap}
       className="cursor-pointer underline decoration-dotted decoration-2 decoration-[#7EC8E3] underline-offset-4"
     >

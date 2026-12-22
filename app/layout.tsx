@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Cursor from "./components/Cursor";
+import CastHops from "./components/CastHops";
 import MusicProvider from "./components/Music";
 import ConsoleHello from "./components/ConsoleHello";
 import { Analytics } from "@vercel/analytics/next";
@@ -50,6 +51,7 @@ export default function RootLayout({
         <MusicProvider>{children}</MusicProvider>
         <BackToTop />
         <Cursor />
+        <CastHops />
         <ConsoleHello />
         {/* Cookieless page views; counts ?utm_source= etc. per link */}
         <Analytics />

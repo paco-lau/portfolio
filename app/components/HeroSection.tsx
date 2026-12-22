@@ -93,7 +93,7 @@ export default function HeroSection() {
       </BuildPiece>
       <BuildPiece id="hero-intro" how="write" delay={0.9} duration={0.6} cursor={false} className="self-end">
         <p className="landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw,1.6rem)]" style={{ lineHeight: 1.25 }}>
-          Data Science &amp; Economics<br />at UC Berkeley
+          A curious data scientist with<br />a designer&apos;s eye for the little things
         </p>
       </BuildPiece>
       </div>

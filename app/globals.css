@@ -208,10 +208,8 @@ html.custom-cursor [data-plain-cursor] button { cursor: pointer !important; }
   .record-note { animation: record-note 2.1s ease-out infinite both; }
   @keyframes record-note { 0% { top: 22%; opacity: 0; rotate: -12deg; } 25% { opacity: 1; } 100% { top: -8%; opacity: 0; rotate: 14deg; } }
 
-  /* Drawings of me: a little jump when pointed at (the wrapper takes the hover, so it doesn't jump out from under the mouse) */
+  /* Drawings of me hop from their feet (see CastHops) */
   .cast :is(img, .part) { transform-origin: 50% 100%; }
-  .cast:hover :is(img, .part) { animation: cast-jump 0.45s ease-out; }
-  @keyframes cast-jump { 40% { translate: 0 -16px; scale: 0.98 1.03; animation-timing-function: ease-in; } 75% { translate: 0 0; scale: 1.04 0.95; } }
 
   /* unroll: pulled down by its bottom edge like a scroll, let go too early once, then all the way */
   .piece-building.piece-unroll .piece-content { animation-name: unroll-box; }
