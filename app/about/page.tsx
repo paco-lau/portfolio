@@ -111,7 +111,7 @@ function Title({ head, children }: { head: Head; children: string }) {
   );
 }
 
-/** One line of a card: company and what you did, with the dates across from them. Current roles get a blue dot. */
+/** One line of a card: company and what you did, with the dates across from them. Current roles are in blue. */
 function Row({ title, role, sub, href, hover = "View organization", children }: Entry & { children?: React.ReactNode }) {
   const current = sub.endsWith("Current");
   // Only the words can be hovered or clicked, not the space beside them; the padding closes the gaps between lines
@@ -124,10 +124,7 @@ function Row({ title, role, sub, href, hover = "View organization", children }: 
         {children}
       </span>
       <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#45A5CB] font-bold" : "text-[#181a18]/60"}`}>
-        <span className={words}>
-          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#45A5CB] mr-2 align-middle" />}
-          {sub}
-        </span>
+        <span className={words}>{sub}</span>
       </span>
     </>
   );
