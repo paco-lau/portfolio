@@ -6,7 +6,6 @@ import eyes from "../../assets/about/paco-peek-eyes.webp";
 import ouch from "../../assets/about/paco-peek-ouch.webp";
 import paco from "../../assets/about/paco-peek.webp";
 import ball from "../../assets/hero/ball.webp";
-import BubbleInk from "./BubbleInk";
 import { clamp, ease, mix, overshoot } from "./CanvasTitle";
 
 const JOKES = ["naps", "pizzas", "bobas"], LINE = 1.24; // LINE: from one word to the next, in em
@@ -151,7 +150,6 @@ export const Peek = ({ lines, saying }: { lines: string[]; saying: number | null
       <Image data-rally="ouch" src={ouch} alt="" loading="eager" sizes={SIZES} className="absolute inset-0 h-auto w-full opacity-0" />
       {/* Only my outline can be hovered or clicked, not the empty corners around it */}
       <div className="pointer-events-auto absolute inset-0 [clip-path:polygon(38%_0,62%_0,80%_9%,94%_24%,100%_45%,96%_66%,90%_86%,76%_100%,28%_100%,12%_86%,4%_66%,0_45%,5%_28%,14%_16%,26%_7%)]" />
-      <BubbleInk />
       {lines.map((line, i) => (
         <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px)] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i ? "talking" : "scale-50 opacity-0"}`}>
           <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>

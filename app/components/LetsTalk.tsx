@@ -64,20 +64,22 @@ export default function LetsTalk() {
         return [x + curl * 1.25 * Math.cos(turned), y + curl * Math.sin(turned) + wave];
       });
 
-      // Drawn from one end to the other, the red just behind its outline, so each loop passes over the last. While ringing it's redrawn a few times a second, like the bubble
-      const sharp = Math.min(2, devicePixelRatio), take = Math.floor(time / 0.2) % 3 * 1000, behind = 3;
-      Object.assign(cord.current!, { width: width * sharp, height: height * sharp });
-      pen.scale(sharp, sharp);
-      pen.lineCap = "round";
+      // Drawn from one end to the other in short strokes, the red just behind its outline, so each loop passes over the last. Safari can't keep up with many more strokes than this.
+      // While ringing it's redrawn a few times a second, like the bubble
+      const sharp = Math.min(2, devicePixelRatio), take = Math.floor(time / 0.2) % 3 * 1000, step = 3, cols = Math.floor(width * sharp), rows = Math.floor(height * sharp);
+      if (cord.current!.width !== cols || cord.current!.height !== rows) Object.assign(cord.current!, { width: cols, height: rows });
+      pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+      pen.clearRect(0, 0, width, height);
+      pen.lineCap = pen.lineJoin = "round"; // sharp joins shoot out spikes where the cord starts, as its points nearly touch there
       const stroke = (i: number, style: CanvasPattern, wide: number) => {
         if (i < 1 || i >= points.length) return;
         pen.strokeStyle = style;
         pen.lineWidth = wide * (1 + 0.13 * Math.sin(i * 0.31 + take) + 0.09 * rough(i + take));
         pen.beginPath();
-        for (const k of [i - 1, i]) pen.lineTo(points[k][0] + thick * 0.05 * rough(k + take + 0.3), points[k][1] + thick * 0.05 * rough(k + take + 0.7));
+        for (let k = i - 1; k < Math.min(i + step, points.length); k++) pen.lineTo(points[k][0] + thick * 0.05 * rough(k + take + 0.3), points[k][1] + thick * 0.05 * rough(k + take + 0.7));
         pen.stroke();
       };
-      for (let i = 1; i < points.length + behind; i++) { stroke(i, navy, thick); stroke(i - behind, red, thick * 0.46); }
+      for (let i = 1; i < points.length + step; i += step) { stroke(i, navy, thick); stroke(i - step, red, thick * 0.46); }
 
       // Confetti in marker strokes, bursting from behind my head and falling
       if (sent) for (let k = 0; k < 34; k++) {

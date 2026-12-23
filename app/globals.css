@@ -79,14 +79,20 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
   opacity: 0.75;
 }
 
-/* CtaButton: dark ink spreads from the cursor's entry point (--ink-x/--ink-y set in CtaButton.tsx) */
-.cta-ink {
-  position: absolute; left: var(--ink-x, 50%); top: var(--ink-y, 50%);
-  width: 250%; aspect-ratio: 1; border-radius: 50%; background: #181a18;
-  transform: translate(-50%, -50%) scale(0); transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
+/* CtaButton: a marker line, like the one on my speech bubbles. It draws itself around the pill, then wobbles as if redrawn; the pill hops once, and squashes when pressed */
+.cta-pill { transform-origin: 50% 100%; transition: scale 0.12s; }
+.cta:active .cta-pill { scale: 1.04 0.9; }
+.cta-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: var(--ink, url(#ink-bubble-4)); fill: none; stroke: var(--cta-line, #3a4157); stroke-width: 3.5; stroke-linecap: round; }
+.cta-line rect { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; opacity: 0; }
+.cta:focus-visible .cta-line rect { stroke-dashoffset: 0; opacity: 1; }
+@media (hover: hover) { .cta:hover .cta-line rect { stroke-dashoffset: 0; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cta-line rect { transition: stroke-dashoffset 0.22s ease-in, opacity 0s 0.2s; }
+  .cta:is(:hover, :focus-visible) .cta-line rect { transition: stroke-dashoffset 0.42s cubic-bezier(0.45, 0.1, 0.3, 1); }
+  .cta:is(:hover, :focus-visible) .cta-line { animation: speech-ink 0.6s step-end infinite; }
+  @media (hover: hover) { .cta:hover .cta-pill { animation: cta-hop 0.45s; } }
 }
-.cta:hover .cta-ink { transform: translate(-50%, -50%) scale(1); }
+@keyframes cta-hop { 40% { translate: 0 -6px; animation-timing-function: ease-in; } 75% { translate: 0 0; transform: scale(1.03, 0.95); } }
 
 /* Project cards: banner layer (image + bottom shade) */
 .card-img { position: absolute; inset: 0; }
@@ -101,8 +107,21 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 .hero-label { position: absolute; left: 0.5em; bottom: 0.4em; white-space: nowrap; font-size: 12cqw; font-weight: 800; line-height: 1; letter-spacing: 0.01em; word-spacing: 0.08em; color: #fff; -webkit-text-stroke: 0.16em #181a18; paint-order: stroke fill; }
 @media (orientation: landscape) { .hero-panel, .hero-figure { --h: min(130cqh, 165cqw); } }
 
+/* My name in the hero: each letter has one of my things waiting behind it, cut off at the line it comes up from (HeroSection.tsx) */
+.name-letter { position: relative; display: inline-block; }
+h1 > :first-child > .name-letter:first-child { margin-right: -0.034em; } /* keeps the "a" tucked under the "P" */
+.name-letter b { display: inline-block; font-weight: inherit; }
+.name-letter i { position: absolute; z-index: -1; transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.name-letter img { position: absolute; bottom: 0; width: 100%; height: auto; translate: 0 104%; transition: translate 0.2s ease-in; }
+.name-letter .down img { top: 0; bottom: auto; translate: 0 -104%; }
+@media (prefers-reduced-motion: no-preference) {
+  .popped img, .name-letter.popped .down img { translate: 0 0; transition: translate 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .popped b { animation: name-ink 0.6s step-end infinite; }
+}
+@keyframes name-ink { 0% { filter: url(#ink-name-4); rotate: -1.5deg; } 33% { filter: url(#ink-name-5); rotate: 1.2deg; } 66% { filter: url(#ink-name-6); rotate: -0.4deg; } }
+
 /* The home page's opening (Opening.tsx): the hero stays hidden until it starts, and can't be clicked until it ends */
-section:has(> .opening) { .hero-cell { pointer-events: none; } .hero-label { transform-origin: 0 100%; } h1 span span { position: relative; } }
+section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label { transform-origin: 0 100%; } h1 span span { position: relative; } }
 @media (prefers-reduced-motion: no-preference) { section:has(> .opening:not([data-playing])) :is(h1, p, .hero-cell) { visibility: hidden; } }
 
 /* The blinking text caret at the edge of anything being typed */

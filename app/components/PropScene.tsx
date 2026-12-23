@@ -85,7 +85,7 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
     const { prop, head, title, joined, squash, line, lines } = parts(root), DELAY = 0.45;
     const from = root.getBoundingClientRect(), box = (el: HTMLElement) => { const { left, top, width, height } = el.getBoundingClientRect(); return { x: left - from.left, y: top - from.top, w: width, h: height }; };
     type Point = [number, number];
-    const face = box(head), word = box(title), ear: Point = [face.x + face.w * 0.7125, face.y + face.w * 0.595], base = word.y + word.h * 0.72; // ear: where the pencil's point rests
+    const face = box(head), word = box(title), ear: Point = [face.x + face.w * 0.7125, face.y + face.w * 0.785], base = word.y + word.h * 0.72; // ear: where the pencil's point rests
     const go = (a: Point, b: Point, lift = 0) => (n: number): Point => [mix(a[0], b[0], ease(n)), mix(a[1], b[1], ease(n)) - lift * arc(n)];
     // Each stroke: when it starts and ends, and where the point is. The rules are drawn in turns from the left and the right
     const strokes: { at: number; to: number; spot: (n: number) => Point }[] = [];
@@ -104,7 +104,7 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
     });
     add(0.5, go(last, ear, 40));
     const home = strokes.at(-1)!;
-    prop.style.transformOrigin = "66.35% 57.3%"; // the pencil's point
+    prop.style.transformOrigin = "66.35% 71.9%"; // the pencil's point
 
     return { duration: DELAY + home.to + 0.4, draw: now => {
       const t = now - DELAY, stroke = strokes.findLast(s => t >= s.at), n = stroke ? part(t, stroke.at, stroke.to) : 0, [x, y] = stroke ? stroke.spot(n) : ear;

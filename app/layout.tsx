@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Cursor from "./components/Cursor";
+import BubbleInk from "./components/BubbleInk";
 import CastHops from "./components/CastHops";
 import MusicProvider from "./components/Music";
 import ConsoleHello from "./components/ConsoleHello";
@@ -52,6 +53,7 @@ export default function RootLayout({
         <BackToTop />
         <Cursor />
         <CastHops />
+        <BubbleInk />
         <ConsoleHello />
         {/* Cookieless page views; counts ?utm_source= etc. per link */}
         <Analytics />

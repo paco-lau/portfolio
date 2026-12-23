@@ -1,5 +1,4 @@
 import Image from "next/image";
-import BubbleInk from "../components/BubbleInk";
 import zipped from "../../assets/projects/data-science/zipline/paco-zipped.webp";
 
 /** For a project under an NDA: me with my lips zipped, in place of the case study */
@@ -8,7 +7,6 @@ export default function ZippedLips() {
     <section className="bg-[#F5F0E8] px-4 pb-10 text-[#181a18] sm:px-8 md:px-12 lg:px-16">
       {/* The line is what I'm standing behind */}
       <div className="relative flex flex-col gap-36 overflow-hidden border-b border-[#181a18]/20 pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-14">
-        <BubbleInk />
         <div className="lg:self-center lg:pb-14">
           <h2 className="text-[clamp(2.6rem,4.7vw,5.75rem)] leading-[0.98] font-extrabold tracking-[-0.05em]">I&rsquo;d love to<br />tell you, but my<br />lips are zipped.</h2>
           <p className="mt-6 text-[clamp(1.1rem,1.6vw,1.6rem)] font-medium">This one&rsquo;s under an NDA.</p>

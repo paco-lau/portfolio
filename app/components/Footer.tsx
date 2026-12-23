@@ -9,10 +9,13 @@ import pizza from "../../assets/footer/pizza.webp";
 import record from "../../assets/footer/record.webp";
 import swatches from "../../assets/footer/swatches.webp";
 import shelf from "../../assets/about/wall/shelf.webp";
+import CtaButton from "./CtaButton";
+import CopyEmail from "./CopyEmail";
+import HomeLink from "./HomeLink";
 
 export const SCHEDULE = "https://calendar.app.google/yVayt8TpRHXoGxfg9"; // Google Calendar booking page
 
-type FooterLink = { href: string; label: string; newTab?: boolean };
+type FooterLink = { href: string; label: string; newTab?: boolean; hover?: string }; // `hover` is what the cursor says
 
 const pages: FooterLink[] = [
   { href: "/about", label: "About" },
@@ -23,10 +26,9 @@ const pages: FooterLink[] = [
 ];
 
 const elsewhere: FooterLink[] = [
-  { href: "mailto:pacolau@berkeley.edu", label: "Email" },
-  { href: "/RESUME-for-portfolio.pdf", label: "Resume", newTab: true },
-  { href: "https://www.linkedin.com/in/pacolau/", label: "LinkedIn", newTab: true },
-  { href: "https://github.com/paco-lau", label: "GitHub", newTab: true },
+  { href: "/RESUME-for-portfolio.pdf", label: "Resume", newTab: true, hover: "View" },
+  { href: "https://www.linkedin.com/in/pacolau/", label: "LinkedIn", newTab: true, hover: "Connect" },
+  { href: "https://github.com/paco-lau", label: "GitHub", newTab: true, hover: "Explore" },
 ];
 
 // What's on the shelf, left to right. Phones only have room for some of it
@@ -34,21 +36,23 @@ const things: [src: StaticImageData, wideOnly?: boolean][] = [[record], [photo, 
 
 const outside = { target: "_blank", rel: "noopener noreferrer" };
 
-const Links = ({ links, className }: { links: FooterLink[]; className: string }) => links.map(({ href, label, newTab }) => (
-  <a key={href} href={href} {...(newTab && outside)} className={`transition-colors hover:text-[#7EC8E3] ${className}`}>{label}</a>
+const link = "transition-colors hover:text-[#7EC8E3]";
+const Links = ({ links, className }: { links: FooterLink[]; className: string }) => links.map(({ href, label, newTab, hover }) => (
+  <a key={href} href={href} {...(newTab && outside)} data-cursor={hover} className={`${link} ${className}`}>{label}</a>
 ));
 
 /** My name, the links, and my things on the wooden shelf from About. They hop when hovered (CastHops) */
 export default function Footer() {
   return (
-    <footer id="contact" className="bg-[#181a18] px-6 pt-14 pb-8 font-sans font-medium text-[#F5F0E8] sm:px-10 md:px-16">
+    <footer id="contact" className="bg-[#181a18] px-6 pt-14 pb-8 font-sans font-medium text-[#F5F0E8] [--cta-line:#F5F0E8] sm:px-10 md:px-16">
       <div className="flex flex-col justify-between gap-8 lg:flex-row">
-        <p className="text-[clamp(3rem,5vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]">Paco Lau</p>
+        <HomeLink className={`${link} self-start text-[clamp(3rem,5vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]`}>Paco Lau</HomeLink>
         <div className="flex flex-col gap-4 sm:text-lg lg:items-end">
           <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-8"><Links links={pages} className="" /></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
+            <CopyEmail email="pacolau@berkeley.edu" className={`${link} text-[#F5F0E8]/65`} />
             <Links links={elsewhere} className="text-[#F5F0E8]/65" />
-            <a href={SCHEDULE} {...outside} className="rounded-full bg-[#7EC8E3] px-5.5 py-2.5 text-base leading-snug font-bold text-[#181a18] transition-colors hover:bg-[#F5F0E8]">Book a time</a>
+            <CtaButton href={SCHEDULE} newTab hover="Chat">Book a time</CtaButton>
           </div>
         </div>
       </div>
@@ -65,7 +69,7 @@ export default function Footer() {
         <div className="-mx-1 -mt-[calc(var(--u)*7)] h-[calc(var(--u)*61)]" style={{ borderStyle: "solid", borderWidth: 0, borderImage: `url(${shelf.src}) 0 139 fill / 0 calc(var(--u) * 62) stretch` }} />
       </div>
 
-      <p className="mt-6 text-[15px] text-[#F5F0E8]/55 sm:text-right">© {new Date().getFullYear()} Paco Lau</p>
+      <p className="mt-6 text-[15px] text-[#F5F0E8]/55">© {new Date().getFullYear()} Paco Lau</p>
     </footer>
   );
 }

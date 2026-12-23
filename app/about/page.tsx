@@ -249,7 +249,7 @@ export default function AboutPage() {
               <Title head={[educationHead, educationBare, educationProp]}>Education</Title>
               <ul className={list}>
                 <Row title="University of California, Berkeley" role="B.A. Data Science & B.A. Economics" sub="Expected May 2028">
-                  <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="flex items-center gap-3 w-fit font-bold text-[#45A5CB] hover:text-[#181a18] transition-colors mt-3 mb-3 sm:mb-1">
+                  <a href="#coursework" data-cursor="View" data-cursor-eye className="flex items-center gap-3 w-fit font-bold text-[#45A5CB] hover:text-[#181a18] transition-colors mt-3 mb-3 sm:mb-1">
                     <Image src={books} alt="" sizes="50px" className="w-[50px] h-auto" />
                     <span className="relative">
                       See relevant courses
