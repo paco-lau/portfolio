@@ -21,13 +21,14 @@ const BEST_SCORE = 570; // on krillion.io
 
 // Cities I've visited; the totals count themselves. Ones too close to tell apart on the map share a pin, and a few pins are nudged off the exact spot to clear their neighbors
 const PINS: { name: string; cities: string[]; country: string; continent: string; at: [lon: number, lat: number]; note?: string }[] = [
-  { name: "San Francisco Bay Area", cities: ["Berkeley", "San Francisco"], country: "U.S.", continent: "North America", at: [-122.3, 37.8], note: "Where I'm living right now" },
-  { name: "Northern California", cities: ["Sacramento", "Tahoe", "Yosemite"], country: "U.S.", continent: "North America", at: [-117, 41.8] },
-  { name: "Southern California", cities: ["Santa Barbara", "Los Angeles", "Orange County", "San Diego"], country: "U.S.", continent: "North America", at: [-117, 32.6] },
-  { name: "Salt Lake City", cities: ["Salt Lake City"], country: "U.S.", continent: "North America", at: [-111, 41.2] },
-  { name: "Las Vegas & Grand Canyon", cities: ["Las Vegas", "Grand Canyon"], country: "U.S.", continent: "North America", at: [-112, 35.8] },
+  { name: "San Francisco Bay Area", cities: ["Berkeley", "San Francisco"], country: "USA", continent: "North America", at: [-122.3, 37.8], note: "Where I'm living right now" },
+  { name: "Northern California", cities: ["Sacramento", "Tahoe", "Yosemite"], country: "USA", continent: "North America", at: [-117, 41.8] },
+  { name: "Southern California", cities: ["Santa Barbara", "Los Angeles", "Orange County", "San Diego"], country: "USA", continent: "North America", at: [-117, 32.6] },
+  { name: "Salt Lake City", cities: ["Salt Lake City"], country: "USA", continent: "North America", at: [-111, 41.2] },
+  { name: "Las Vegas & the Grand Canyon", cities: ["Las Vegas", "Grand Canyon"], country: "USA", continent: "North America", at: [-112, 35.8] },
   { name: "Tokyo", cities: ["Tokyo"], country: "Japan", continent: "Asia", at: [139.7, 35.7] },
   { name: "Osaka & Kyoto", cities: ["Osaka", "Kyoto"], country: "Japan", continent: "Asia", at: [134, 34] },
+  { name: "Okinawa", cities: ["Okinawa"], country: "Japan", continent: "Asia", at: [128.1, 26.5] },
   { name: "Seoul", cities: ["Seoul"], country: "South Korea", continent: "Asia", at: [127, 37.6] },
   { name: "Beijing", cities: ["Beijing"], country: "China", continent: "Asia", at: [116.4, 39.9] },
   { name: "Shanghai", cities: ["Shanghai"], country: "China", continent: "Asia", at: [121.5, 31.2] },
@@ -36,8 +37,8 @@ const PINS: { name: string; cities: string[]; country: string; continent: string
   { name: "Guangzhou, Shenzhen & Macao", cities: ["Guangzhou", "Shenzhen", "Macao"], country: "China", continent: "Asia", at: [108.5, 23.4] },
   { name: "Hong Kong", cities: ["Hong Kong"], country: "China", continent: "Asia", at: [114.2, 22.3], note: "Where I grew up" },
   { name: "Taipei & Kaohsiung", cities: ["Taipei", "Kaohsiung"], country: "Taiwan", continent: "Asia", at: [121.4, 24] },
-  { name: "Bangkok", cities: ["Bangkok"], country: "Thailand", continent: "Asia", at: [100.5, 13.8] },
-  { name: "Kuala Lumpur", cities: ["Kuala Lumpur"], country: "Malaysia", continent: "Asia", at: [101, 4.7] },
+  { name: "Bangkok", cities: ["Bangkok"], country: "Thailand", continent: "Asia", at: [100.5, 14.6] },
+  { name: "Kuala Lumpur", cities: ["Kuala Lumpur"], country: "Malaysia", continent: "Asia", at: [100.5, 5.3] },
   { name: "Singapore", cities: ["Singapore"], country: "Singapore", continent: "Asia", at: [104.3, 1] },
   { name: "Dubai & Abu Dhabi", cities: ["Dubai", "Abu Dhabi"], country: "UAE", continent: "Asia", at: [55.3, 25.2] },
   { name: "Brisbane & Gold Coast", cities: ["Brisbane", "Gold Coast"], country: "Australia", continent: "Oceania", at: [153.2, -27.8] },
@@ -141,14 +142,15 @@ export default function OffTheClock() {
           {/* Southern pins last, so they stand in front */}
           {[...PINS].sort((a, b) => b.at[1] - a.at[1]).map(pin => {
             const { name, cities, country, continent, at, note } = pin;
+            const label = ["Hong Kong", "Singapore"].includes(name) ? name : `${name}, ${country}`;
             const [x, y] = spot(at), says = note ?? (name.includes(cities[0]) ? "" : cities.join(", "));
-            const region = country === "U.S." ? "California" : continent === "Asia" && country !== "UAE" ? "Asia" : undefined;
+            const region = country === "USA" ? "California" : continent === "Asia" && country !== "UAE" ? "Asia" : undefined;
             return (
-              <Peek key={name} data-pin aria-label={[name, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute w-4 -translate-x-1/2 -translate-y-[96%] outline-none group-not-data-[view=World]/map:w-5.5 hover:z-10 focus-visible:z-10 aria-expanded:z-10 sm:w-[clamp(20px,2.3vw,30px)] ${region === "Asia" ? "group-data-[view=California]/map:hidden" : region ? "group-data-[view=Asia]/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)`, animationDelay: `${dropAt.get(pin)}s` }}>
+              <Peek key={name} data-pin aria-label={[label, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute -mt-[calc(var(--w)*1.28)] -ml-[calc(var(--w)/2)] w-(--w) outline-none [--w:1rem] group-not-data-[view=World]/map:[--w:1.375rem] sm:[--w:clamp(20px,2.3vw,30px)] ${region === "Asia" ? "group-data-[view=California]/map:hidden" : region ? "group-data-[view=Asia]/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)`, animationDelay: `${dropAt.get(pin)}s` }}>
                 <svg viewBox="0 0 30 40" aria-hidden="true" className="w-full overflow-visible" {...PEN} strokeWidth="3.4">{/* Only the drawn pin takes the pointer, so close ones don't block each other */}<path className="pointer-events-auto fill-[#DE5C4E] group-focus-visible:fill-[#7EC8E3]" d="M15 38C11 29 3 23 3 14C3 7 8 2.5 15 2.5S27 7 27 14C27 23 19 29 15 38Z" /><circle cx="15" cy="14" r="4" fill="#fffdf8" stroke="none" /></svg>
-                {/* Opens toward the middle of the map, so it stays on the screen */}
-                <span className={`peek-note top-[calc(100%+8px)] max-w-60 text-left sm:max-w-none sm:whitespace-nowrap ${x < 360 ? "-left-6" : x > 840 ? "-right-8" : "left-1/2 -translate-x-1/2"}`}>
-                  <span className="block px-1 font-bold">{name}</span>
+                {/* Opens toward the middle of the map, so it stays on the screen. Only it comes to the front: a pin that did would cover its neighbors */}
+                <span className={`peek-note top-[calc(100%+8px)] z-10 max-w-60 text-left sm:max-w-none sm:whitespace-nowrap ${x < 360 ? "-left-6" : x > 840 ? "-right-8" : "left-1/2 -translate-x-1/2"}`}>
+                  <span className="block px-1 font-bold">{label}</span>
                   {says && <span className="block px-1 text-sm opacity-65">{says}</span>}
                 </span>
               </Peek>
