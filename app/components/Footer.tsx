@@ -13,8 +13,6 @@ import CtaButton from "./CtaButton";
 import CopyEmail from "./CopyEmail";
 import HomeLink from "./HomeLink";
 
-export const SCHEDULE = "https://calendar.app.google/yVayt8TpRHXoGxfg9"; // Google Calendar booking page
-
 type FooterLink = { href: string; label: string; newTab?: boolean; hover?: string }; // `hover` is what the cursor says
 
 const pages: FooterLink[] = [
@@ -52,7 +50,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
             <CopyEmail email="pacolau@berkeley.edu" className={`${link} text-[#F5F0E8]/65`} />
             <Links links={elsewhere} className="text-[#F5F0E8]/65" />
-            <CtaButton href={SCHEDULE} newTab hover="Chat">Book a time</CtaButton>
+            <CtaButton href="/contact#book" hover="Chat">Book a time</CtaButton>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import eyes from "../../assets/about/paco-peek-eyes.webp";
 import ouch from "../../assets/about/paco-peek-ouch.webp";
@@ -141,21 +141,30 @@ function poke({ currentTarget: me }: React.MouseEvent<HTMLElement>) {
 const SIZES = "(min-width: 1884px) 450px, (min-width: 484px) calc(19vw + 92px), 38vw";
 
 /** Me, peeking over the last card in the top row, a little taller than the two lines of the heading beside me. My eyes are layers of their own, open and shut.
- *  `lines` are what I can say, in a speech bubble; `saying` is which one (there's only room beside the heading on wide screens) */
-export const Peek = ({ lines, saying }: { lines: string[]; saying: number | null }) => (
-  <div aria-hidden="true" className="absolute right-0 top-0 -z-10 flex w-full justify-end pr-2 pointer-events-none sm:w-1/2 sm:justify-center sm:pr-0 lg:w-1/3">
-    <div data-rally="paco" data-cursor="I see you!" onClick={poke} className="relative h-fit w-[min(38vw,19vw+92px,450px)] -translate-y-[86%]">
-      <Image src={paco} alt="" sizes={SIZES} className="h-auto w-full" />
-      <Image data-rally="eyes" src={eyes} alt="" sizes={SIZES} className="absolute inset-0 h-auto w-full transition-transform duration-150 ease-out" />
-      <Image data-rally="ouch" src={ouch} alt="" loading="eager" sizes={SIZES} className="absolute inset-0 h-auto w-full opacity-0" />
-      {/* Only my outline can be hovered or clicked, not the empty corners around it */}
-      <div className="pointer-events-auto absolute inset-0 [clip-path:polygon(38%_0,62%_0,80%_9%,94%_24%,100%_45%,96%_66%,90%_86%,76%_100%,28%_100%,12%_86%,4%_66%,0_45%,5%_28%,14%_16%,26%_7%)]" />
-      {lines.map((line, i) => (
-        <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px)] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i ? "talking" : "scale-50 opacity-0"}`}>
-          <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>
-          <p className="relative px-5 py-3.5 text-[clamp(14px,1.25vw,22px)] leading-snug font-bold text-[#181a18]">{line}</p>
-        </div>
-      ))}
+ *  `lines` are what I can say, in a speech bubble; `saying` is which one. It has to fit beside the heading, which Safari enlarges when zoomed, so the room is measured each time; with too little, I keep quiet */
+export function Peek({ lines, saying }: { lines: string[]; saying: number | null }) {
+  const me = useRef<HTMLDivElement>(null), [room, setRoom] = useState(0);
+  useLayoutEffect(() => {
+    if (saying === null) return;
+    const heading = me.current!.closest("#projects")!.querySelector("h2")!;
+    setRoom(me.current!.getBoundingClientRect().left - 46 - heading.getBoundingClientRect().right - 20); // 46: my bubble's tail, 20: a gap
+  }, [saying]);
+
+  return (
+    <div aria-hidden="true" className="absolute right-0 top-0 -z-10 flex w-full justify-end pr-2 pointer-events-none sm:w-1/2 sm:justify-center sm:pr-0 lg:w-1/3">
+      <div ref={me} data-rally="paco" data-cursor="I see you!" onClick={poke} className="relative h-fit w-[min(38vw,19vw+92px,450px)] -translate-y-[86%]">
+        <Image src={paco} alt="" sizes={SIZES} className="h-auto w-full" />
+        <Image data-rally="eyes" src={eyes} alt="" sizes={SIZES} className="absolute inset-0 h-auto w-full transition-transform duration-150 ease-out" />
+        <Image data-rally="ouch" src={ouch} alt="" loading="eager" sizes={SIZES} className="absolute inset-0 h-auto w-full opacity-0" />
+        {/* Only my outline can be hovered or clicked, not the empty corners around it */}
+        <div className="pointer-events-auto absolute inset-0 [clip-path:polygon(38%_0,62%_0,80%_9%,94%_24%,100%_45%,96%_66%,90%_86%,76%_100%,28%_100%,12%_86%,4%_66%,0_45%,5%_28%,14%_16%,26%_7%)]" />
+        {lines.map((line, i) => (
+          <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px,var(--room))] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i && room > 170 ? "talking" : "scale-50 opacity-0"}`} style={{ "--room": `${Math.max(room, 170)}px` } as React.CSSProperties}>
+            <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>
+            <p className="relative px-5 py-3.5 text-[clamp(14px,1.25vw,22px)] leading-snug font-bold text-[#181a18]">{line}</p>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+}

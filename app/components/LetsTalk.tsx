@@ -28,6 +28,8 @@ function ink(pen: CanvasRenderingContext2D, [red, green, blue]: number[]) {
   on.putImageData(px, 0, 0);
   return pen.createPattern(tile, "repeat")!;
 }
+/** A plug's outline: [out of the socket, across], in cord widths */
+const PLUG: Point[] = [[-0.4, -1.05], [0.6, -1.18], [1.45, -1.02], [1.85, -0.66], [2.6, -0.56], [3.2, -0.5], [3.3, 0.1], [3.1, 0.52], [2.5, 0.55], [1.8, 0.74], [1.4, 1.08], [0.5, 1.12], [-0.4, 1.16]];
 /** The same random-looking number (-1 to 1) for the same `n` */
 const rough = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 
@@ -48,21 +50,24 @@ export default function LetsTalk() {
     let frame = 0, hovered = false, on = false, sent = false, cheer = 0, power = 0, time = 0, rung = 0, last = 0, coils = 0, later = 0; // power: how much the cord wiggles, 0-1; rung: how long the button has been hovered; later: the hint without motion, or the page change; cheer: how long since the click
 
     const draw = () => {
-      const { left, top, width, height } = section.current!.getBoundingClientRect(), from = button.current!.firstElementChild!.getBoundingClientRect(), to = plug.current!.getBoundingClientRect();
+      const { left, top, width, height } = section.current!.getBoundingClientRect(), from = button.current!.querySelector(".cta-pill")!.getBoundingClientRect(), to = plug.current!.getBoundingClientRect();
       const size = me.current!.offsetWidth, thick = Math.max(7.5, size * 0.02), r = thick * 1.2, stacked = innerWidth < 1024;
       const end: Point = [to.left - left, to.top - top];
       // Out of the button's side, or straight down from it when I'm below
       const start: Point = stacked ? [from.left - left + 34, from.bottom - top - 4] : [from.right - left - 4, from.top - top + from.height / 2];
-      const across = end[0] - start[0], far = Math.hypot(across, end[1] - start[1]);
-      const bends: Point[] = [start, stacked ? [start[0] - 12, start[1] + far * 0.6] : [start[0] + far * 0.31, start[1]], stacked ? [end[0] - size * 0.07 - across * 0.65, end[1] - Math.max(0, size * 0.25 - across)] : [end[0] - far * 0.36, end[1] + size * 0.1], end];
+      const along = (far: number): Point => stacked ? [start[0], start[1] + far * thick] : [start[0] + far * thick, start[1]], back = (far: number): Point => [end[0] - far * thick, end[1]], out = along(4.6), into = back(4); // plugged in at both ends, and straight there before it curls
+      const across = into[0] - out[0], far = Math.hypot(across, into[1] - out[1]);
+      const bends: Point[] = [out, stacked ? [out[0] - 12, out[1] + far * 0.6] : [out[0] + far * 0.31, out[1]], stacked ? [into[0] - size * 0.07 - across * 0.65, into[1] - Math.max(0, size * 0.25 - across)] : [into[0] - far * 0.36, into[1] + size * 0.03], into];
       if (!power || !coils) coils = Math.round(bends.reduce((sum, p, i) => i ? sum + Math.hypot(p[0] - bends[i - 1][0], p[1] - bends[i - 1][1]) : sum, far) / 2 / (r * 3.1));
 
       const points = Array.from({ length: coils * 18 + 1 }, (_, i) => {
-        const t = i / (coils * 18), u = 1 - t, curl = r * Math.min(1, t / 0.06, u / 0.06) * (1 + 0.12 * Math.sin(i * 0.23)), turned = i / 9 * Math.PI;
+        const t = i / (coils * 18), u = 1 - t, curl = r * Math.min(1, t / 0.035, u / (stacked ? 0.09 : 0.035)) * (1 + 0.12 * Math.sin(i * 0.23)), turned = (i / 9 + (stacked ? 1.8 - t / 2 : 1.3)) * Math.PI; // the first and last curls line up with the plugs
         const [x, y] = [0, 1].map(k => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]);
         const wave = power * r * Math.sin(Math.PI * t) * Math.sin(t * 16 - time * 15);
         return [x + curl * 1.25 * Math.cos(turned), y + curl * Math.sin(turned) + wave];
       });
+      points.unshift(...[0, 1, 2, 3, 4].map(along));
+      points.push(...[3, 2, 1, 0].map(back));
 
       // Drawn from one end to the other in short strokes, the red just behind its outline, so each loop passes over the last. Safari can't keep up with many more strokes than this.
       // While ringing it's redrawn a few times a second, like the bubble
@@ -80,6 +85,28 @@ export default function LetsTalk() {
         pen.stroke();
       };
       for (let i = 1; i < points.length + step; i += step) { stroke(i, navy, thick); stroke(i - step, red, thick * 0.46); }
+      // The plugs, pushed into the button and the phone, drawn like the cord: an uneven line that runs past where it began, and red a little off it
+      for (const [side, seed] of [[along, 0], [back, 50]] as const) {
+        const at = ([far, off]: Point, n: number): Point => {
+          const [x, y] = side(far + 0.07 * rough(n + seed + take)), o = (off + 0.09 * rough(n + seed + take + 0.5)) * thick;
+          return stacked && side === along ? [x + o, y] : [x, y + o];
+        };
+        const shape = PLUG.map(at), line = [...shape, ...shape.slice(0, 3)].flatMap((p, n, all) => n ? [[(all[n - 1][0] + p[0]) / 2, (all[n - 1][1] + p[1]) / 2], [(all[n - 1][0] + p[0] * 6 + (all[n + 1] ?? p)[0]) / 8, (all[n - 1][1] + p[1] * 6 + (all[n + 1] ?? p)[1]) / 8]] : []);
+        pen.fillStyle = red;
+        pen.beginPath();
+        for (const [x, y] of line) pen.lineTo(x + thick * 0.07, y + thick * 0.09);
+        pen.fill();
+        pen.strokeStyle = navy;
+        const mark = (from: number[], to: number[], n: number) => {
+          pen.lineWidth = thick * (0.31 + 0.07 * Math.sin(n * 0.7 + seed) + 0.06 * rough(n + seed + take));
+          pen.beginPath();
+          pen.moveTo(from[0], from[1]);
+          pen.lineTo(to[0], to[1]);
+          pen.stroke();
+        };
+        line.forEach((p, n) => n && mark(line[n - 1], p, n));
+        if (!seed) mark(at([1.35, -0.45], 20), at([1.25, 0.5], 21), 22); // a ridge, hidden on the phone's
+      }
 
       // Confetti in marker strokes, bursting from behind my head and falling
       if (sent) for (let k = 0; k < 34; k++) {
@@ -140,7 +167,7 @@ export default function LetsTalk() {
   }, []);
 
   return (
-    <div ref={section} className="relative flex flex-col gap-26 overflow-hidden bg-[#F5F0E8] px-6 pt-16 -mx-4 sm:gap-14 sm:-mx-8 sm:px-10 md:-mx-12 md:px-16 lg:-mx-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-12" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
+    <div ref={section} className="relative flex flex-col gap-26 overflow-clip bg-[#F5F0E8] px-6 pt-16 -mx-4 sm:gap-14 sm:-mx-8 sm:px-10 md:-mx-12 md:px-16 lg:-mx-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-12" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
       <div ref={words} className="lg:self-center lg:pb-12">
         <p className="-ml-[0.065em] font-bold text-[#181a18] text-[clamp(3rem,8vw,4.5rem)] lg:text-[clamp(3.75rem,10vw-42px,9rem)]" style={{ lineHeight: 0.98, letterSpacing: "-0.045em" }}>
           Impressed?<br /><span className="text-[#7EC8E3]">Let&rsquo;s talk.</span>
@@ -158,9 +185,9 @@ export default function LetsTalk() {
           {POSES.map((src, i) => <Image key={i} src={src} alt="" sizes={SIZES} className={`h-auto w-full ${i ? "absolute inset-0" : ""} ${step === i ? "" : "opacity-0"}`} />)}
         </div>
         <Image ref={bell} src={phone} alt="" sizes={SIZES} className={`absolute inset-0 h-auto w-full origin-[17%_100%] ${step > 1 ? "opacity-0" : ""}`} />
-        <span ref={plug} className="absolute left-[6%] top-[90%]" />
+        <span ref={plug} className="absolute left-[8%] top-[92%]" />
         {LINES.map((line, i) => (
-          <div key={i} className={`speech-sway absolute bottom-[calc(100%+20px)] left-[36%] w-max origin-bottom-left pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none lg:bottom-[62%] lg:left-auto lg:right-[92%] lg:origin-[120%_90%] ${i && step === i ? "talking" : ""} ${step === i ? "" : "scale-50 opacity-0"}`}>
+          <div key={i} className={`speech-sway absolute bottom-[calc(100%+20px)] left-[36%] w-max origin-bottom-left pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none lg:bottom-[62%] lg:left-auto lg:right-[92%] lg:origin-[120%_90%] ${step === i ? "talking" : "scale-50 opacity-0"}`}>
             <div className="speech" style={{ borderRadius: 20, borderWidth: 6 }}>
               <svg viewBox="0 0 34 30" className="max-lg:left-[22%]! max-lg:bottom-[-22px]! max-lg:rotate-90" style={{ width: 25, bottom: 10, strokeWidth: 8 }}><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg>
             </div>
