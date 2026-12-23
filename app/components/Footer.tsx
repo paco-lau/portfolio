@@ -13,7 +13,7 @@ import CtaButton from "./CtaButton";
 import CopyEmail from "./CopyEmail";
 import HomeLink from "./HomeLink";
 
-type FooterLink = { href: string; label: string; newTab?: boolean; hover?: string }; // `hover` is what the cursor says
+type FooterLink = { href: string; label: string; newTab?: boolean };
 
 const pages: FooterLink[] = [
   { href: "/about", label: "About" },
@@ -24,9 +24,9 @@ const pages: FooterLink[] = [
 ];
 
 const elsewhere: FooterLink[] = [
-  { href: "/RESUME-for-portfolio.pdf", label: "Résumé", newTab: true, hover: "View" },
-  { href: "https://www.linkedin.com/in/pacolau/", label: "LinkedIn", newTab: true, hover: "Connect" },
-  { href: "https://github.com/paco-lau", label: "GitHub", newTab: true, hover: "Explore" },
+  { href: "/RESUME-for-portfolio.pdf", label: "Résumé", newTab: true },
+  { href: "https://www.linkedin.com/in/pacolau/", label: "LinkedIn", newTab: true },
+  { href: "https://github.com/paco-lau", label: "GitHub", newTab: true },
 ];
 
 // What's on the shelf, left to right. Phones only have room for some of it
@@ -35,8 +35,8 @@ const things: [src: StaticImageData, wideOnly?: boolean][] = [[record], [photo, 
 const outside = { target: "_blank", rel: "noopener noreferrer" };
 
 const link = "transition-colors hover:text-[#7EC8E3]";
-const Links = ({ links, className }: { links: FooterLink[]; className: string }) => links.map(({ href, label, newTab, hover }) => (
-  <a key={href} href={href} {...(newTab && outside)} data-cursor={hover} className={`${link} ${className}`}>{label}</a>
+const Links = ({ links, className }: { links: FooterLink[]; className: string }) => links.map(({ href, label, newTab }) => (
+  <a key={href} href={href} {...(newTab && outside)} className={`${link} ${className}`}>{label}</a>
 ));
 
 /** My name, the links, and my things on the wooden shelf from About. They hop when hovered (CastHops) */
@@ -50,7 +50,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">
             <CopyEmail email="pacolau@berkeley.edu" className={`${link} text-[#F5F0E8]/65`} />
             <Links links={elsewhere} className="text-[#F5F0E8]/65" />
-            <CtaButton href="/contact#book" hover="Chat">Book a time</CtaButton>
+            <CtaButton href="/contact#book">Book a time</CtaButton>
           </div>
         </div>
       </div>

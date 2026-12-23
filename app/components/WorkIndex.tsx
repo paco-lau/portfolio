@@ -14,7 +14,7 @@ import type { Project } from "../lib/projects";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const heading = { className: "font-bold text-[#181a18]", style: { fontSize: "clamp(2rem, 10vw * var(--zoom-fix), 9rem)", lineHeight: 1 } };
+const heading = { className: "font-bold text-[#181a18]", style: { fontSize: "clamp(min(19vw * var(--zoom-fix), 4.75rem), 10vw * var(--zoom-fix), 9rem)", lineHeight: 1 } };
 
 // Hover tint spreads from where the cursor enters a filter (and drains to where it leaves), like the CTA buttons
 const inkFrom = (e: React.MouseEvent<HTMLElement>) => {
@@ -54,7 +54,7 @@ export default function WorkIndex({ title, drawing, items, categories, emptyText
           <BuildPiece id={`cast-${title}`} how="hop" delay={0.8} duration={1} cursor={false} replay>
             <div>
               <div className="cast" data-cursor={`${title === "Data" ? "Data Scientist" : "Designer"} Paco`}>
-                <Image {...drawing} alt={drawing.alt} loading="eager" sizes="(min-width: 1024px) 275px, 130px" className="h-[calc(clamp(2rem,10vw,9rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
+                <Image {...drawing} alt={drawing.alt} loading="eager" sizes="(min-width: 1024px) 275px, 130px" className="h-[calc(min(19vw,4.75rem)+68px)] md:h-[calc(10vw+44px)] lg:h-[min(24vw,342px)] w-auto max-w-none" />
               </div>
             </div>
           </BuildPiece>

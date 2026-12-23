@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import talking from "../../assets/about/paco-call.webp";
 import cheering from "../../assets/about/paco-cheer.webp";
+import confused from "../../assets/about/paco-confused.webp";
 import hopeful from "../../assets/about/paco-hopeful.webp";
 import surprised from "../../assets/about/paco-surprised.webp";
 import waiting from "../../assets/about/paco-waiting.webp";
@@ -13,9 +14,9 @@ import CtaButton from "./CtaButton";
 
 type Point = [number, number];
 const SIZES = "(min-width: 1676px) 620px, (min-width: 1024px) 37vw, (min-width: 539px) 420px, 78vw";
-const POSES = [waiting, surprised, talking, hopeful, cheering];
-const LINES = ["I’m free to talk!", "Oh!", "Hello?", <>Psst&hellip;<br />just click it.</>, "Yay!"]; // waiting, ringing, picked up, still not clicked, clicked
-const RINGS = 1.3, NUDGE = RINGS + 3, CHEER = 0.9; // seconds into hovering: when I pick up, after two rings, and when I hint at clicking. CHEER: how long I celebrate a click before the page opens
+const POSES = [waiting, surprised, talking, hopeful, cheering, confused];
+const LINES = ["I’m free to talk!", "Oh!", "Hello?", <>Psst&hellip;<br />just click it.</>, "Yay!", <>Hello&hellip;<br />is anyone there?</>]; // waiting, ringing, picked up, still not clicked, clicked, and puzzled, which takes turns with still not clicked
+const RINGS = 1.3, NUDGE = RINGS + 3, TURN = 3.2, CHEER = 0.9; // seconds into hovering: when I pick up, after two rings, and when I hint at clicking. TURN: how long I say each hint. CHEER: how long I celebrate a click before the page opens
 
 /** A small tile of marker ink: the colour, a little blotchy and grainy like my drawings */
 function ink(pen: CanvasRenderingContext2D, [red, green, blue]: number[]) {
@@ -34,7 +35,7 @@ const PLUG: Point[] = [[-0.4, -1.05], [0.6, -1.18], [1.45, -1.02], [1.85, -0.66]
 const rough = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 
 /** The end of the home page: I'm waiting beside my phone, and its curly cord runs to the "Get in Touch" button.
- *  Hovering the button makes the cord wiggle and the phone ring, which surprises me, then I pick up. After a while without a click I look hopeful and say to click it, and it hops. A click makes me cheer, with confetti, before the contact page opens. Until then it's hung up, so it's clear the button starts the call.
+ *  Hovering the button makes the cord wiggle and the phone ring, which surprises me, then I pick up. After a while without a click I look hopeful and say to click it, then puzzled that nobody's there, in turns, and it hops. A click makes me cheer, with confetti, before the contact page opens. Until then it's hung up, so it's clear the button starts the call.
  *  Below 1024px I'm under the button, and my bubble is above my head.
  *  The bubble uses the ink filters in Peek (TennisBall.tsx), which is on the same page. */
 export default function LetsTalk() {
@@ -128,7 +129,8 @@ export default function LetsTalk() {
       const before = rung;
       if (on) rung += passed;
       if (before < RINGS && rung >= RINGS) setStep(2);
-      if (before < NUDGE && rung >= NUDGE) setStep(3);
+      const turn = Math.floor((rung - NUDGE) / TURN);
+      if (turn >= 0 && turn !== Math.floor((before - NUDGE) / TURN)) setStep(turn % 2 ? 5 : 3);
       const beat = on && rung > NUDGE ? (rung - NUDGE) % 1.6 / 0.6 : 1; // two hops, then a rest
       button.current!.style.translate = beat < 1 ? `0 ${-9 * (1 - beat) * Math.abs(Math.sin(beat * 2 * Math.PI))}px` : "";
       // Ring-ring; I stretch up with a start at the first one, from the waist, so no gap shows below me
@@ -146,7 +148,7 @@ export default function LetsTalk() {
       hovered = to;
       setStep(to ? still ? 2 : 1 : 0);
       clearTimeout(later);
-      if (to && still) later = window.setTimeout(() => setStep(3), 3000);
+      if (to && still) later = window.setInterval(() => setStep(now => now === 3 ? 5 : 3), TURN * 1000);
       on = to && !still;
       rung = 0;
       if (on) run();

@@ -22,7 +22,7 @@ export default function PickPaco({ picks }: { picks: { id: string; label: string
       {picks.map(p => <span key={p.id} id={p.id} className="absolute -top-48" />)}
       <div className="grid lg:grid-cols-3 gap-3 lg:gap-5">
         {picks.map(({ id, label, head }) => (
-          <button key={id} type="button" aria-expanded={picked === id} aria-controls={`${id}-card`} onClick={() => setPicked(id)} data-cursor="View" data-cursor-eye
+          <button key={id} type="button" aria-expanded={picked === id} aria-controls={`${id}-card`} onClick={() => setPicked(id)}
             className={`cast flex items-center gap-5 lg:gap-3 xl:gap-5 rounded-[28px] px-5 lg:px-3 xl:px-5 py-4 lg:py-5 text-left leading-tight font-bold text-[28px] lg:text-2xl xl:text-3xl min-[90rem]:text-4xl transition-colors ${picked === id ? "bg-[#7EC8E3] text-[#181a18]" : "bg-[#363836] text-white"}`}>
             <PropHead head={head} sizes="112px" className="w-20 xl:w-24 min-[90rem]:w-28" />
             {label}

@@ -102,7 +102,8 @@ export default function MailHeader() {
         return [366 + 90 * Math.cos(a) + (i - 6) * 2.5, 60 + 90 * Math.sin(a)];
       });
       const path = flightPath([
-        ...([[-184, 134], [-4, 134], [186, 150], ...loop, [556, 140], [736, 107]] as Point[]).map(byTitle),
+        ...([[-184, 134], [-4, 134], [186, 150], ...loop] as Point[]).map(byTitle),
+        ...([[556, 140], [736, 107]] as Point[]).map(byTitle).filter(([x]) => x < byDrawing([-0.18, 0])[0]), // on phones the title reaches over me, so it turns down to me sooner
         ...([[-0.18, 0.32], [0.07, 0.09], [0.4, 0.03], [0.72, 0.135], [0.827, 0.342]] as Point[]).map(byDrawing), // behind my head, down to the mailbox
       ]);
 
@@ -183,7 +184,7 @@ export default function MailHeader() {
   }, [done]);
 
   const sizes = "(min-width: 640px) 21vw, 28vw";
-  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, fontSize: "clamp(2rem, 10vw * var(--zoom-fix), 9rem)" };
+  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, fontSize: "clamp(min(19vw * var(--zoom-fix), 4.75rem), 10vw * var(--zoom-fix), 9rem)" };
 
   return (
     <>

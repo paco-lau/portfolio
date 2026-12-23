@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import paco from "../../assets/about/paco-waiting.webp";
 import frame from "../../assets/contact/calendar-frame.webp";
+import confetti from "./confetti";
 
 // My Cal.com page. Its hours, length and calendar are set there; anyone may read its free times and book, so there's no key
 const EVENT = { username: "paco-lau-ykfcll", eventTypeSlug: "30min" };
@@ -47,6 +48,30 @@ const UNDER = "M2.2 5.3Q3.2 6.4 9.9 5.7Q16.6 5 23.3 4.7Q30 4.4 36.7 4.5Q43.4 4.5
 // Marker circles, in a 60 by 60 box: once around and past the start, then a second pass where the line gets heavier
 const RING = "M47.8 11.3C50.6 14 52.8 17.2 54.3 21.5C56.3 27.4 56.6 34.5 53.9 40.3C51.2 46.2 46 50.7 40.2 53C34.4 55.3 27.9 55.7 22 53.8C16 51.9 10.8 47.6 7.8 42.1C4.8 36.6 3.8 30 5.2 23.8C6.5 17.6 10.3 11.8 15.8 8.4C21.2 4.9 27.9 4.2 34.1 5C40.3 5.7 46.6 8.8 51.4 13.6M54.5 38.9C52.9 43.6 49.7 47.7 45.8 50.6C41.8 53.5 37.1 55.2 32.2 55.6C27.4 56 22.4 55.1 18.1 52.8C13.9 50.5 10.3 46.9 8.1 42.6";
 const BADGE = "M22 8.1C27.8 4.9 35.8 3.7 42.3 6.9C48.9 10.2 53.5 16.9 54.9 23.9C56.3 31 54.9 38.4 50.8 44.2C46.8 50 40.1 53.7 33.2 54.6C26.3 55.4 19.1 53.8 13.2 49.6C7.3 45.4 3.4 37.9 3.7 30.6C4.1 23.2 8.5 17 13.4 12.3C18.3 7.6 24.5 3.4 32.4 2.4M42.5 51.7C38.2 54.3 33 55.6 27.8 55.4C22.6 55.2 17.3 53.6 12.8 50.5C8.3 47.4 4.8 42.5 3.6 37.1C2.5 31.6 3.7 25.9 6.3 21.4";
+// A party hat for the number to wear, and confetti around it, in a 60 by 60 box
+const PARTY = [
+  ["#F2BE45", "M21.500 18.500L31.500 2.500L39.500 19.500C34 22 26.500 21.500 21.500 18.500Z"],
+  ["#DE5C4E", "M27.800 8.500L35.600 11.200L37.300 14.900L25.200 12.600Z"],
+  ["#fffdf8", "M31.500 -1C34 -1.200 35.300 .7 35 2.700C34.600 4.800 32.300 5.700 30.400 4.800C28.400 3.800 28 1.300 29.400 0C30 -.6 30.700 -.9 31.500 -1Z"],
+  ["#DE5C4E", "M12.9 0.1L17.7 2.2L16.1 5.9L11.3 3.8Z"],
+  ["#F2BE45", "M4.8 11.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z"],
+  ["#7EC8E3", "M16.9 9.5L18.6 8.1L22.1 12.5L20.4 13.9Z"],
+  ["#DE5C4E", "M10.7 18.4L11.7 20.3L7.3 22.6L6.3 20.7Z"],
+  ["#7EC8E3", "M41.6 1.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0Z"],
+  ["#F2BE45", "M49.2 7.2L51.2 8.5L47.8 13.8L45.8 12.5Z"],
+  ["#DE5C4E", "M52.3 3.3L55.8 2.4L56.7 5.7L53.2 6.6Z"],
+  ["#DE5C4E", "M42.1 14a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z"],
+  ["#7EC8E3", "M53.5 16.9L56.1 19.9L53.5 22.1L50.9 19.1Z"],
+  ["#7EC8E3", "M4 31.8L6.8 30.8L8 34.2L5.2 35.2Z"],
+  ["#F2BE45", "M52.4 34a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z"],
+  ["#F2BE45", "M7.4 45.1L11.4 42.5L13.6 45.9L9.6 48.5Z"],
+  ["#DE5C4E", "M15.7 53.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z"],
+  ["#7EC8E3", "M26.8 45.5L27.6 47.5L22.2 49.5L21.4 47.5Z"],
+  ["#DE5C4E", "M31.8 52.6L36.1 53.7L35.2 57.4L30.9 56.3Z"],
+  ["#F2BE45", "M38 47.3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"],
+  ["#7EC8E3", "M42.2 56.2L43.5 54.5L47.8 57.8L46.5 59.5Z"],
+  ["#DE5C4E", "M51 42.9L54.6 45.8L52 49.1L48.4 46.2Z"],
+];
 const PEN = { fill: "none", stroke: "#3a4157", strokeWidth: 3.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 function Written({ text, className }: { text: string; className: string }) {
@@ -78,20 +103,22 @@ function Month({ today, first, free, picked, onPick }: { today: Date; first: Dat
       {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="absolute top-11 bottom-0" style={{ left: `calc(${i / 7 * 100}% - 3px)` }}><Rule down className="inset-y-0 h-full w-1.5" /></div>)}
       {Array.from({ length: days }, (_, i) => {
         const day = new Date(first.getFullYear(), first.getMonth(), i + 1), past = day < today, open = !past && !!free?.[keyOf(day)]?.length, closed = !!free && !open;
+        const birthday = closed && day.getMonth() === 5 && day.getDate() === 30; // mine: it wears a party hat, and pressing it throws confetti
         return (
-          <button key={i} type="button" data-cursor={past ? "Already passed" : !closed ? undefined : +day === +today ? "I need more notice, sorry!" : "Unavailable"} disabled={!open} onClick={() => onPick(day)} aria-label={say(day, { weekday: "long", month: "long", day: "numeric" })} aria-current={+day === +today ? "date" : undefined}
+          <button key={i} type="button" data-cursor={past ? "Already passed" : !closed ? undefined : birthday ? "It's my birthday! 🎉" : +day === +today ? "I need more notice, sorry!" : "Unavailable"} disabled={!open && !birthday} onClick={e => birthday ? confetti(e.currentTarget) : onPick(day)} aria-label={say(day, { weekday: "long", month: "long", day: "numeric" }) + (birthday ? ", Paco’s birthday" : "")} aria-current={+day === +today ? "date" : undefined}
             className="group relative flex items-center justify-center outline-none" style={i ? undefined : { gridColumnStart: blanks + 1 }}>
-            <svg viewBox="0 0 60 60" className={`absolute h-[min(92%,4rem)] overflow-visible group-enabled:group-hover:opacity-100 group-focus-visible:opacity-100 ${+day === +(picked ?? 0) ? "" : "opacity-0"}`} {...PEN}>
+            <svg viewBox="0 0 60 60" className={`absolute h-[min(92%,4rem)] overflow-visible ${open ? "group-hover:opacity-100" : ""} group-focus-visible:opacity-100 ${+day === +(picked ?? 0) ? "" : "opacity-0"}`} {...PEN}>
               <path fill="#7EC8E3" d="M31 4C14 3 4 15 5 31C6 47 17 56 32 55C47 54 56 44 55 29C54 14 44 4 27 6" />
             </svg>
-            <Written text={`${i + 1}`} className={`relative h-5 transition-opacity sm:h-6.5 ${open ? "" : "opacity-30"}`} />
-            {+day === +today && +day !== +(picked ?? 0) && (
-              <span className="absolute grid h-5 place-items-center group-enabled:group-hover:opacity-0 group-focus-visible:opacity-0 sm:h-6.5">
+            <Written text={`${i + 1}`} className={`relative h-5 transition-opacity sm:h-6.5 ${open || birthday ? "" : "opacity-30"}`} />
+            {birthday && <svg viewBox="0 0 60 60" className="absolute h-13 overflow-visible sm:h-17" {...PEN} strokeWidth="2.6" paintOrder="stroke">{PARTY.map(([fill, d]) => <path key={d} fill={fill} d={d} />)}</svg>}
+            {+day === +today && !birthday && +day !== +(picked ?? 0) && (
+              <span className={`absolute grid h-5 place-items-center ${open ? "group-hover:opacity-0" : ""} group-focus-visible:opacity-0 sm:h-6.5`}>
                 <svg viewBox="0 0 98 40" className="absolute bottom-full mb-0.5 h-4 -rotate-4 overflow-visible sm:h-5" fill="#3a4157"><path d={TODAY} /></svg>
                 <svg viewBox="0 0 60 14" className="absolute top-full mt-1 h-2 overflow-visible sm:h-3" fill="#3a4157"><path d={UNDER} /></svg>
               </span>
             )}
-            {(past || (closed && +day !== +today)) && <svg viewBox="0 0 40 30" className="absolute h-6.5 overflow-visible sm:h-8" {...PEN} stroke="#DE5C4E"><path d="M4 26C14 19 25 11 36 4" /></svg>}
+            {(past || (closed && !birthday && +day !== +today)) && <svg viewBox="0 0 40 30" className="absolute h-6.5 overflow-visible sm:h-8" {...PEN} stroke="#DE5C4E"><path d="M4 26C14 19 25 11 36 4" /></svg>}
           </button>
         );
       })}
@@ -207,9 +234,9 @@ export default function WallCalendar() {
         <p aria-live="polite">{title}</p>
         {date && !torn && (
           <div className="-mr-2 ml-auto flex items-center">
-            <Arrow back disabled={!shown} onClick={() => setAhead(shown - 1)} aria-label="Previous month" data-cursor={shown ? "Previous month" : undefined} />
+            <Arrow back disabled={!shown} onClick={() => setAhead(shown - 1)} aria-label="Previous month" />
             <p aria-live="polite"><span className="@max-[730px]:hidden">{say(first, { month: "long" })}</span><span className="@[730px]:hidden">{say(first, { month: "short" })}</span> {first.getFullYear()}</p>
-            <Arrow disabled={shown > 5} onClick={() => setAhead(shown + 1)} aria-label="Next month" data-cursor={shown > 5 ? undefined : "Next month"} />
+            <Arrow disabled={shown > 5} onClick={() => setAhead(shown + 1)} aria-label="Next month" />
           </div>
         )}
       </div>

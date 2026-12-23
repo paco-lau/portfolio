@@ -6,7 +6,7 @@ import eyes from "../../assets/cursor-eyes.webp";
 
 const PLAIN = "[data-plain-cursor]"; // the music player uses the browser's cursor
 
-/** A light-blue dot on the pointer. It grows over links and buttons, and opens into a label over anything with `data-cursor="Label"` (plus a pair of eyes, with `data-cursor-eye`; a ♥ is drawn in red).
+/** A light-blue dot on the pointer. It grows over links and buttons, and opens into a label over anything with `data-cursor="Label"` (plus a pair of eyes, with `data-cursor-eye`; a ♥ or 🎉 is drawn).
  *  Holding the mouse down closes the label, so it's out of the way while dragging. Mouse only; styles in globals.css (.cursor-dot). */
 export default function Cursor() {
   const spot = useRef<HTMLDivElement>(null);
@@ -67,11 +67,11 @@ export default function Cursor() {
       if (next !== label) {
         label = next;
         if (label) { // otherwise the old word stays while it fades
-          text.current!.lastElementChild!.replaceChildren(...label.split(/(♥)/).map(part => {
-            if (part !== "♥") return part;
-            const heart = document.createElement("i");
-            heart.className = "cursor-heart";
-            return heart;
+          text.current!.lastElementChild!.replaceChildren(...label.split(/(♥|🎉)/).map(part => {
+            if (part !== "♥" && part !== "🎉") return part;
+            const drawing = document.createElement("i");
+            drawing.className = part === "♥" ? "cursor-heart" : "cursor-confetti";
+            return drawing;
           }));
           text.current!.toggleAttribute("data-eye", labeled!.hasAttribute("data-cursor-eye"));
         }

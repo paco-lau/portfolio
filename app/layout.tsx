@@ -46,7 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${cormorant.variable} ${bebasNeue.variable} h-full`}>
+    // data-scroll-behavior: Next.js jumps to the top of a new page, rather than gliding past its sections (globals.css makes scrolling smooth)
+    <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${cormorant.variable} ${bebasNeue.variable} h-full`}>
       <body className="min-h-full bg-[#F5F0E8] text-[#181a18] antialiased">
         <ZoomFix />
         <ScrollToTop />

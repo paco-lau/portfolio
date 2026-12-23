@@ -57,6 +57,7 @@ function lay(heading: HTMLElement, c: HTMLCanvasElement, right?: number) {
     const r = el.getBoundingClientRect();
     return { x: (r.left + r.width / 2 - box.left) / u, y: (r.top + r.height / 2 - box.top) / u, w: r.width / u, h: r.height / u };
   };
+  const camera = document.querySelector("[data-camera]"), below = Math.max(BELOW, camera ? place(camera).y + 170 - 144 : 0); // room for Photography's flash, which is under the title on phones
   // An empty inline block sits on the baseline: where the browser really put it, so nothing jumps at the hand-over
   const foot = heading.appendChild(document.createElement("span"));
   foot.style.display = "inline-block";
@@ -64,7 +65,7 @@ function lay(heading: HTMLElement, c: HTMLCanvasElement, right?: number) {
   foot.remove();
 
   const pad = Math.round(PAD * u) / u; // whole pixels, or the canvas blurs
-  const wide = pad + (right === undefined ? (document.documentElement.clientWidth - box.left) / u : width + right), tall = above + 144 + BELOW;
+  const wide = pad + (right === undefined ? (document.documentElement.clientWidth - box.left) / u : width + right), tall = above + 144 + below;
   c.width = wide * u * sharp;
   c.height = tall * u * sharp;
   c.style.width = `${c.width / sharp}px`;
