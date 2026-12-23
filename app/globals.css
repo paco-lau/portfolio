@@ -304,3 +304,34 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
 }
 .filter-pill:hover .filter-ink { transform: translate(-50%, -50%) scale(1); }
 .filter-pill:active { transform: scale(0.95); }
+
+/* The notes on the map's pins and the food icons (Peek.tsx). */
+.peek-note { position: absolute; display: none; width: max-content; padding: 0.5rem; border: 3px solid #3a4157; border-radius: 1rem; background: #fffdf8; line-height: 1.25; }
+:focus-visible > .peek-note { display: block; }
+@media (hover: hover) { :hover > .peek-note { display: block; } }
+@media (hover: none) { [aria-expanded="true"] > .peek-note { display: block; } }
+
+/* The map's outlines (OffTheClock.tsx): thicker where it's small, and thinner where it's enlarged */
+.map-coast { stroke-width: 7; }
+@media (width >= 40rem) { .map-coast { stroke-width: 4.5; } }
+[data-view]:not([data-view="World"]) .map-coast { stroke-width: 2.4; }
+[data-view]:not([data-view="World"]) .map-waves { stroke-width: 2; }
+[data-view]:not([data-view="World"]) .map-shallows use { stroke-width: 9; }
+
+/* One in a krillion on About (Krillions.tsx): the gold krill swim across the box and back, turning at each end, and bob as they go. They wait while hovered or open. They're drawn facing left */
+.krill { position: absolute; left: 0; top: var(--deep); translate: var(--rest) 23cqh; }
+@media (prefers-reduced-motion: no-preference) {
+  .krill { animation: krill-swim var(--lap) var(--start) ease-in-out infinite; }
+  .krill svg { animation: krill-bob 1.7s ease-in-out infinite alternate; }
+  .krill:is(:hover, :focus-visible, [aria-expanded="true"]), .krill:is(:hover, :focus-visible, [aria-expanded="true"]) svg { animation-play-state: paused; }
+}
+.krill:focus-visible .krill-body { fill: #7EC8E3; }
+@keyframes krill-swim {
+  0%, 100% { translate: calc(98cqw - 100%) 26cqh; scale: 1 1; }
+  24% { translate: 50cqw 34cqh; }
+  47% { translate: 2cqw 30cqh; scale: 1 1; }
+  50% { translate: 2cqw 32cqh; scale: -1 1; }
+  74% { translate: 42cqw 20cqh; }
+  97% { translate: calc(98cqw - 100%) 23cqh; scale: -1 1; }
+}
+@keyframes krill-bob { from { translate: 0 -5px; rotate: -5deg; } to { translate: 0 5px; rotate: 5deg; } }

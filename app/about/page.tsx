@@ -30,6 +30,7 @@ import inventionPhoto from "../../assets/about/clubs/invention-corps.webp";
 import imagicalPhoto from "../../assets/about/clubs/imagical.webp";
 import uxPhoto from "../../assets/about/clubs/ux.webp";
 import Swing from "../components/Swing";
+import OffTheClock from "../components/OffTheClock";
 import PickPaco from "../components/PickPaco";
 import { PropHead, PropScene, type Head } from "../components/PropScene";
 import { projects } from "../lib/projects";
@@ -241,7 +242,7 @@ export default function AboutPage() {
 
       <div className="bg-[#F5F0E8]">
       <div className="bg-[#2a2c2a] rounded-t-[48px]">
-      <section className={`${pad} pt-16 pb-20 text-[#181a18]`}>
+      <section className={`${pad} pt-16 pb-14 text-[#181a18]`}>
         <div className="grid xl:grid-cols-2 gap-3 lg:gap-5 items-start mb-14 lg:mb-20">
           <div className="grid gap-3 lg:gap-5">
             <div className={card}>
@@ -282,6 +283,7 @@ export default function AboutPage() {
         <PropScene how="nod" watch="#skills-card"><PickPaco picks={picks} /></PropScene>
       </section>
 
+      <OffTheClock />
       <Footer />
       </div>
       </div>
