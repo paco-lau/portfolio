@@ -37,8 +37,8 @@ const PINS: { name: string; cities: string[]; country: string; continent: string
   { name: "Hong Kong", cities: ["Hong Kong"], country: "China", continent: "Asia", at: [114.2, 22.3], note: "Where I grew up" },
   { name: "Taipei & Kaohsiung", cities: ["Taipei", "Kaohsiung"], country: "Taiwan", continent: "Asia", at: [121.4, 24] },
   { name: "Bangkok", cities: ["Bangkok"], country: "Thailand", continent: "Asia", at: [100.5, 13.8] },
-  { name: "Kuala Lumpur", cities: ["Kuala Lumpur"], country: "Malaysia", continent: "Asia", at: [99.8, 4.5] },
-  { name: "Singapore", cities: ["Singapore"], country: "Singapore", continent: "Asia", at: [104.6, 0.6] },
+  { name: "Kuala Lumpur", cities: ["Kuala Lumpur"], country: "Malaysia", continent: "Asia", at: [101, 4.7] },
+  { name: "Singapore", cities: ["Singapore"], country: "Singapore", continent: "Asia", at: [104.3, 1] },
   { name: "Dubai & Abu Dhabi", cities: ["Dubai", "Abu Dhabi"], country: "UAE", continent: "Asia", at: [55.3, 25.2] },
   { name: "Brisbane & Gold Coast", cities: ["Brisbane", "Gold Coast"], country: "Australia", continent: "Oceania", at: [153.2, -27.8] },
 ];
