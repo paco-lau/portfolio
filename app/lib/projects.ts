@@ -8,7 +8,7 @@ import replateBanner from "../../assets/projects/design/replate/replate-banner.p
 import healthcareBanner from "../../assets/projects/data-science/healthcare-fraud/healthcare-fraud-banner.png";
 import datagoodBanner from "../../assets/projects/design/datagood-merch-design/datagood-banner.png";
 
-// `hover` is what the cursor says over the project's card
+// `hover` is what the cursor says over the project's card; `nda` projects have no case study and are never recommended
 export const projects = [
   {
     num: "12", title: "Space Sciences Lab Auroral Classification", sub: "Sep 2026 - Dec 2026",
@@ -21,8 +21,8 @@ export const projects = [
     num: "09", title: "Zipline Split Risk Model & Simulator", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #1F3A4D 0%, #0B1620 100%)",
     banner: ziplineBanner,
-    categories: ["Data Science", "Modeling & Simulation", "Product"], pinned: false, current: false,
-    hover: "Coming soon",
+    categories: ["Data Science", "Modeling & Simulation", "Product"], pinned: false, current: false, nda: true,
+    hover: "View case study",
   },
   {
     num: "10", title: "Replate Dashboard Design", sub: "Sep 2026 - Dec 2026",

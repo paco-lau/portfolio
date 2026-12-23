@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 import Footer from "../../components/Footer";
 import { projects, workMetadata } from "../../lib/projects";
 import { CaseStudyEnd, CaseStudyHero } from "../CaseStudy";
+import ZippedLips from "../ZippedLips";
 
-// Header details for projects whose full case study isn't written yet.
+// Header details for projects whose full case study isn't written yet, or can't be (`nda` in projects.ts).
 // Accents are sampled from each banner; light accents get ink badge text.
 const headers: Record<string, { company: string; title: string; role: string; team?: string[]; accent: string; badgeText?: string }> = {
   "09": { company: "Zipline", title: "Split Risk Model & Simulator", role: "Strategy Consultant", team: ["1 Lead", "6 Strategy Consultants", "1 Mentor"], accent: "#643AED" },
@@ -31,7 +32,12 @@ export default async function WorkPage({ params }: { params: Promise<{ id: strin
         accent={header.accent}
         badgeText={header.badgeText}
       />
-      <CaseStudyEnd num={id} sameTab title="Case study coming soon" intro="In the meantime, check out my other work:" />
+      {project.nda ? (
+        <>
+          <ZippedLips />
+          <CaseStudyEnd num={id} />
+        </>
+      ) : <CaseStudyEnd num={id} title="Case study coming soon" intro="In the meantime, check out my other work:" />}
       <Footer />
     </>
   );

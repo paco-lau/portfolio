@@ -54,7 +54,7 @@ export default function ProjectsCard() {
     <div
       id="projects"
       ref={sectionRef}
-      className="rounded-t-[48px] px-4 sm:px-8 md:px-12 lg:px-16 pt-14 pb-20"
+      className="overflow-clip rounded-t-[48px] px-4 sm:px-8 md:px-12 lg:px-16 pt-14 pb-20"
       style={{
         backgroundColor: "#2a2c2a",
         position: "relative",

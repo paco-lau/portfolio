@@ -6,6 +6,7 @@ import eyes from "../../assets/about/paco-peek-eyes.webp";
 import ouch from "../../assets/about/paco-peek-ouch.webp";
 import paco from "../../assets/about/paco-peek.webp";
 import ball from "../../assets/hero/ball.webp";
+import BubbleInk from "./BubbleInk";
 import { clamp, ease, mix, overshoot } from "./CanvasTitle";
 
 const JOKES = ["naps", "pizzas", "bobas"], LINE = 1.24; // LINE: from one word to the next, in em
@@ -144,11 +145,13 @@ const SIZES = "(min-width: 1884px) 450px, (min-width: 484px) calc(19vw + 92px), 
  *  `lines` are what I can say, in a speech bubble; `saying` is which one (there's only room beside the heading on wide screens) */
 export const Peek = ({ lines, saying }: { lines: string[]; saying: number | null }) => (
   <div aria-hidden="true" className="absolute right-0 top-0 -z-10 flex w-full justify-end pr-2 pointer-events-none sm:w-1/2 sm:justify-center sm:pr-0 lg:w-1/3">
-    <div data-rally="paco" data-cursor="I see you!" onClick={poke} className="pointer-events-auto relative h-fit w-[min(38vw,19vw+92px,450px)] -translate-y-[86%]">
+    <div data-rally="paco" data-cursor="I see you!" onClick={poke} className="relative h-fit w-[min(38vw,19vw+92px,450px)] -translate-y-[86%]">
       <Image src={paco} alt="" sizes={SIZES} className="h-auto w-full" />
       <Image data-rally="eyes" src={eyes} alt="" sizes={SIZES} className="absolute inset-0 h-auto w-full transition-transform duration-150 ease-out" />
       <Image data-rally="ouch" src={ouch} alt="" loading="eager" sizes={SIZES} className="absolute inset-0 h-auto w-full opacity-0" />
-      <svg className="absolute h-0 w-0">{[4, 5, 6].map(seed => <filter key={seed} id={`ink-bubble-${seed}`}><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed={seed} /><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G" /></filter>)}</svg>
+      {/* Only my outline can be hovered or clicked, not the empty corners around it */}
+      <div className="pointer-events-auto absolute inset-0 [clip-path:polygon(38%_0,62%_0,80%_9%,94%_24%,100%_45%,96%_66%,90%_86%,76%_100%,28%_100%,12%_86%,4%_66%,0_45%,5%_28%,14%_16%,26%_7%)]" />
+      <BubbleInk />
       {lines.map((line, i) => (
         <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px)] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i ? "talking" : "scale-50 opacity-0"}`}>
           <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>

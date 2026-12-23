@@ -5,7 +5,7 @@ import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion, useInView } from "framer-motion";
 import ProjectGridCard from "../components/ProjectGridCard";
-import { projects, DATA_CATEGORY, DATA_FILTERS, DESIGN_CATEGORIES, type Project } from "../lib/projects";
+import { projects, DATA_FILTERS, DESIGN_CATEGORIES, type Project } from "../lib/projects";
 
 // Building blocks shared by the case-study pages under app/work/.
 
@@ -267,32 +267,36 @@ export function Carousel({ items, aspectRatio, accent, autoPlay }: {
   );
 }
 
-/** "Check out my other projects": the 3 projects sharing the most tags with this one. */
 // Each card shows the tags of the tab it lives on (design unless data-only),
 // and is marked featured if it's that tab's pinned pick (see /design and /data).
+const FEATURED = { data: "12", design: "05" };
 const isDesign = (p: Project) => p.categories.some(c => DESIGN_CATEGORIES.includes(c));
 const asOnTab = (p: Project) => {
   const design = isDesign(p);
   const tab = design ? DESIGN_CATEGORIES : DATA_FILTERS;
-  return { categories: p.categories.filter(c => tab.includes(c)), pinned: p.num === (design ? "05" : "12"), featuredIn: design ? "Design" : "Data" };
+  return { categories: p.categories.filter(c => tab.includes(c)), pinned: p.num === (design ? FEATURED.design : FEATURED.data), featuredIn: design ? "Design" : "Data" };
 };
 
-/** `sameTab` keeps the picks to this project's own tab (design or data); `title`/`intro` replace the heading. */
-export function CaseStudyEnd({ num, sameTab = false, title = "Check out my other projects:", intro }: { num: string; sameTab?: boolean; title?: string; intro?: string }) {
-  const self = projects.find(p => p.num === num);
-  const tags = self?.categories ?? [];
-  const shared = (p: Project) => p.categories.filter(c => tags.includes(c)).length;
-  // sort is stable, so ties keep the list's newest-first order
-  const similar = projects
-    // same tab = what the Design or Data page lists (Data lists anything tagged Data Science)
-    .filter(p => p.num !== num && (!sameTab || !self || (isDesign(self) ? isDesign(p) : p.categories.includes(DATA_CATEGORY))))
-    .sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+/** Three picks: this tab's featured project, the most similar other one, then the other tab's featured project.
+ *  A featured project can't pick itself, so it gets a second similar one instead. NDA projects are never picked. */
+export function picksFor(num: string) {
+  const self = projects.find(p => p.num === num)!;
+  const [first, last] = isDesign(self) ? [FEATURED.design, FEATURED.data] : [FEATURED.data, FEATURED.design];
+  const shared = (p: Project) => p.categories.filter(c => self.categories.includes(c)).length;
+  // Most shared tags first. Sort is stable, so ties (and projects sharing none, which fill in when there's nothing similar) keep the list's newest-first order
+  const similar = projects.filter(p => !p.nda && ![num, first, last].includes(p.num)).sort((a, b) => shared(b) - shared(a));
+  const find = (n: string) => projects.filter(p => p.num === n && n !== num);
+  return [...find(first), ...similar.slice(0, num === first ? 2 : 1), ...find(last)];
+}
+
+/** "Check out my other projects"; `title`/`intro` replace the heading. */
+export function CaseStudyEnd({ num, title = "Check out my other projects:", intro }: { num: string; title?: string; intro?: string }) {
   return (
     <section className="bg-[#F5F0E8] pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 pt-10 pb-32">
       <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-8" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>{title}</h2>
       {intro && <p className="-mt-5 mb-8 text-[#181a18]/60" style={{ fontSize: "clamp(1rem, 1.6vw, 1.25rem)" }}>{intro}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {similar.map((p, i) => <ProjectGridCard key={p.num} {...p} {...asOnTab(p)} i={i} />)}
+        {picksFor(num).map((p, i) => <ProjectGridCard key={p.num} {...p} {...asOnTab(p)} i={i} />)}
       </div>
     </section>
   );
