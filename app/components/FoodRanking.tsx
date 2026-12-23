@@ -203,12 +203,12 @@ const TIERS: { tier: string; color: string; places: [name: string, drawing: Reac
 export default function FoodRanking() {
   return (
     <ul className="relative mt-4 grid gap-2.5 px-4 sm:px-7">
-      {TIERS.map(({ tier, color, places }) => (
+      {TIERS.map(({ tier, color, places }, row) => (
         <li key={tier} className="flex rounded-2xl border-3 border-[#3a4157]">
           <span className="grid w-14 shrink-0 place-items-center rounded-l-[13px] border-r-3 border-[#3a4157] sm:w-18" style={{ background: color }}><span className="sr-only">{tier} tier:</span><span aria-hidden="true"><Written text={tier} className="h-7 sm:h-9" /></span></span>
           <span className="flex flex-1 flex-wrap items-center gap-1.5 p-2">{/* up to 8 fit in a row, or 4 on phones */}
-            {places.map(([name, drawing]) => (
-              <Peek key={name} aria-label={name} className="group relative w-[min(3.5rem,(100%-1.125rem)/4)] rounded-xl outline-none hover:z-10 focus-visible:z-10 focus-visible:bg-[#7EC8E3]/40 aria-expanded:z-10 sm:w-[min(4rem,(100%-2.75rem)/8)]">
+            {places.map(([name, drawing], i) => (
+              <Peek key={name} aria-label={name} className="group relative w-[min(3.5rem,(100%-1.125rem)/4)] rounded-xl outline-none hover:z-10 focus-visible:z-10 focus-visible:bg-[#7EC8E3]/40 aria-expanded:z-10 sm:w-[min(4rem,(100%-2.75rem)/8)]" style={{ animationDelay: `${(0.35 + row * 0.22 + i * 0.11).toFixed(2)}s` }}>
                 <svg viewBox="0 0 64 64" aria-hidden="true" className="aspect-square w-full overflow-visible" fill="none" stroke="#3a4157" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><g filter="url(#marker-krill)">{drawing}</g></svg>
                 <span className="peek-note bottom-[calc(100%+4px)] left-1/2 -translate-x-1/2 px-3 font-bold">{name}</span>
               </Peek>

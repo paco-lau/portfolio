@@ -1,9 +1,13 @@
+import BuildPiece from "./BuildPiece";
 import Image from "next/image";
 import paco from "../../assets/about/heads/luggage.webp";
 import FoodRanking from "./FoodRanking";
 import Krillions, { type Krillion } from "./Krillions";
 import Peek from "./Peek";
+import Tally from "./Tally";
+import { drops, FLIGHT, ROUTE, TAKEOFF, TRAIL } from "./trip";
 import Written, { PEN } from "./Written";
+import { wobbly, wobblyBox, wobblyPath } from "./wobble";
 import ZoomMap, { type Box } from "./ZoomMap";
 import { COAST } from "./coast";
 
@@ -38,7 +42,7 @@ const PINS: { name: string; cities: string[]; country: string; continent: string
   { name: "Dubai & Abu Dhabi", cities: ["Dubai", "Abu Dhabi"], country: "UAE", continent: "Asia", at: [55.3, 25.2] },
   { name: "Brisbane & Gold Coast", cities: ["Brisbane", "Gold Coast"], country: "Australia", continent: "Oceania", at: [153.2, -27.8] },
 ];
-const cities = PINS.flatMap(p => p.cities), countries = new Set(PINS.map(p => p.country)), continents = new Set(PINS.map(p => p.continent));
+const countries = new Set(PINS.map(p => p.country)), continents = new Set(PINS.map(p => p.continent));
 
 const WIDE = 1200, TALL = 543, EDGE = 16; // the map: 170°W to 190°E, 84°N to 58°S, with a margin so the blue around the coasts fits
 /** Where a place is on the map */
@@ -49,33 +53,46 @@ const VIEWS: Record<string, Box> = { World: [-EDGE, -EDGE, WIDE + 2 * EDGE, TALL
 /** The same random-looking number (-1 to 1) for the same `n` */
 const rough = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 /** One marker swipe, a little bowed */
-const swipe = (n: number, [x1, y1, x2, y2]: number[], color: string, width: number, opacity: number) => (
-  <path key={n} d={`M${x1} ${y1}Q${((x1 + x2) / 2 + 7 * rough(n)).toFixed(1)} ${((y1 + y2) / 2 + 7 * rough(n + 0.5)).toFixed(1)} ${x2} ${y2}`} stroke={color} strokeWidth={(width + 2 * rough(n + 0.3)).toFixed(1)} opacity={(opacity + 0.1 * rough(n + 0.7)).toFixed(2)} />
+const swipe = (n: number, [x1, y1, x2, y2]: number[], color: string, width: number, opacity: number, by = 2, wave = 15) => {
+  const points = Array.from({ length: 27 }, (_, k): [number, number] => { const t = k / 26, bow = 14 * t * (1 - t); return [x1 + (x2 - x1) * t + bow * rough(n), y1 + (y2 - y1) * t + bow * rough(n + 0.5)]; });
+  return <path key={n} d={wobbly(points, by, wave)} stroke={color} strokeWidth={(width + 2 * rough(n + 0.3)).toFixed(1)} opacity={(opacity + 0.1 * rough(n + 0.7)).toFixed(2)} />;
+};
+// The paper plane drops the pins, and the totals go up as they land
+const DROPS = drops(PINS, p => spot(p.at)), dropAt = new Map(DROPS.map(({ place, at }) => [place, at]));
+/** How many different ones there are once each pin has landed */
+const totals = (of: (p: typeof PINS[number]) => string[]) => DROPS.map(({ landed }, i): [number, number] => [landed, new Set(DROPS.slice(0, i + 1).flatMap(d => of(d.place))).size]);
+const PLANE = (
+  <svg viewBox={VIEWS.World.join(" ")} aria-hidden="true" className="trip pointer-events-none absolute inset-0 z-10 size-full group-not-data-[view=World]/map:hidden" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <g className="trip-trail" stroke="#2A82A8" strokeWidth="4">{TRAIL.map(({ d, at }) => <path key={d} d={d} style={{ animationDelay: `${at}s` }} />)}</g>
+    <g className="trip-plane" stroke="#3a4157" strokeWidth="4" style={{ offsetPath: `path("${ROUTE}")`, animationDuration: `${FLIGHT}s`, animationDelay: `${TAKEOFF}s` }}>
+      <path fill="#fffdf8" d="M39 0L-30 -27L-16 -2Z" /><path fill="#7EC8E3" d="M39 0L-16 -2L-14 19L-3 6Z" /><path fill="#fffdf8" d="M39 0L-3 6L16 22Z" />
+    </g>
+  </svg>
 );
 const LAND = Array.from({ length: 130 }, (_, i) => swipe(i, [i * 12 - 340, 540, i * 12 - 10, -20], "#F2BE45", 11.5, 0.64));
 const DEPTHS = ["#bfe3ef", "#7EC8E3", "#45A5CB", "#2A82A8", "#24506f"];
-const SEA = Array.from({ length: 20 }, (_, i) => swipe(i + 200, [-10, 76 + i * 14, 1210, 76 + i * 14], DEPTHS[Math.floor(i / 4)], 20, 0.9));
+const SEA = Array.from({ length: 20 }, (_, i) => swipe(i + 200, [-10, 76 + i * 14, 1210, 76 + i * 14], DEPTHS[Math.floor(i / 4)], 20, 0.9, 5, 45));
 const WAVES = [[90, 353], [250, 463], [405, 143], [560, 453], [690, 493], [800, 393], [1110, 353], [905, 488], [130, 243]];
 
 const RING = "M47.8 11.3C54 18 57 31 53.9 40.3C49 51 35 57 22 53.8C9 49 2 36 5.2 23.8C9 10 21 3 34.1 5C41 6 47 9 51.4 13.6"; // a marker circle, in a box of 60
-/** A number in my handwriting, circled */
-const Circled = ({ n, color, turn = 0, children }: { n: number; color: string; turn?: number; children: string }) => (
+/** A total in my handwriting, circled. It counts up in `steps` */
+const Circled = ({ steps, color, turn = 0, children }: { steps: [at: number, total: number][]; color: string; turn?: number; children: string }) => (
   <span className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2.5">
     <span className="relative grid size-11 shrink-0 place-items-center sm:size-16">
       <svg viewBox="0 0 60 60" aria-hidden="true" className="absolute inset-0" {...PEN} stroke={color} strokeWidth="4.5" style={{ rotate: `${turn}deg` }}><path d={RING} /></svg>
-      <span aria-hidden="true"><Written text={`${n}`} className="h-5 sm:h-7" /></span>
-      <span className="sr-only">{n}</span>
+      <Tally steps={steps} className="h-5 sm:h-7" />
+      <span className="sr-only">{steps.at(-1)![1]}</span>
     </span>
     {children}
   </span>
 );
 
-/** A paper card with a hand-drawn border. The `backdrop` is roughened along with the border, so it always ends right at it */
+const EDGE_OUT = wobblyBox(0, 6), EDGE_IN = wobblyBox(5, 6);
+/** A paper card with a hand-drawn border. The `backdrop` is cut to the same wobble, so it always ends right at it */
 const Card = ({ className, backdrop, children }: { className: string; backdrop?: React.ReactNode; children: React.ReactNode }) => (
   <div className={`relative ${className}`}>
-    {/* Safari cuts a filter off at its element's edges, so the filter is on a bigger box, with room for the border to wobble */}
-    <div aria-hidden="true" className="pointer-events-none absolute -inset-4 p-4" style={{ filter: "url(#marker-edge)" }}>
-      <div className="relative size-full overflow-hidden border-5 border-[#3a4157] bg-[#fffdf8]" style={{ borderRadius: "30px 24px 32px 26px" }}>{backdrop}</div>
+    <div aria-hidden="true" className="pointer-events-none absolute -inset-1.5 bg-[#3a4157]" style={{ clipPath: EDGE_OUT }}>
+      <div className="absolute inset-0 bg-[#fffdf8]" style={{ clipPath: EDGE_IN }}><div className="absolute inset-1.5">{backdrop}</div></div>
     </div>
     {children}
   </div>
@@ -96,30 +113,24 @@ const SIGN = <svg viewBox="272 284 164 156" aria-hidden="true" fill="none" strok
 export default function OffTheClock() {
   return (
     <section id="off-the-clock" className="overflow-x-clip rounded-t-[48px] bg-[#F5F0E8] px-4 pt-7 pb-16 text-[#181a18] sm:px-12 md:px-16 md:pt-8 lg:px-24">
-      {/* Make lines look drawn: the marker, and the cards' edges */}
-      <svg className="absolute size-0" aria-hidden="true">
-        {([["marker", 0.035, 2, 4, 9], ["marker-edge", 0.009, 1, 3, 13]] as const).map(([id, baseFrequency, numOctaves, seed, scale]) => (
-          <filter key={id} id={id} x="-2%" y="-3%" width="104%" height="106%"><feTurbulence type="fractalNoise" baseFrequency={baseFrequency} numOctaves={numOctaves} seed={seed} /><feDisplacementMap in="SourceGraphic" scale={scale} xChannelSelector="R" yChannelSelector="G" /></filter>
-        ))}
-      </svg>
-
       <div className="flex items-end gap-3 sm:gap-6">
         <div className="cast mb-4 w-20 shrink-0 sm:mb-6 sm:w-32"><Image src={paco} alt="Cartoon of Paco's head with a suitcase on top" sizes="128px" className="h-auto w-full" /></div>
         <h2 className="pb-6 sm:pb-10 text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl">Paco off the clock</h2>
       </div>
 
+      <BuildPiece id="world-map" how="trip" duration={TAKEOFF + FLIGHT + 0.6} seen={0.5} cursor={false}>
       <Card className="pb-5">
         <div className="relative sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:px-7 sm:py-4">
         <h3 className={`px-5 pt-4 sm:p-0 ${heading}`}>My World Map: I love to travel!</h3>
         <div className="grid grid-cols-3 px-2 py-3 text-lg font-bold tracking-[-0.02em] sm:flex sm:gap-7 sm:p-0 sm:text-xl">
-          <Circled n={cities.length} color="#DE5C4E">cities</Circled>
-          <Circled n={countries.size} color="#F2BE45" turn={70}>{countries.size === 1 ? "country" : "countries"}</Circled>
-          <Circled n={continents.size} color="#45A5CB" turn={140}>{continents.size === 1 ? "continent" : "continents"}</Circled>
+          <Circled steps={totals(p => p.cities)} color="#DE5C4E">cities</Circled>
+          <Circled steps={totals(p => [p.country])} color="#F2BE45" turn={70}>{countries.size === 1 ? "country" : "countries"}</Circled>
+          <Circled steps={totals(p => [p.continent])} color="#45A5CB" turn={140}>{continents.size === 1 ? "continent" : "continents"}</Circled>
         </div>
         </div>
         <ZoomMap views={VIEWS} map={<>
-            <defs><path id="coast" d={COAST} /><clipPath id="land"><use href="#coast" /></clipPath></defs>
-            <g filter="url(#marker)">
+            <defs><path id="coast" d={wobblyPath(COAST)} /><clipPath id="land"><use href="#coast" /></clipPath></defs>
+            <g>
               <g stroke="#7EC8E3" opacity="0.38" className="map-shallows">{/* three widths, as Safari leaves nicks in one wide line */}<use href="#coast" strokeWidth="24" /><use href="#coast" strokeWidth="17" /><use href="#coast" strokeWidth="10" /></g>
               <use href="#coast" fill="#fffdf8" />
               <g clipPath="url(#land)">{LAND}</g>
@@ -128,11 +139,12 @@ export default function OffTheClock() {
             </g>
           </>}>
           {/* Southern pins last, so they stand in front */}
-          {[...PINS].sort((a, b) => b.at[1] - a.at[1]).map(({ name, cities, country, continent, at, note }) => {
+          {[...PINS].sort((a, b) => b.at[1] - a.at[1]).map(pin => {
+            const { name, cities, country, continent, at, note } = pin;
             const [x, y] = spot(at), says = note ?? (name.includes(cities[0]) ? "" : cities.join(", "));
             const region = country === "U.S." ? "California" : continent === "Asia" && country !== "UAE" ? "Asia" : undefined;
             return (
-              <Peek key={name} aria-label={[name, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute w-4 -translate-x-1/2 -translate-y-[96%] outline-none group-not-data-[view=World]/map:w-5.5 hover:z-10 focus-visible:z-10 aria-expanded:z-10 sm:w-[clamp(20px,2.3vw,30px)] ${region === "Asia" ? "group-data-[view=California]/map:hidden" : region ? "group-data-[view=Asia]/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)` }}>
+              <Peek key={name} data-pin aria-label={[name, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute w-4 -translate-x-1/2 -translate-y-[96%] outline-none group-not-data-[view=World]/map:w-5.5 hover:z-10 focus-visible:z-10 aria-expanded:z-10 sm:w-[clamp(20px,2.3vw,30px)] ${region === "Asia" ? "group-data-[view=California]/map:hidden" : region ? "group-data-[view=Asia]/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)`, animationDelay: `${dropAt.get(pin)}s` }}>
                 <svg viewBox="0 0 30 40" aria-hidden="true" className="w-full overflow-visible" {...PEN} strokeWidth="3.4">{/* Only the drawn pin takes the pointer, so close ones don't block each other */}<path className="pointer-events-auto fill-[#DE5C4E] group-focus-visible:fill-[#7EC8E3]" d="M15 38C11 29 3 23 3 14C3 7 8 2.5 15 2.5S27 7 27 14C27 23 19 29 15 38Z" /><circle cx="15" cy="14" r="4" fill="#fffdf8" stroke="none" /></svg>
                 {/* Opens toward the middle of the map, so it stays on the screen */}
                 <span className={`peek-note top-[calc(100%+8px)] max-w-60 text-left sm:max-w-none sm:whitespace-nowrap ${x < 360 ? "-left-6" : x > 840 ? "-right-8" : "left-1/2 -translate-x-1/2"}`}>
@@ -142,24 +154,32 @@ export default function OffTheClock() {
               </Peek>
             );
           })}
+          {PLANE}
         </ZoomMap>
       </Card>
+      </BuildPiece>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <BuildPiece id="food-ranking" how="conveyor" duration={3} seen={0.6} cursor={false}>
       <Card className="pb-6">
         <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My Berkeley Food Ranking</h3>
         <FoodRanking />
       </Card>
+      </BuildPiece>
 
-      <Card className="h-100 lg:h-auto" backdrop={<><svg viewBox="0 0 1200 336" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" fill="none" strokeLinecap="round"><g filter="url(#marker)">{SEA}</g></svg>{SAND}</>}>
+      <BuildPiece id="fish-tank" how="splash" duration={3.4} seen={0.6} cursor={false} className="h-100 lg:h-auto [&>.piece-content]:h-full">
+      <Card className="h-full" backdrop={<><svg viewBox="0 0 1200 336" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" fill="none" strokeLinecap="round"><g>{SEA}</g></svg>{SAND}</>}>
         <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My One in a Krillion Fish Tank!</h3>
         {SEAWEED}
-        <div className="absolute right-6 bottom-5 w-34 sm:right-9 sm:w-41">
+        <div className="tank absolute inset-0">
+        <div className="drop-sign absolute right-6 bottom-5 w-34 sm:right-9 sm:w-41">
           {SIGN}
           <p className="absolute inset-x-0 top-[30.2%] -translate-y-1/2 text-center text-sm leading-none font-bold text-white sm:text-base [&_svg]:mx-auto [&_svg]:stroke-[#fffdf8]"><span className="sr-only">{BEST_SCORE}</span><span aria-hidden="true" className="mb-1.5 block"><Written text={`${BEST_SCORE}`} className="h-7 sm:h-9" /></span> best score</p>
         </div>
+        </div>
         <Krillions items={KRILLIONS} />
       </Card>
+      </BuildPiece>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ const built = new Set<string>();
 // Counts cursors as they appear, so their colors take turns
 let turns = 0;
 
-type How = "type" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "folds" | "drop";
+type How = "type" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "folds" | "drop" | "trip" | "conveyor" | "splash";
 
 // Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
 const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
@@ -20,25 +20,25 @@ function AgentCursor({ turn }: { turn: number }) {
 }
 
 /** Builds the page in front of the visitor: when scrolled into view, a cursor builds the content.
- *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. */
-export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, replay = false, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; replay?: boolean; className?: string; children: React.ReactNode }) {
+ *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. It starts once `seen` of it shows. */
+export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, replay = false, seen = 0.25, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; replay?: boolean; seen?: number; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"waiting" | "building" | "done">(!replay && built.has(id) ? "done" : "waiting");
   const [turn, setTurn] = useState(0);
 
   useEffect(() => {
     if (state !== "waiting") return;
-    // A quarter of it showing, or of the screen filled (a tall piece on a short screen may never show a quarter)
+    // Enough of it showing, or of the screen filled (a tall piece on a short screen may never show enough)
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= innerHeight * 0.25)) {
+      if (e.isIntersecting && (e.intersectionRatio >= seen || e.intersectionRect.height >= innerHeight * seen)) {
         setState("building");
         if (cursor) setTurn(turns++);
         io.disconnect();
       }
-    }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25] });
+    }, { threshold: Array.from({ length: 15 }, (_, i) => i * 0.05) });
     io.observe(ref.current!);
     return () => io.disconnect();
-  }, [state, cursor]);
+  }, [state, cursor, seen]);
 
   // Ends with the cursor's animation (the content's, if there's no cursor), not a timer, so a slow device never cuts it short
   const finish = (e: React.AnimationEvent) => {
