@@ -161,7 +161,7 @@ export function Peek({ lines, saying }: { lines: string[]; saying: number | null
         {lines.map((line, i) => (
           <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px,var(--room))] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i && room > 170 ? "talking" : "scale-50 opacity-0"}`} style={{ "--room": `${Math.max(room, 170)}px` } as React.CSSProperties}>
             <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>
-            <p className="relative px-5 py-3.5 text-[clamp(14px,1.25vw,22px)] leading-snug font-bold text-[#181a18]">{line}</p>
+            <p className="relative px-5 py-3.5 text-[clamp(14px,1.25vw*var(--zoom-fix),22px)] leading-snug font-bold text-[#181a18]">{line}</p>
           </div>
         ))}
       </div>

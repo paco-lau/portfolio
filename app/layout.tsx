@@ -6,6 +6,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Cursor from "./components/Cursor";
 import BubbleInk from "./components/BubbleInk";
+import ZoomFix from "./components/ZoomFix";
 import CastHops from "./components/CastHops";
 import MusicProvider from "./components/Music";
 import ConsoleHello from "./components/ConsoleHello";
@@ -47,6 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} ${cormorant.variable} ${bebasNeue.variable} h-full`}>
       <body className="min-h-full bg-[#F5F0E8] text-[#181a18] antialiased">
+        <ZoomFix />
         <ScrollToTop />
         <Navbar />
         <MusicProvider>{children}</MusicProvider>

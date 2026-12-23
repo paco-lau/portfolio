@@ -1,9 +1,27 @@
 import { DEEP_BLUE, INK, LIGHT_BLUE, RED, YELLOW, blend, clamp, ease, mix, overshoot, type TitleMove } from "./CanvasTitle";
 
 const GRAY = [139, 141, 136];
-const COLORS = [LIGHT_BLUE, DEEP_BLUE, RED, YELLOW]; // one per letter
+export const COLORS = [LIGHT_BLUE, DEEP_BLUE, RED, YELLOW]; // one per letter
 
 const bell = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+
+/** A point on every spot of a honeycomb grid that falls inside a letter */
+export function honeycomb(title: string, font: string, base: number, ends: number[]) {
+  const wide = ends[ends.length - 1];
+  const sample = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  sample.canvas.width = wide;
+  sample.canvas.height = 144;
+  sample.font = font;
+  const top = base - sample.measureText(title).actualBoundingBoxAscent;
+  sample.fillText(title, 0, base);
+  const pixels = sample.getImageData(0, 0, sample.canvas.width, 144).data;
+
+  const spots: { x: number; y: number; letter: number }[] = [];
+  for (let row = 0, y = top; y < base + 3; row++, y += 7.2)
+    for (let x = (row % 2) * 3.6; x < wide; x += 7.2)
+      if (pixels[(Math.round(y) * sample.canvas.width + Math.round(x)) * 4 + 3] > 140) spots.push({ x, y, letter: ends.findIndex(e => x < e) });
+  return { top, spots };
+}
 
 /** Data's title, built like a clustering plot: gray points scatter over a chart, sort into one colored cluster per letter,
  *  and each cluster forms its letter */
@@ -12,19 +30,7 @@ export const clusterMove: TitleMove = {
   right: 270,
   plan(title, { font, base, ends, show }) {
     const wide = ends[ends.length - 1];
-    const sample = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-    sample.canvas.width = wide;
-    sample.canvas.height = 144;
-    sample.font = font;
-    const top = base - sample.measureText(title).actualBoundingBoxAscent;
-    sample.fillText(title, 0, base);
-    const pixels = sample.getImageData(0, 0, sample.canvas.width, 144).data;
-
-    // A point on every spot of a honeycomb grid that falls inside a letter
-    const spots: { x: number; y: number; letter: number }[] = [];
-    for (let row = 0, y = top; y < base + 3; row++, y += 7.2)
-      for (let x = (row % 2) * 3.6; x < wide; x += 7.2)
-        if (pixels[(Math.round(y) * sample.canvas.width + Math.round(x)) * 4 + 3] > 140) spots.push({ x, y, letter: ends.findIndex(e => x < e) });
+    const { top, spots } = honeycomb(title, font, base, ends);
     const middle = ends.map((_, i) => {
       const own = spots.filter(s => s.letter === i);
       return [own.reduce((sum, s) => sum + s.x, 0) / own.length, own.reduce((sum, s) => sum + s.y, 0) / own.length];

@@ -89,7 +89,7 @@ export default function BeforeAfterSlider() {
           <div className="min-w-0 w-full md:w-auto" style={{ flex: "0 0 auto", flexBasis: "clamp(200px, 30%, 320px)" }}>
             <motion.h2
               className="font-[family-name:var(--font-cormorant)] font-medium text-[#F5F0E8]"
-              style={{ fontSize: "clamp(2.5rem, 4vw, 3.5rem)", lineHeight: 1.05 }}
+              style={{ fontSize: "clamp(2.5rem, 4vw * var(--zoom-fix), 3.5rem)", lineHeight: 1.05 }}
               initial={{ opacity: 0, y: 15 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 1.0, delay: 0.1 }}

@@ -46,7 +46,7 @@ export default function HeroSection() {
       <div className="flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
         <h1
           aria-label="Paco Lau"
-          className="isolate text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw,24svh)] landscape:text-[min(12vw,21svh)]"
+          className="isolate text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw*var(--zoom-fix),24svh*var(--zoom-fix))] landscape:text-[min(12vw*var(--zoom-fix),21svh*var(--zoom-fix))]"
           style={{ fontWeight: 800, lineHeight: 0.84, letterSpacing: "-0.06em" }}
         >
           {NAME.map((word, i) => (
@@ -60,7 +60,7 @@ export default function HeroSection() {
             </span>
           ))}
         </h1>
-        <p className="self-end landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw,1.6rem)]" style={{ lineHeight: 1.25 }}>
+        <p className="self-end landscape:mb-[0.25em] text-right font-medium text-[#181a18] text-[clamp(1rem,1.7vw*var(--zoom-fix),1.6rem)]" style={{ lineHeight: 1.25 }}>
           A curious data scientist with<br />a designer&apos;s eye for the little things
         </p>
       </div>

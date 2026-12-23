@@ -104,7 +104,7 @@ export default function FirefoxCaseStudyPage() {
                   <p className="font-sans font-bold" style={{ fontSize: "26px", color: LIGHT_SOFT }}>Key Finding</p>
                   <div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-                      <p className="font-bold shrink-0" style={{ fontSize: "clamp(4.5rem, 10vw, 8rem)", lineHeight: 1 }}>9&ndash;21&times;</p>
+                      <p className="font-bold shrink-0" style={{ fontSize: "clamp(4.5rem, 10vw * var(--zoom-fix), 8rem)", lineHeight: 1 }}>9&ndash;21&times;</p>
                       <p className="font-sans" style={{ fontSize: "20px", lineHeight: 1.45 }}>slower on DOM-heavy pages for low-end laptops (&le;12 GB RAM) than high-end ones</p>
                     </div>
                     {/* relative slowdown on a 0..22x scale; the low-end bar is a range */}

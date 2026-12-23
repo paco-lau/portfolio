@@ -43,7 +43,7 @@ export default function GlobalInheritanceCaseStudyPage() {
             >
               Global Inheritance&ensp;|&ensp;Feb 2026 - May 2026
             </span>
-            <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw, 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
+            <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
               Brand &amp; Website Re-Design
             </h1>
             <HeroMeta role="Website UI/UX Designer" team={["1 Lead", "2 Advisors", "5 Designers", "1 Mentor"]} />
@@ -81,18 +81,18 @@ export default function GlobalInheritanceCaseStudyPage() {
           className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
         >
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>My Role</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>My Role</h2>
           </FadeIn>
 
           <FadeIn>
-            <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+            <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
               Global Inheritance is a 501(c)3 nonprofit that creates art-driven experiences &mdash; installations, Carpoolchella, speaker series, cultural activations at festivals like Coachella &mdash; to inspire action on environmental and social issues. Their site wasn&rsquo;t keeping pace with that work, so the team set out to answer: <strong className="font-bold">How might we redesign Global Inheritance&rsquo;s website to sustainably communicate its year-round impact, ensure intentionality, and inspire broader connections to take action?</strong>
             </p>
           </FadeIn>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mt-6">
             <FadeIn>
-              <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+              <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
                 As one of six designers on this team, I contributed to the competitive analysis and website audit, helped synthesize findings from user surveys into personas and key takeaways, and designed wireframes and final UI across the redesigned pages.
               </p>
             </FadeIn>
@@ -116,11 +116,11 @@ export default function GlobalInheritanceCaseStudyPage() {
           className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
         >
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Research</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Research</h2>
           </FadeIn>
 
           <FadeIn>
-            <p className="font-sans mb-10" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+            <p className="font-sans mb-10" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
               The team ran a competitive analysis, a full audit of the existing website, and surveyed 9 past Global Inheritance volunteers to understand where the current site was falling short.
             </p>
           </FadeIn>
@@ -203,12 +203,12 @@ export default function GlobalInheritanceCaseStudyPage() {
           className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
         >
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Design &amp; Iteration</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Design &amp; Iteration</h2>
           </FadeIn>
 
           {/* Personas */}
           <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+            <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
               Research findings converged into two personas that shaped every design decision that followed.
             </p>
           </FadeIn>
@@ -264,7 +264,7 @@ export default function GlobalInheritanceCaseStudyPage() {
           {/* Wireframes */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-10">
             <FadeIn>
-              <p className="font-sans mb-4" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+              <p className="font-sans mb-4" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
                 To streamline the user experience, three additional pages were wireframed alongside a refreshed About page:
               </p>
               <ul className="space-y-3">
@@ -350,12 +350,12 @@ export default function GlobalInheritanceCaseStudyPage() {
           className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
         >
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Final Product</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Final Product</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <FadeIn>
-              <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
+              <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
                 The redesigned site leads with Global Inheritance&rsquo;s impact, gives every initiative a clear home, and puts a path to get involved on every page &mdash; ten pages in total, unified under one visual system.
               </p>
               <ul className="space-y-2">
@@ -398,7 +398,7 @@ export default function GlobalInheritanceCaseStudyPage() {
 
           {/* Presentation slides */}
           <FadeIn>
-            <p className="font-sans mb-6 mt-14" style={{ fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>Presentation Slides</p>
+            <p className="font-sans mb-6 mt-14" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>Presentation Slides</p>
             <div
               className="rounded-2xl shadow-xl mx-auto"
               style={{ aspectRatio: "1920 / 1080", maxWidth: "90%", overflowY: "auto", overflowX: "hidden" }}

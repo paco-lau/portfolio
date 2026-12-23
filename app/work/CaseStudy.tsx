@@ -77,7 +77,7 @@ export function CaseStudyHero({ badge, title, role, team, banner, accent, badgeT
           >
             {badge}
           </span>
-          <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw, 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>{title}</h1>
+          <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>{title}</h1>
           <HeroMeta role={role} team={team} />
           {github && <GithubLink href={github} />}
         </motion.div>
@@ -111,13 +111,13 @@ export function CaseStudyHero({ badge, title, role, team, banner, accent, badgeT
 
 export const pad = "pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12";
 // long enough for two lines, short enough to read comfortably
-export const lead: React.CSSProperties = { fontSize: "clamp(1.15rem, 1.8vw, 1.5rem)", lineHeight: 1.45, color: "#181a18", maxWidth: "70ch" };
+export const lead: React.CSSProperties = { fontSize: "clamp(1.15rem, 1.8vw * var(--zoom-fix), 1.5rem)", lineHeight: 1.45, color: "#181a18", maxWidth: "70ch" };
 export const small: React.CSSProperties = { fontSize: "15px", color: "rgba(24,26,24,0.65)", lineHeight: 1.6 };
 
 /** Section heading with a hairline running to the right edge. */
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>
+    <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>
       {children}
     </h2>
   );
@@ -293,8 +293,8 @@ export function picksFor(num: string) {
 export function CaseStudyEnd({ num, title = "Check out my other projects:", intro }: { num: string; title?: string; intro?: string }) {
   return (
     <section className="bg-[#F5F0E8] pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 pt-10 pb-32">
-      <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-8" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>{title}</h2>
-      {intro && <p className="-mt-5 mb-8 text-[#181a18]/60" style={{ fontSize: "clamp(1rem, 1.6vw, 1.25rem)" }}>{intro}</p>}
+      <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-8" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>{title}</h2>
+      {intro && <p className="-mt-5 mb-8 text-[#181a18]/60" style={{ fontSize: "clamp(1rem, 1.6vw * var(--zoom-fix), 1.25rem)" }}>{intro}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
         {picksFor(num).map((p, i) => <ProjectGridCard key={p.num} {...p} {...asOnTab(p)} i={i} />)}
       </div>

@@ -6,6 +6,7 @@ import camera from "../../assets/about/paco-camera.webp";
 import BuildPiece from "../components/BuildPiece";
 import CanvasTitle from "../components/CanvasTitle";
 import CtaButton from "../components/CtaButton";
+import { photoHover } from "../components/hoverMoves";
 import { photoMove } from "../components/photoMove";
 import Footer from "../components/Footer";
 import { useRef } from "react";
@@ -23,7 +24,7 @@ function PhotographyCTA() {
     <section ref={ref} className="py-16 md:py-24 px-4 sm:px-8 md:px-16 bg-[#F5F0E8] text-center">
       <motion.h2
         className="font-[family-name:var(--font-cormorant)] font-medium text-[#181a18]"
-        style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", lineHeight: 1.05 }}
+        style={{ fontSize: "clamp(2.5rem, 5vw * var(--zoom-fix), 4rem)", lineHeight: 1.05 }}
         initial={{ opacity: 0, y: 24 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 1.2, delay: 0.15, ease }}
@@ -46,13 +47,14 @@ export default function PhotographyPage() {
   return (
     <>
       {/* Cream header + three doors = exactly one viewport height */}
-      <div className="flex flex-col" style={{ height: "100svh" }}>
+      <div className="flex flex-col" style={{ height: "100svh", minHeight: "36rem" }}>
       <section className="bg-[#F5F0E8] px-4 sm:px-8 md:px-16 pt-32 pb-16 relative overflow-hidden flex-shrink-0">
         <CanvasTitle
           move={photoMove}
+          hover={photoHover}
           className="font-bold text-[#181a18]"
           // marginBottom offsets the empty space above the capitals so the gaps above and below look equal
-          style={{ fontSize: "clamp(2rem, 10vw, 9rem)", lineHeight: 1, marginBottom: "0.18em" }}
+          style={{ fontSize: "clamp(2rem, 10vw * var(--zoom-fix), 9rem)", lineHeight: 1, marginBottom: "0.18em" }}
         >
           Photography
         </CanvasTitle>

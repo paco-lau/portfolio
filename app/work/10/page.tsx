@@ -144,7 +144,7 @@ export default function ReplateCaseStudyPage() {
                 <Card style={{ height: "100%", backgroundColor: ACCENT, color: INK, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: "2rem" }}>
                   <p className="font-sans font-bold" style={{ fontSize: "26px", color: INK_SOFT }}>The Twist</p>
                   <div>
-                    <p className="font-bold" style={{ fontSize: "clamp(2.5rem, 5.5vw, 4.5rem)", lineHeight: 1.05 }}>Success means fewer donations.</p>
+                    <p className="font-bold" style={{ fontSize: "clamp(2.5rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.05 }}>Success means fewer donations.</p>
                     <p className="font-sans mt-5" style={{ fontSize: "20px", lineHeight: 1.45 }}>
                       Replate&rsquo;s donors kept giving food steadily over time. Replate wants the opposite: less surplus in the first place, called <strong>source reduction</strong>.
                     </p>
@@ -274,7 +274,7 @@ export default function ReplateCaseStudyPage() {
           </FadeIn>
 
           <FadeIn>
-            <h3 className="font-bold mb-6" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Key Decisions</h3>
+            <h3 className="font-bold mb-6" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" }}>Key Decisions</h3>
           </FadeIn>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
             {[
@@ -343,7 +343,7 @@ export default function ReplateCaseStudyPage() {
               <div key={f.t} className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-8 lg:gap-12 items-center">
                 <FadeIn>
                   {!f.before && <p className="font-sans font-bold mb-2" style={{ fontSize: "15px", color: GREEN }}>New feature</p>}
-                  <h3 className="font-bold mb-3" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)", lineHeight: 1.15 }}>{f.t}</h3>
+                  <h3 className="font-bold mb-3" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)", lineHeight: 1.15 }}>{f.t}</h3>
                   <p className="font-sans mb-5" style={text}>{f.d}</p>
                   <Numbered items={f.points} />
                   {f.before && (
@@ -362,7 +362,7 @@ export default function ReplateCaseStudyPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-8 lg:gap-12 items-center">
               <FadeIn>
                 <p className="font-sans font-bold mb-2" style={{ fontSize: "15px", color: GREEN }}>New feature</p>
-                <h3 className="font-bold mb-3" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)", lineHeight: 1.15 }}>Markus Bot</h3>
+                <h3 className="font-bold mb-3" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)", lineHeight: 1.15 }}>Markus Bot</h3>
                 <p className="font-sans mb-5" style={text}>We kept Replate&rsquo;s original mascot and gave him a new chat window, so donors can ask instead of search.</p>
                 <Numbered items={["Suggested questions", "Donation history and report downloads", "Answers about tax savings"]} />
               </FadeIn>

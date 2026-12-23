@@ -44,7 +44,7 @@ export default function Footer() {
   return (
     <footer id="contact" className="bg-[#181a18] px-6 pt-14 pb-8 font-sans font-medium text-[#F5F0E8] [--cta-line:#F5F0E8] sm:px-10 md:px-16">
       <div className="flex flex-col justify-between gap-8 lg:flex-row">
-        <HomeLink className={`${link} self-start text-[clamp(3rem,5vw,5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]`}>Paco Lau</HomeLink>
+        <HomeLink className={`${link} self-start text-[clamp(3rem,5vw*var(--zoom-fix),5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]`}>Paco Lau</HomeLink>
         <div className="flex flex-col gap-4 sm:text-lg lg:items-end">
           <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-8"><Links links={pages} className="" /></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">

@@ -17,17 +17,17 @@ const SECTIONS = [
 ];
 
 const pad = "pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12";
-const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
+const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
 const cardTitle: React.CSSProperties = { fontSize: "17px", fontWeight: 700, color: ACCENT };
 const small: React.CSSProperties = { fontSize: "14px", color: "rgba(24,26,24,0.6)", lineHeight: 1.6 };
 const caption: React.CSSProperties = { fontSize: "13px", color: "rgba(24,26,24,0.45)" };
-const h3: React.CSSProperties = { fontSize: "clamp(1.5rem, 2.5vw, 2rem)" };
+const h3: React.CSSProperties = { fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" };
 
 /** Big number with a short caption, in a card. */
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <Card style={{ height: "100%" }}>
-      <p className="font-bold" style={{ fontSize: "clamp(2rem, 3.5vw, 2.75rem)", lineHeight: 1, color: "#181a18" }}>{value}</p>
+      <p className="font-bold" style={{ fontSize: "clamp(2rem, 3.5vw * var(--zoom-fix), 2.75rem)", lineHeight: 1, color: "#181a18" }}>{value}</p>
       <p className="font-sans mt-3" style={small}>{label}</p>
     </Card>
   );
@@ -71,7 +71,7 @@ export default function HealthcareFraudCaseStudyPage() {
         {/* ---------------- MY ROLE ---------------- */}
         <section id="role" ref={el => { sectionRefs.current[0] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>My Role</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>My Role</h2>
           </FadeIn>
 
           <FadeIn>
@@ -102,7 +102,7 @@ export default function HealthcareFraudCaseStudyPage() {
         {/* ---------------- DATA ---------------- */}
         <section id="data" ref={el => { sectionRefs.current[1] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Data</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Data</h2>
           </FadeIn>
 
           <FadeIn>
@@ -131,7 +131,7 @@ export default function HealthcareFraudCaseStudyPage() {
         {/* ---------------- FRAUD SIGNALS ---------------- */}
         <section id="signals" ref={el => { sectionRefs.current[2] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Fraud Signals</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Fraud Signals</h2>
           </FadeIn>
 
           <FadeIn>
@@ -195,7 +195,7 @@ export default function HealthcareFraudCaseStudyPage() {
         {/* ---------------- RESULTS ---------------- */}
         <section id="results" ref={el => { sectionRefs.current[3] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Results</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Results</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">

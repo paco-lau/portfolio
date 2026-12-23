@@ -89,7 +89,7 @@ export default function SSLCaseStudyPage() {
                   <p className="font-sans" style={{ ...cardTitle, fontSize: "26px", color: "rgba(245,240,232,0.7)" }}>Key Finding</p>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-8">
                     <div className="flex-1">
-                      <p className="font-bold" style={{ fontSize: "clamp(5rem, 12vw, 10rem)", lineHeight: 1, color: "#F5F0E8" }}>21%</p>
+                      <p className="font-bold" style={{ fontSize: "clamp(5rem, 12vw * var(--zoom-fix), 10rem)", lineHeight: 1, color: "#F5F0E8" }}>21%</p>
                       <p className="font-sans mt-4" style={{ ...small, color: "#F5F0E8", fontSize: "20px", lineHeight: 1.45 }}>
                         label agreement between two label sets for the same 500 photos (Cohen&rsquo;s &kappa; = 0.01, chance level)
                       </p>
@@ -187,7 +187,7 @@ export default function SSLCaseStudyPage() {
                   <p className="font-sans" style={{ ...cardTitle, fontSize: "26px", color: "rgba(245,240,232,0.7)" }}>Main Result</p>
                   {/* same number-left, text-right header as the 0.48 card, so both rows line up */}
                   <div className="flex items-center gap-6">
-                    <p className="font-bold shrink-0" style={{ fontSize: "clamp(4rem, 9vw, 7rem)", lineHeight: 1 }}>+1.8</p>
+                    <p className="font-bold shrink-0" style={{ fontSize: "clamp(4rem, 9vw * var(--zoom-fix), 7rem)", lineHeight: 1 }}>+1.8</p>
                     <p className="font-sans" style={{ fontSize: "20px", lineHeight: 1.45 }}>points of macro-F1 from adding history, which is not significant</p>
                   </div>
                   {/* 95% CI drawn on a -2..+8 scale; the bar crossing the zero line is the point */}
@@ -219,7 +219,7 @@ export default function SSLCaseStudyPage() {
               <Card style={{ height: "100%", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
                 <p className="font-sans" style={{ ...cardTitle, fontSize: "26px" }}>Model Scores</p>
                 <div className="flex items-center gap-6">
-                  <p className="font-bold shrink-0" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)", lineHeight: 1, color: "#181a18" }}>0.48</p>
+                  <p className="font-bold shrink-0" style={{ fontSize: "clamp(3.5rem, 7vw * var(--zoom-fix), 5.5rem)", lineHeight: 1, color: "#181a18" }}>0.48</p>
                   <p className="font-sans" style={{ ...small, fontSize: "20px", lineHeight: 1.45 }}>Best macro-F1, from simple smoothing. Chance is 0.17.</p>
                 </div>
                 <MiniBars flush max={0.5} bars={results.map(r => ({ label: r.model, value: r.f1, text: r.f1.toFixed(2) }))} />

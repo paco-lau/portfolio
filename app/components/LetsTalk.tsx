@@ -169,7 +169,7 @@ export default function LetsTalk() {
   return (
     <div ref={section} className="relative flex flex-col gap-26 overflow-clip bg-[#F5F0E8] px-6 pt-16 -mx-4 sm:gap-14 sm:-mx-8 sm:px-10 md:-mx-12 md:px-16 lg:-mx-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-12" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
       <div ref={words} className="lg:self-center lg:pb-12">
-        <p className="-ml-[0.065em] font-bold text-[#181a18] text-[clamp(3rem,8vw,4.5rem)] lg:text-[clamp(3.75rem,10vw-42px,9rem)]" style={{ lineHeight: 0.98, letterSpacing: "-0.045em" }}>
+        <p className="-ml-[0.065em] font-bold text-[#181a18] text-[clamp(3rem,8vw*var(--zoom-fix),4.5rem)] lg:text-[clamp(3.75rem,10vw*var(--zoom-fix)-42px,9rem)]" style={{ lineHeight: 0.98, letterSpacing: "-0.045em" }}>
           Impressed?<br /><span className="text-[#7EC8E3]">Let&rsquo;s talk.</span>
         </p>
         <div ref={button} className="relative z-10 mt-6 w-fit md:mt-9" onMouseEnter={() => ring.current(true)} onMouseLeave={() => ring.current(false)} onFocus={() => ring.current(true)} onBlur={() => ring.current(false)}>
@@ -191,7 +191,7 @@ export default function LetsTalk() {
             <div className="speech" style={{ borderRadius: 20, borderWidth: 6 }}>
               <svg viewBox="0 0 34 30" className="max-lg:left-[22%]! max-lg:bottom-[-22px]! max-lg:rotate-90" style={{ width: 25, bottom: 10, strokeWidth: 8 }}><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg>
             </div>
-            <p className="relative px-6 py-4 text-[clamp(15px,1.6vw,28px)] leading-tight font-extrabold text-[#181a18]">{line}</p>
+            <p className="relative px-6 py-4 text-[clamp(15px,1.6vw*var(--zoom-fix),28px)] leading-tight font-extrabold text-[#181a18]">{line}</p>
           </div>
         ))}
       </div>

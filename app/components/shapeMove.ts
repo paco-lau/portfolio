@@ -1,12 +1,12 @@
 import { DEEP_BLUE, INK, LIGHT_BLUE, RED, YELLOW, blend, clamp, ease, mix, type TitleMove } from "./CanvasTitle";
 
-const COLORS = [LIGHT_BLUE, RED, YELLOW, DEEP_BLUE, LIGHT_BLUE, RED]; // one per letter
+export const COLORS = [LIGHT_BLUE, RED, YELLOW, DEEP_BLUE, LIGHT_BLUE, RED]; // one per letter
 const POINTS = 220; // around each outline
 
 // The outlines in "Design" (DM Sans Bold, 1000 units to the em, from its baseline), so this only works for that word in that font.
 // Each has the shape it starts as (none: a hole, which opens up from its middle), how many points to turn that by so it unfolds without twisting,
 // and which points are the corners of the rough draft
-const PIECES: { letter: number; shape?: string; turn?: number; corners: number[]; outline: string }[] = [
+export const PIECES: { letter: number; shape?: string; turn?: number; corners: number[]; outline: string }[] = [
   { letter: 0, shape: "M69 -700Q314 -700 488 -597Q661 -495 661 -350Q661 -205 488 -103Q314 0 69 0Z", turn: 152, corners: [0, 67, 89, 116, 143, 171, 198], outline: "M69 0L69 -700L303 -700Q426 -700 505 -657Q584 -613 623 -535Q661 -456 661 -350Q661 -244 623 -165Q584 -87 505 -43Q426 0 303 0L69 0Z" },
   { letter: 0, corners: [0, 73, 88, 118, 147, 177, 206], outline: "M204 -116L204 -585L296 -585Q382 -585 432 -557Q481 -529 502 -476Q523 -424 523 -350Q523 -277 502 -224Q481 -172 432 -144Q382 -116 296 -116L204 -116Z" },
   { letter: 1, shape: "M51 -252Q51 -361 125 -439Q199 -516 304 -516Q409 -516 483 -439Q557 -361 557 -252Q557 -143 483 -65Q409 12 304 12Q199 12 125 -65Q51 -143 51 -252Z", turn: 188, corners: [0, 19, 37, 57, 76, 94, 112, 150, 168, 179, 192], outline: "M307 12Q231 12 174 -20Q116 -53 84 -112Q51 -171 51 -247Q51 -326 83 -386Q114 -447 173 -481Q231 -516 308 -516Q383 -516 439 -483Q495 -451 526 -394Q557 -338 557 -267Q557 -257 557 -244Q557 -232 555 -219L184 -219Q187 -187 199 -162Q214 -131 242 -114Q270 -98 306 -98Q344 -98 369 -114Q393 -130 405 -155L543 -155Q529 -108 496 -70Q463 -32 416 -10Q368 12 307 12Z" },
@@ -23,7 +23,7 @@ const PIECES: { letter: number; shape?: string; turn?: number; corners: number[]
 type Point = number[];
 
 /** POINTS evenly spaced points along a closed path of M, L and Q commands (the browser's getPointAtLength is too slow for this many) */
-function spread(path: string): Point[] {
+export function spread(path: string): Point[] {
   const line: Point[] = [];
   for (const [command] of path.matchAll(/[MLQ][^MLQZ]+/g)) {
     const n = command.slice(1).split(" ").map(Number), from = line[line.length - 1];

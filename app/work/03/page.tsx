@@ -11,11 +11,11 @@ const ACCENT = "#CC6F51"; // the coral from the banner
 const slide = (n: number) => `/projects/gotourglobal/slides/slide-${String(n).padStart(2, "0")}.webp`;
 
 const pad = "pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12";
-const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
+const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
 const cardTitle: React.CSSProperties = { fontSize: "17px", fontWeight: 700, color: ACCENT };
 const small: React.CSSProperties = { fontSize: "14px", color: "rgba(24,26,24,0.6)", lineHeight: 1.6 };
 const label: React.CSSProperties = { fontSize: "13px", fontWeight: 600, color: "rgba(24,26,24,0.45)" };
-const h3: React.CSSProperties = { fontSize: "clamp(1.5rem, 2.5vw, 2rem)" };
+const h3: React.CSSProperties = { fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" };
 
 /** One slide from the deck, shown as a figure. */
 function Slide({ n, alt }: { n: number; alt: string }) {
@@ -72,7 +72,7 @@ export default function GoTourGlobalCaseStudyPage() {
         {/* ---------------- MY ROLE ---------------- */}
         <section id="role" ref={el => { sectionRefs.current[0] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>My Role</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>My Role</h2>
           </FadeIn>
 
           <FadeIn>
@@ -103,7 +103,7 @@ export default function GoTourGlobalCaseStudyPage() {
         {/* ---------------- RESEARCH ---------------- */}
         <section id="research" ref={el => { sectionRefs.current[1] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Research</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Research</h2>
           </FadeIn>
 
           <FadeIn>
@@ -179,7 +179,7 @@ export default function GoTourGlobalCaseStudyPage() {
         {/* ---------------- DESIGN & ITERATION ---------------- */}
         <section id="design" ref={el => { sectionRefs.current[2] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Design &amp; Iteration</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Design &amp; Iteration</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
@@ -207,7 +207,7 @@ export default function GoTourGlobalCaseStudyPage() {
         {/* ---------------- FINAL PRODUCT ---------------- */}
         <section id="final" ref={el => { sectionRefs.current[3] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Final Product</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Final Product</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">

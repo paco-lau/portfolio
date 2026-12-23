@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <main className="min-h-screen bg-[#F5F0E8] flex flex-col items-center justify-center px-6 pt-24 pb-12 text-center">
       {/* 404, with a lost me standing in for the 0 */}
-      <h1 className="flex items-center gap-[0.05em] font-bold text-[#181a18]" style={{ fontSize: "min(37vw, 38vh, 20.5rem)", lineHeight: 0.8 }}>
+      <h1 className="flex items-center gap-[0.05em] font-bold text-[#181a18]" style={{ fontSize: "min(37vw * var(--zoom-fix), 38vh * var(--zoom-fix), 20.5rem)", lineHeight: 0.8 }}>
         <span>4</span>
         <span className="sr-only">0</span>
         {/* As wide as his body, so he's centred and the question mark hangs over the second 4 */}
@@ -19,7 +19,7 @@ export default function NotFound() {
         </span>
         <span>4</span>
       </h1>
-      <p className="font-sans text-[#181a18]/60 mt-8" style={{ fontSize: "clamp(1.25rem, 2.5vw, 2rem)", fontWeight: 400 }}>
+      <p className="font-sans text-[#181a18]/60 mt-8" style={{ fontSize: "clamp(1.25rem, 2.5vw * var(--zoom-fix), 2rem)", fontWeight: 400 }}>
         This page doesn&apos;t exist.
       </p>
       <div className="mt-8"><CtaButton href="/">Back to Home</CtaButton></div>

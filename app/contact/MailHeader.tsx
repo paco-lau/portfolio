@@ -13,6 +13,8 @@ import birdLegs from "../../assets/contact/mailbox/bird-legs.webp";
 import birdMail from "../../assets/contact/mailbox/bird-mail.webp";
 import birdWing from "../../assets/contact/mailbox/bird-wing.webp";
 import BuildPiece from "../components/BuildPiece";
+import { TitleHover } from "../components/CanvasTitle";
+import { envelopeHover, pose } from "./envelopeHover";
 
 const TITLE = "Contact";
 const SPEED = 2.6 / 2.3; // the moves below are timed for 2.6s; played in 2.3s
@@ -20,7 +22,6 @@ const TOWED = 0.4; // size of the letters while they're towed
 
 // My arm: 17 poses from hand up to the mailbox slot, 3 pushing the letter in, then hand up and open (7 per row in arms.webp)
 const AT_SLOT = 16, OPEN = 20;
-const pose = (i: number) => `${(i % 7) / 0.06}% ${Math.floor(i / 7) * 50}%`;
 // Where the hand is in the first 17, in % of the drawing
 const HANDS: Point[] = [[59.5, 48.5], [60, 48.9], [60.5, 49.3], [61, 49.8], [61.4, 50.3], [61.8, 50.8], [62.2, 51.3], [62.5, 51.8], [62.8, 52.3], [63.1, 52.9], [63.3, 53.5], [63.5, 54.1], [63.7, 54.7], [63.8, 55.3], [63.9, 55.9], [64, 56.6], [64.1, 57.3]];
 // The letter's middle (% of the drawing) and tilt while that hand holds it
@@ -182,11 +183,14 @@ export default function MailHeader() {
   }, [done]);
 
   const sizes = "(min-width: 640px) 21vw, 28vw";
-  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, fontSize: "clamp(2rem, 10vw, 9rem)" };
+  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, fontSize: "clamp(2rem, 10vw * var(--zoom-fix), 9rem)" };
 
   return (
     <>
-      <h1 ref={title} className={`relative w-fit whitespace-nowrap ${done ? "" : "motion-safe:opacity-0"}`} style={type}>{TITLE}</h1>
+      <div className="relative w-fit">
+        <h1 ref={title} className={`whitespace-nowrap ${done ? "" : "motion-safe:opacity-0"}`} style={type}>{TITLE}</h1>
+        {done && <TitleHover title={title} move={envelopeHover} />}
+      </div>
 
       {!done && (
         <div ref={flight} aria-hidden="true" className="absolute inset-0 pointer-events-none">

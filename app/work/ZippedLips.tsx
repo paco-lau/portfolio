@@ -8,8 +8,8 @@ export default function ZippedLips() {
       {/* The line is what I'm standing behind */}
       <div className="relative flex flex-col gap-36 overflow-hidden border-b border-[#181a18]/20 pt-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-14">
         <div className="lg:self-center lg:pb-14">
-          <h2 className="text-[clamp(2.6rem,4.7vw,5.75rem)] leading-[0.98] font-extrabold tracking-[-0.05em]">I&rsquo;d love to<br />tell you, but my<br />lips are zipped.</h2>
-          <p className="mt-6 text-[clamp(1.1rem,1.6vw,1.6rem)] font-medium">This one&rsquo;s under an NDA.</p>
+          <h2 className="text-[clamp(2.6rem,4.7vw*var(--zoom-fix),5.75rem)] leading-[0.98] font-extrabold tracking-[-0.05em]">I&rsquo;d love to<br />tell you, but my<br />lips are zipped.</h2>
+          <p className="mt-6 text-[clamp(1.1rem,1.6vw*var(--zoom-fix),1.6rem)] font-medium">This one&rsquo;s under an NDA.</p>
         </div>
 
         {/* A little below the edge, so a hop doesn't show my cut-off bottom */}
@@ -19,7 +19,7 @@ export default function ZippedLips() {
             <div className="speech" style={{ borderRadius: 20, borderWidth: 6 }}>
               <svg viewBox="0 0 34 30" className="max-lg:left-[45%]! max-lg:bottom-[-22px]! max-lg:rotate-90" style={{ width: 25, bottom: 10, strokeWidth: 8 }}><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg>
             </div>
-            <p className="relative px-6 py-4 text-[clamp(16px,1.5vw,26px)] leading-tight font-extrabold text-[#181a18]">Mmmph!</p>
+            <p className="relative px-6 py-4 text-[clamp(16px,1.5vw*var(--zoom-fix),26px)] leading-tight font-extrabold text-[#181a18]">Mmmph!</p>
           </div>
         </div>
       </div>

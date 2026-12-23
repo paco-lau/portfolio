@@ -30,7 +30,7 @@ export default function SelectedWork() {
         <div ref={ref} className="mb-8 md:mb-12">
           <motion.h2
             className="font-[family-name:var(--font-cormorant)] font-medium text-[#181a18]"
-            style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", lineHeight: 1.05 }}
+            style={{ fontSize: "clamp(2.5rem, 5vw * var(--zoom-fix), 4rem)", lineHeight: 1.05 }}
             initial={{ opacity: 0, y: 15 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1.0, delay: 0.1 }}

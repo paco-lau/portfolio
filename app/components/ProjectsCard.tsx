@@ -65,7 +65,7 @@ export default function ProjectsCard() {
       <h2
         ref={headingRef}
         className="font-bold text-white mb-10 w-fit whitespace-nowrap"
-        style={{ fontSize: "clamp(1.25rem, 6.8vw, 9rem)", lineHeight: 1 }}
+        style={{ fontSize: "clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem)", lineHeight: 1 }}
       >
         Some of my<br />recent{" "}
         <span data-rally="reel" className={`relative inline-block ${done ? "" : "[clip-path:inset(-0.12em_-0.05em)]"}`}>

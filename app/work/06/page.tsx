@@ -13,7 +13,7 @@ const ACCENT = "#021F45"; // the navy from the banner
 const slide = (n: number) => `/projects/millpond-research/slides/slide-${String(n).padStart(2, "0")}.webp`;
 
 const pad = "pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12";
-const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw, 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
+const body: React.CSSProperties = { fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 };
 const cardTitle: React.CSSProperties = { fontSize: "17px", fontWeight: 700, color: ACCENT };
 const small: React.CSSProperties = { fontSize: "14px", color: "rgba(24,26,24,0.6)", lineHeight: 1.6 };
 const caption: React.CSSProperties = { fontSize: "13px", color: "rgba(24,26,24,0.45)" };
@@ -53,7 +53,7 @@ export default function MillPondCaseStudyPage() {
             >
               Mill Pond Research&ensp;|&ensp;Sep 2025 - Dec 2025
             </span>
-            <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw, 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
+            <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
               Brand &amp; Website Re-Design
             </h1>
             <HeroMeta role="UX Designer & Engineer" team={["1 Lead", "4 UX Designers", "2 UX Engineers", "2 Mentors"]} />
@@ -87,7 +87,7 @@ export default function MillPondCaseStudyPage() {
         {/* ---------------- MY ROLE ---------------- */}
         <section id="role" ref={el => { sectionRefs.current[0] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>My Role</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>My Role</h2>
           </FadeIn>
 
           <FadeIn>
@@ -136,7 +136,7 @@ export default function MillPondCaseStudyPage() {
         {/* ---------------- RESEARCH ---------------- */}
         <section id="research" ref={el => { sectionRefs.current[1] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Research</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Research</h2>
           </FadeIn>
 
           <FadeIn>
@@ -161,7 +161,7 @@ export default function MillPondCaseStudyPage() {
           </div>
 
           <FadeIn>
-            <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>What We Took Away</h3>
+            <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" }}>What We Took Away</h3>
             <p className="font-sans mb-6" style={body}>Each finding from our research pointed to something the redesign could fix:</p>
           </FadeIn>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -185,12 +185,12 @@ export default function MillPondCaseStudyPage() {
         {/* ---------------- DESIGN & ITERATION ---------------- */}
         <section id="design" ref={el => { sectionRefs.current[2] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Design &amp; Iteration</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Design &amp; Iteration</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
             <FadeIn>
-              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Finding the Look</h3>
+              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" }}>Finding the Look</h3>
               <p className="font-sans" style={body}>
                 We started with a moodboard to pin down how Mill Pond should feel: calm and serious, not flashy. That meant deep navy and soft blues, a warm off-white, and a mix of a classic serif with a clean sans. The aim was a brand that feels steady enough to trust with something as sensitive as AI oversight.
               </p>
@@ -200,7 +200,7 @@ export default function MillPondCaseStudyPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
             <FadeIn>
-              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Wireframes</h3>
+              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" }}>Wireframes</h3>
               <p className="font-sans" style={body}>
                 With the user journeys mapped out, we wireframed the three pages that mattered most. The home page explains the problem before the product. The products page breaks each tool into plain-language pieces. And a resources page lets people dig deeper on their own time.
               </p>
@@ -210,7 +210,7 @@ export default function MillPondCaseStudyPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <FadeIn>
-              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Brand Guidelines</h3>
+              <h3 className="font-bold mb-4" style={{ fontSize: "clamp(1.5rem, 2.5vw * var(--zoom-fix), 2rem)" }}>Brand Guidelines</h3>
               <p className="font-sans" style={body}>
                 To fix the inconsistent identity, we wrote brand guidelines covering logo use, the type scale, and the color palette. That way Mill Pond&rsquo;s team can keep everything consistent after we hand it off.
               </p>
@@ -222,7 +222,7 @@ export default function MillPondCaseStudyPage() {
         {/* ---------------- FINAL PRODUCT ---------------- */}
         <section id="final" ref={el => { sectionRefs.current[3] = el; }} className={pad}>
           <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}>Final Product</h2>
+            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Final Product</h2>
           </FadeIn>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-10">

@@ -99,7 +99,7 @@ export default function ThreeDoors() {
               {/* Vertical number — offset below navbar (~72px) */}
               <div
                 className="absolute top-10 left-6 font-[family-name:var(--font-bebas)] text-white/20 select-none"
-                style={{ fontSize: "clamp(3rem, 6vw, 6rem)", lineHeight: 1 }}
+                style={{ fontSize: "clamp(3rem, 6vw * var(--zoom-fix), 6rem)", lineHeight: 1 }}
               >
                 0{i + 1}
               </div>
@@ -116,7 +116,7 @@ export default function ThreeDoors() {
 
                 <h2
                   className="font-[family-name:var(--font-cormorant)] font-medium text-white select-none whitespace-nowrap"
-                  style={{ fontSize: "clamp(2.25rem, 3.6vw, 4.5rem)", lineHeight: 0.9 }}
+                  style={{ fontSize: "clamp(2.25rem, 3.6vw * var(--zoom-fix), 4.5rem)", lineHeight: 0.9 }}
                 >
                   {door.label}
                 </h2>
@@ -188,7 +188,7 @@ export default function ThreeDoors() {
 
               <div
                 className="absolute right-5 font-[family-name:var(--font-bebas)] text-white/20 select-none"
-                style={{ top: "50%", transform: "translateY(-50%)", fontSize: "clamp(4rem, 18vw, 10rem)", lineHeight: 1 }}
+                style={{ top: "50%", transform: "translateY(-50%)", fontSize: "clamp(4rem, 18vw * var(--zoom-fix), 10rem)", lineHeight: 1 }}
               >
                 0{i + 1}
               </div>
@@ -203,7 +203,7 @@ export default function ThreeDoors() {
 
                 <h2
                   className="font-[family-name:var(--font-cormorant)] font-medium text-white select-none"
-                  style={{ fontSize: "clamp(2rem, 7vw, 3.75rem)", lineHeight: 0.9 }}
+                  style={{ fontSize: "clamp(2rem, 7vw * var(--zoom-fix), 3.75rem)", lineHeight: 0.9 }}
                 >
                   {door.label}
                 </h2>
