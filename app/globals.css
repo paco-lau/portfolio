@@ -321,9 +321,10 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
   @keyframes tally { from { opacity: 1; } }
 
   /* conveyor: the food slides into its rows from the right, one after another */
-  .piece-building.piece-conveyor li > :last-child { overflow: clip; }
+  .piece-building.piece-conveyor li > :last-child { animation-name: conveyor-end; }
+  @keyframes conveyor-end { from, to { clip-path: inset(-100vh 0 -100vh -100vw); } } /* hides only what's still to the right of the row, not the labels, until the row's last one lands */
   .piece-building.piece-conveyor li button { animation: conveyor 1.05s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
-  @keyframes conveyor { 0% { transform: translateX(1000%); } 72% { transform: translateX(-9px); } 87% { transform: translateX(3px); } 100% { transform: none; } }
+  @keyframes conveyor { 0%, 99% { pointer-events: none; } 0% { transform: translateX(1000%); } 72% { transform: translateX(-9px); } 87% { transform: translateX(3px); } 100% { transform: none; } }
 
   /* splash: the sign and the krill drop into the tank, from inside its top edge */
   .piece-splash .tank { clip-path: inset(5px round 24px); }
