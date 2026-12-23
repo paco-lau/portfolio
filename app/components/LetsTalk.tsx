@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import talking from "../../assets/about/paco-call.webp";
@@ -41,7 +41,8 @@ export default function LetsTalk() {
   const plug = useRef<HTMLSpanElement>(null), bell = useRef<HTMLImageElement>(null), jump = useRef<HTMLDivElement>(null), cord = useRef<HTMLCanvasElement>(null), ring = useRef<(on: boolean) => void>(() => {}), send = useRef<(go: () => void) => void>(() => {});
   const router = useRouter();
 
-  useEffect(() => {
+  // Layout, so it stops as the section is removed: the ResizeObserver would otherwise draw once more without it
+  useLayoutEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pen = cord.current!.getContext("2d")!, navy = ink(pen, [60, 67, 90]), red = ink(pen, [222, 92, 78]), confetti = [red, ink(pen, [242, 190, 69]), ink(pen, [126, 200, 227])];
     let frame = 0, hovered = false, on = false, sent = false, cheer = 0, power = 0, time = 0, rung = 0, last = 0, coils = 0, later = 0; // power: how much the cord wiggles, 0-1; rung: how long the button has been hovered; later: the hint without motion, or the page change; cheer: how long since the click

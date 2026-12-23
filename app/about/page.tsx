@@ -1,10 +1,19 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import campusHead from "../../assets/about/heads/campus.webp";
+import books from "../../assets/about/books.webp";
 import courseworkHead from "../../assets/about/heads/coursework.webp";
 import educationHead from "../../assets/about/heads/education.webp";
 import employmentHead from "../../assets/about/heads/employment.webp";
 import experienceHead from "../../assets/about/heads/experience.webp";
+import educationBare from "../../assets/about/heads/layers/education.webp";
+import educationProp from "../../assets/about/heads/layers/education-prop.webp";
+import employmentBare from "../../assets/about/heads/layers/employment.webp";
+import employmentProp from "../../assets/about/heads/layers/employment-prop.webp";
+import experienceBare from "../../assets/about/heads/layers/experience.webp";
+import experienceProp from "../../assets/about/heads/layers/experience-prop.webp";
+import experienceBlank from "../../assets/about/heads/layers/experience-blank.webp";
+import experienceEyes from "../../assets/about/heads/layers/experience-eyes.webp";
 import dataTool from "../../assets/about/tools/data.webp";
 import modelingTool from "../../assets/about/tools/modeling.webp";
 import designTool from "../../assets/about/tools/design.webp";
@@ -22,6 +31,7 @@ import imagicalPhoto from "../../assets/about/clubs/imagical.webp";
 import uxPhoto from "../../assets/about/clubs/ux.webp";
 import Swing from "../components/Swing";
 import PickPaco from "../components/PickPaco";
+import { PropHead, PropScene, type Head } from "../components/PropScene";
 import { projects } from "../lib/projects";
 
 export const metadata = { title: "About" };
@@ -73,9 +83,9 @@ const campus: { club: string; paint: number; about: string; photo: StaticImageDa
 // Courses grouped by subject, so each kind of recruiter finds theirs fast.
 const coursework: [subject: string, courses: [code: string, name: string][]][] = [
   ["Data & Statistics", [["DATA C100", "Principles & Techniques of Data Science"], ["STAT 134", "Concepts of Probability"]]],
+  ["Economics & Business", [["ECON 140", "Econometrics"], ["ECON 101A", "Microeconomics (Quantitative)"], ["ECON 101B", "Macroeconomics (Quantitative)"], ["UGBA 10X", "Foundations of Business"]]],
   ["Computer Science", [["COMPSCI 61A", "Structure & Interpretation of Computer Programs"], ["COMPSCI 61B", "Data Structures"]]],
   ["Mathematics", [["MATH 54", "Linear Algebra & Differential Equations"], ["MATH 53", "Multivariable Calculus"]]],
-  ["Economics & Business", [["ECON 140", "Econometrics"], ["ECON 101A", "Microeconomics (Quantitative)"], ["ECON 101B", "Macroeconomics (Quantitative)"], ["UGBA 10X", "Foundations of Business"]]],
 ];
 
 // `key` skills are the strongest, marked with a highlighter.
@@ -89,12 +99,13 @@ const skills: { group: string; tool: StaticImageData; key: string[]; rest: strin
 const pad = "px-6 sm:px-12 md:px-16 lg:px-24";
 const card = "rounded-[28px] bg-[#F5F0E8] px-6 md:px-9 pt-7 pb-4";
 const list = "divide-y divide-[#181a18]/12";
+const drawn = "fill-none stroke-current stroke-[2.8] [stroke-linecap:round] [stroke-linejoin:round]"; // a marker line
 /** A card's title, with my head dressed for it. */
-function Title({ head, delay, cursor = false, children }: { head: StaticImageData; delay?: number; cursor?: boolean; children: string }) {
+function Title({ head, children }: { head: Head; children: string }) {
   return (
     <div className="flex items-center gap-4 mb-3">
-      <div className="cast shrink-0"><Image src={head} alt="" sizes="96px" className="w-20 md:w-24 h-auto" /></div>
-      <BuildPiece id={`about-${children.toLowerCase()}`} how="type" delay={delay} duration={cursor ? 1.1 : 0.8} cursor={cursor}><h2 className="font-bold text-[28px] md:text-4xl leading-tight">{children}</h2></BuildPiece>
+      <PropHead head={head} sizes="96px" className="cast w-20 md:w-24" />
+      <h2 data-scene="title" className="font-bold text-[28px] md:text-4xl leading-tight">{children}</h2>
     </div>
   );
 }
@@ -111,33 +122,33 @@ function Row({ title, role, sub, href, hover = "View organization", children }: 
         {role && <span className="block text-[#181a18]/65 mt-1"><span className={words}>{role}</span></span>}
         {children}
       </span>
-      <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#7EC8E3] font-semibold" : "text-[#181a18]/60"}`}>
+      <span className={`block text-sm mt-1 shrink-0 sm:whitespace-nowrap ${current ? "text-[#45A5CB] font-bold" : "text-[#181a18]/60"}`}>
         <span className={words}>
-          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#7EC8E3] mr-2 align-middle" />}
+          {current && <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#45A5CB] mr-2 align-middle" />}
           {sub}
         </span>
       </span>
     </>
   );
   const cls = "block sm:flex justify-between gap-6 py-4";
-  return <li>{href ? <Link href={href} data-cursor={hover} data-cursor-eye className={`${cls} group pointer-events-none`} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
+  return <li data-scene="line">{href ? <Link href={href} data-cursor={hover} data-cursor-eye className={`${cls} group pointer-events-none`} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>{body}</Link> : <div className={cls}>{body}</div>}</li>;
 }
 
 const skillsCard = (
-  <BuildPiece id="about-skills-list" how="deal" duration={1.45} cursor={false}>
-  <p className="mb-7 -ml-[0.35em]"><mark className="marker">Highlighted</mark> = my strongest skills</p>
+  <>
+  <p data-scene="skill" className="mb-7 w-fit -ml-[0.35em]"><mark className="marker">Highlighted</mark> = my strongest skills</p>
   <div className="grid lg:grid-cols-2 gap-x-14 gap-y-10 pb-5">
     {skills.map(({ group, tool, key, rest }) => (
       <div key={group}>
-        <h3 className="flex items-center gap-3.5 mb-4 font-sans font-bold text-2xl md:text-3xl leading-tight"><Image src={tool} alt="" sizes="56px" className="size-14 shrink-0 object-contain" />{group}</h3>
+        <h3 data-scene="skill" className="flex items-center gap-3.5 mb-4 font-sans font-bold text-2xl md:text-3xl leading-tight"><Image src={tool} alt="" sizes="56px" className="size-14 shrink-0 object-contain" />{group}</h3>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-lg leading-relaxed">
-          {key.map(s => <li key={s} className="-ml-[0.35em]"><mark className="marker">{s}</mark></li>)}
-          {rest.map(s => <li key={s}>{s}</li>)}
+          {key.map(s => <li key={s} data-scene="skill" className="-ml-[0.35em]"><mark className="marker">{s}</mark></li>)}
+          {rest.map(s => <li key={s} data-scene="skill">{s}</li>)}
         </ul>
       </div>
     ))}
   </div>
-  </BuildPiece>
+  </>
 );
 
 const PAINT = ["#7EC8E3", "#F2BE45", "#DE5C4E"];
@@ -164,7 +175,7 @@ const campusCard = (
                     <span className={`absolute left-0 top-[5px] size-[11.5px] rounded-full border-[2.5px] border-[#3a4157] ${n || past ? "bg-[#F5F0E8]" : "bg-[#7EC8E3]"}`} />
                     <span className={n || past ? "block text-[12.5px] sm:text-[15px] xl:text-[13px] min-[90rem]:text-[15px] text-[#181a18]/75" : "block font-bold text-[17px] max-[359px]:text-sm sm:text-lg min-[90rem]:text-[19px] leading-tight"}>{title}</span>
                     {degrees && <span className="block my-1 text-[13px] sm:text-[15px] xl:text-[13.5px] min-[90rem]:text-[15px] text-[#181a18]/75 whitespace-pre-line">{degrees}</span>}
-                    <span className={`block mt-0.5 text-[13px] ${n || past ? "text-[#181a18]/60" : "font-semibold text-[#7EC8E3]"}`}>{when}</span>
+                    <span className={`block mt-0.5 text-[13px] ${n || past ? "text-[#181a18]/60" : "font-bold text-[#45A5CB]"}`}>{when}</span>
                   </div>
                 ))}
               </div>
@@ -183,9 +194,9 @@ const campusCard = (
 const [BLUE, YELLOW, RED] = PAINT, CREAM = "#F5F0E8";
 const PILES: [left: number, right: number, thick: number, tilt: number, color: string][][] = [
   [[9, 3, 11, -0.6, CREAM], [2, 17, 16, 0, BLUE]],
+  [[19, 4, 10, 0.7, CREAM], [3, 12, 15, 0, YELLOW], [6, 9, 9, 0, RED], [2, 3, 13, 0, BLUE]],
   [[1, 8, 12, 0, BLUE], [16, 3, 9, 0, YELLOW]],
   [[4, 5, 15, 0, CREAM], [7, 13, 10, 0, RED]],
-  [[19, 4, 10, 0.7, CREAM], [3, 12, 15, 0, YELLOW], [6, 9, 9, 0, RED], [2, 3, 13, 0, BLUE]],
 ];
 
 // Each course is a book, stacked on a shelf for its subject.
@@ -216,9 +227,9 @@ const courseworkCard = (
 );
 
 const picks = [
-  { id: "skills", label: "Skills", head: skillsHead, content: skillsCard },
-  { id: "campus", label: "Campus Involvement", head: campusHead, content: campusCard },
-  { id: "coursework", label: "Coursework", head: courseworkHead, content: courseworkCard },
+  { id: "skills", label: "Skills", head: [skillsHead] as Head, content: skillsCard },
+  { id: "campus", label: "Campus Involvement", head: [campusHead] as Head, content: campusCard },
+  { id: "coursework", label: "Coursework", head: [courseworkHead] as Head, content: courseworkCard },
 ];
 
 export default function AboutPage() {
@@ -234,30 +245,41 @@ export default function AboutPage() {
         <div className="grid xl:grid-cols-2 gap-3 lg:gap-5 items-start mb-14 lg:mb-20">
           <div className="grid gap-3 lg:gap-5">
             <div className={card}>
-              <Title head={educationHead} cursor>Education</Title>
-              <BuildPiece id="about-education-list" how="deal" delay={0.2} duration={1.45} cursor={false}>
+              <PropScene how="toss">
+              <Title head={[educationHead, educationBare, educationProp]}>Education</Title>
               <ul className={list}>
                 <Row title="University of California, Berkeley" role="B.A. Data Science & B.A. Economics" sub="Expected May 2028">
-                  <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="block w-fit font-bold text-[#7EC8E3] hover:text-[#181a18] transition-colors mt-2">See relevant coursework below &darr;</a>
+                  <a href="#coursework" data-cursor="View relevant coursework" data-cursor-eye className="flex items-center gap-3 w-fit font-bold text-[#45A5CB] hover:text-[#181a18] transition-colors mt-3 mb-3 sm:mb-1">
+                    <Image src={books} alt="" sizes="50px" className="w-[50px] h-auto" />
+                    <span className="relative">
+                      See relevant courses
+                      <svg viewBox="0 0 200 8" preserveAspectRatio="none" aria-hidden className={`${drawn} absolute left-0 -bottom-1.5 w-full h-[7px]`}><path vectorEffect="non-scaling-stroke" d="M2 5C40 2 75 3 110 4.5S170 5 198 2.5" /></svg>
+                    </span>
+                    <svg viewBox="0 0 22 30" aria-hidden className={`${drawn} w-5 shrink-0 -ml-1`}><path d="M4 3c8 3 11 11 9 22M6.5 19.5c2 2 4.5 4 6.3 6.5 1.7-3 3.7-5 6.2-6.8" /></svg>
+                  </a>
                 </Row>
                 <Row title="The Chinese University of Hong Kong" role="Summer Study Abroad" sub="Jun 2026 - Jul 2026" />
               </ul>
-              </BuildPiece>
+              </PropScene>
             </div>
             <div className={card}>
-              <Title head={employmentHead} delay={0.3}>Employment</Title>
-              <BuildPiece id="about-employment-list" how="deal" delay={0.5} duration={1.45} cursor={false}><ul className={list}>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
+              <PropScene how="write">
+              <Title head={[employmentHead, employmentBare, employmentProp]}>Employment</Title>
+              <ul className={list}>{[...roles].sort(newestFirst).map(e => <Row key={e.title} {...e} />)}</ul>
+              </PropScene>
             </div>
           </div>
           <div className={card}>
-            <Title head={experienceHead} delay={0.1}>Experience</Title>
-            <BuildPiece id="about-experience-list" how="deal" delay={0.3} duration={1.45} cursor={false}><ul className={list}>{history.map(e => <Row key={e.title} {...e} />)}</ul></BuildPiece>
+            <PropScene how="read">
+            <Title head={[experienceHead, experienceBare, experienceProp, experienceBlank, experienceEyes]}>Experience</Title>
+            <ul className={list}>{history.map(e => <Row key={e.title} {...e} />)}</ul>
+            </PropScene>
           </div>
         </div>
         <div className="mb-5 lg:mb-7"><BuildPiece id="about-more" how="type" duration={0.8} cursor={false}><h2 className="font-bold text-white text-4xl md:text-5xl">Check out more</h2></BuildPiece></div>
         {/* Roughens the outlines of the badges and books (.inked), so they look drawn */}
         <svg className="absolute w-0 h-0" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
-        <PickPaco picks={picks} />
+        <PropScene how="nod" watch="#skills-card"><PickPaco picks={picks} /></PropScene>
       </section>
 
       <Footer />

@@ -1,10 +1,10 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import { useEffect, useState } from "react";
+import { PropHead, type Head } from "./PropScene";
 
 /** A row of my heads that work as buttons: the picked one's `content` shows in the card below. A link to `#<id>` picks that one too. */
-export default function PickPaco({ picks }: { picks: { id: string; label: string; head: StaticImageData; content: React.ReactNode }[] }) {
+export default function PickPaco({ picks }: { picks: { id: string; label: string; head: Head; content: React.ReactNode }[] }) {
   const [picked, setPicked] = useState(picks[0].id);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function PickPaco({ picks }: { picks: { id: string; label: string
         {picks.map(({ id, label, head }) => (
           <button key={id} type="button" aria-expanded={picked === id} aria-controls={`${id}-card`} onClick={() => setPicked(id)} data-cursor={`View ${label.toLowerCase()}`} data-cursor-eye
             className={`cast flex items-center gap-5 lg:gap-3 xl:gap-5 rounded-[28px] px-5 lg:px-3 xl:px-5 py-4 lg:py-5 text-left leading-tight font-bold text-[28px] lg:text-2xl xl:text-3xl min-[90rem]:text-4xl transition-colors ${picked === id ? "bg-[#7EC8E3] text-[#181a18]" : "bg-[#363836] text-white"}`}>
-            <Image src={head} alt="" sizes="112px" className="w-20 xl:w-24 min-[90rem]:w-28 h-auto shrink-0" />
+            <PropHead head={head} sizes="112px" className="w-20 xl:w-24 min-[90rem]:w-28" />
             {label}
           </button>
         ))}

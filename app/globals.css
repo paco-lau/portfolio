@@ -132,6 +132,18 @@ section:has(> .opening) { .hero-cell { pointer-events: none; } .hero-label { tra
 @keyframes speech-sway { 0%, 100% { rotate: -1.6deg; translate: 0 0; } 25% { rotate: 0.6deg; translate: -1px -4px; } 50% { rotate: 1.8deg; translate: 0 0; } 75% { rotate: -0.4deg; translate: 1px -3px; } }
 @keyframes speech-ink { 0% { --ink: url(#ink-bubble-4); } 33% { --ink: url(#ink-bubble-5); } 66% { --ink: url(#ink-bubble-6); } }
 
+/* My heads and their props on About (PropScene.tsx): the bare head and the prop are only there while a scene is waiting or playing.
+   Its words start hidden, and each line between entries is swapped for one that can be drawn */
+.scene-layer { display: none; position: absolute; left: -15%; top: 0; width: 130%; max-width: none; height: auto; margin-top: -15%; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene .scene-layer { display: block; opacity: 0; }
+  .scene [data-scene="head"] { z-index: 10; }
+  .scene [data-scene="prop"] { z-index: 1; } /* my glasses go over my eyes */
+  .scene :is([data-scene="title"], [data-scene="skill"], [data-scene="line"] > *) { opacity: 0; }
+  .scene [data-scene="line"] { position: relative; border-color: transparent; }
+  .scene [data-scene="line"]:not(:first-child)::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: rgb(24 26 24 / 0.12); transform: scaleX(var(--rule, 0)); transform-origin: var(--from, 0) 50%; }
+}
+
 /* Build-on-scroll pieces (BuildPiece.tsx): content and cursor share keyframe times and easing, so they stay together.
    Names are set only under .piece-building: a name set earlier would run at 0s and never replay */
 .piece-agents { display: none; position: absolute; inset: 0; z-index: 20; pointer-events: none; }
