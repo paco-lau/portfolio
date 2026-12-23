@@ -58,7 +58,7 @@ export default function FirefoxCaseStudyPage() {
 
       <CaseStudyHero
         github="https://github.com/cjmc7e/firefox-adaptive-performance"
-        badge={"Mozilla | Sep 2025 - Feb 2026"}
+        badge={"Mozilla | Oct 2025 - Feb 2026"}
         title="Adaptive Performance Extension"
         role="Designer & Back-End Engineer"
         team={["2 Leads", "2 Advisors", "6 Designers & Developers", "3 Mentors"]}

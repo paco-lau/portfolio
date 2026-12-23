@@ -14,7 +14,7 @@ import birdMail from "../../assets/contact/mailbox/bird-mail.webp";
 import birdWing from "../../assets/contact/mailbox/bird-wing.webp";
 import BuildPiece from "../components/BuildPiece";
 
-const TITLE = "Get in Touch";
+const TITLE = "Contact";
 const SPEED = 2.6 / 2.3; // the moves below are timed for 2.6s; played in 2.3s
 const TOWED = 0.4; // size of the letters while they're towed
 
@@ -182,7 +182,7 @@ export default function MailHeader() {
   }, [done]);
 
   const sizes = "(min-width: 640px) 21vw, 28vw";
-  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, letterSpacing: "-0.03em", fontSize: "clamp(2rem, 10vw, 9rem)" };
+  const type = { color: "#181a18", fontWeight: 700, lineHeight: 1, fontSize: "clamp(2rem, 10vw, 9rem)" };
 
   return (
     <>
@@ -199,8 +199,8 @@ export default function MailHeader() {
       )}
 
       {/* Hops up from behind the dark card, which covers his legs (the bottom fifth of the drawing).
-          On wide screens he stands about 130px after the heading, which is 5.87 times its font size wide */}
-      <div ref={drawing} className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(67.8vw,976px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
+          He and the mailbox are centered about where the drawings on Data, Design and Photography are */}
+      <div ref={drawing} className="absolute bottom-0 right-4 sm:right-10 md:right-16 lg:right-auto lg:left-[calc(4rem+min(65vw,981px))] translate-y-1/5 w-[28vw] sm:w-[min(21vw,300px)]">
         <BuildPiece id="contact-mailbox" how="hop" delay={0.5} duration={1} cursor={false} replay>
           <div>
             <div className="cast relative" data-cursor="Contact Paco">

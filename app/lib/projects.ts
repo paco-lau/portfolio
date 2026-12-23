@@ -60,7 +60,7 @@ export const projects = [
     hover: "Coming soon",
   },
   {
-    num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Sep 2025 - Feb 2026",
+    num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Oct 2025 - Feb 2026",
     gradient: "linear-gradient(135deg, #A0522D 0%, #4A1A0A 100%)",
     banner: firefoxBanner,
     categories: ["Coded", "Data Science", "Modeling & Simulation", "Product", "UI/UX", "Web"], pinned: false, current: false,

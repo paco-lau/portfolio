@@ -58,7 +58,7 @@ export default function AboutMe() {
           </p>
           </BuildPiece>
           <BuildPiece id="about-resume" how="pop" delay={0.9} duration={0.6} cursor={false} className="mt-6 w-fit">
-            <CtaButton href="/RESUME-for-portfolio.pdf" newTab>View Resume</CtaButton>
+            <CtaButton href="/RESUME-for-portfolio.pdf" newTab>View Résumé</CtaButton>
           </BuildPiece>
         </div>
         <AboutWall />

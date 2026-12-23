@@ -1,171 +1,95 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import frame from "../../assets/contact/calendar-frame.webp";
+import emailIcon from "../../assets/contact/icons/email.webp";
+import githubIcon from "../../assets/contact/icons/github.webp";
+import linkedinIcon from "../../assets/contact/icons/linkedin.webp";
+import resumeIcon from "../../assets/contact/icons/resume.webp";
 import Footer, { SCHEDULE } from "../components/Footer";
-import Arrow from "../components/Arrow";
 import BuildPiece from "../components/BuildPiece";
+import CtaButton from "../components/CtaButton";
 import MailHeader from "./MailHeader";
+
+// The page SCHEDULE opens, in the form Google allows inside other sites
+const BOOKING = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ2p3xr6mr2_974sO9aHSbSE4sPrDLh2_eglfiu3N1WoJ2xxHl92rMEbyVNXYBkQ7fH7mKIhxDEA?gv=true";
 
 // `hover` is what the cursor says, with the eyes if `eye`
 const LINKS = [
   {
-    value: "Schedule a Time with Me",
-    href: SCHEDULE,
-    description: "Find a time on my calendar",
-    hover: "View my calendar",
-    eye: true,
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2" />
-        <path d="M16 2v4M8 2v4M3 10h18" />
-      </svg>
-    ),
+    name: "Email", value: "pacolau@berkeley.edu", href: "mailto:pacolau@berkeley.edu", hover: "Copy",
+    icon: emailIcon,
   },
   {
-    value: "pacolau@berkeley.edu",
-    href: "mailto:pacolau@berkeley.edu",
-    description: "Click to copy",
-    hover: "Copy my email",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="4" width="20" height="16" rx="2" />
-        <path d="M2 7l10 7 10-7" />
-      </svg>
-    ),
+    name: "Résumé", value: "View or download", href: "/RESUME-for-portfolio.pdf", hover: "View", eye: true,
+    icon: resumeIcon,
   },
   {
-    value: "View My Resume",
-    href: "/RESUME-for-portfolio.pdf",
-    description: "View or download my resume",
-    hover: "View my resume",
-    eye: true,
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
-        <path d="M14 2v6h6" />
-        <path d="M9 15h6" />
-        <path d="M9 11h1" />
-      </svg>
-    ),
+    name: "LinkedIn", value: "in/pacolau", href: "https://www.linkedin.com/in/pacolau/", hover: "Connect",
+    icon: linkedinIcon,
   },
   {
-    value: "linkedin.com/in/pacolau",
-    href: "https://www.linkedin.com/in/pacolau/",
-    description: "Let's connect professionally",
-    hover: "Connect with me!",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" />
-        <circle cx="4" cy="4" r="2" />
-      </svg>
-    ),
-  },
-  {
-    value: "github.com/paco-lau",
-    href: "https://github.com/paco-lau",
-    description: "See what I'm building",
-    hover: "See what I'm building",
-    eye: true,
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-      </svg>
-    ),
+    name: "GitHub", value: "paco-lau", href: "https://github.com/paco-lau", hover: "Explore", eye: true,
+    icon: githubIcon,
   },
 ];
 
-function LinkRow({ value, href, description, hover, eye, icon, isLast }: {
-  value: string; href: string; description: string; hover: string; eye?: boolean; icon: React.ReactNode; isLast: boolean;
-}) {
-  const [hovered, setHovered] = useState(false);
+function ContactLink({ name, value, href, hover, eye, icon }: typeof LINKS[number]) {
   const [copied, setCopied] = useState(false);
+  const mail = href.startsWith("mailto:");
   // Email copies instead of opening a mail app
   const copy = (e: React.MouseEvent) => {
-    if (!href.startsWith("mailto:")) return;
+    if (!mail || !navigator.clipboard) return;
     e.preventDefault();
-    navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
+    navigator.clipboard.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); });
   };
 
   return (
-    <a
-      href={href}
-      className="group"
-      data-cursor={copied ? "Copied!" : hover}
-      data-cursor-eye={eye}
-      target={href.startsWith("mailto:") ? undefined : "_blank"}
-      rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-      onClick={copy}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      style={{
-        display: "block",
-        borderTop: "1px solid rgba(255,255,255,0.1)",
-        borderBottom: isLast ? "1px solid rgba(255,255,255,0.1)" : undefined,
-        cursor: "pointer", textDecoration: "none",
-      }}
-    >
-      <div style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "28px 0",
-        transform: hovered ? "translateX(8px)" : "translateX(0px)",
-        transition: "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)",
-      }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-        <span style={{ color: hovered ? "#7EC8E3" : "rgba(255,255,255,0.4)", transition: "color 0.2s", flexShrink: 0 }}>
-          {icon}
-        </span>
-        <span style={{ color: hovered ? "#7EC8E3" : "white", fontWeight: 600, fontSize: "clamp(1.1rem, 2.5vw, 1.75rem)", letterSpacing: "-0.01em", transition: "color 0.2s" }}>
-          {value}
-        </span>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-        {/* The cursor says this, so it only shows on touch screens; phones have no room for the hint, only for "Copied" */}
-        <span className={`[.custom-cursor_&]:sr-only ${copied ? "" : "sr-only sm:not-sr-only"}`} aria-live="polite" style={{ color: copied ? "#7EC8E3" : "rgba(255,255,255,0.3)", fontSize: 14 }}>{copied ? <>Copied<span className="hidden sm:inline"> to clipboard</span></> : description}</span>
-        <Arrow size={22} className="text-white/25 group-hover:text-white/70" />
-      </div>
-      </div>
+    <a href={href} onClick={copy} data-cursor={copied ? "Copied!" : hover} data-cursor-eye={eye} {...(!mail && { target: "_blank", rel: "noopener noreferrer" })} className="cast group flex w-fit items-center gap-5">
+      <Image src={icon} alt="" sizes="88px" className="w-18 shrink-0 -m-1 sm:w-22" />
+      <span className="transition-colors group-hover:text-[#7EC8E3]">
+        <span className="block text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl">{name}</span>
+        <span aria-live="polite" className="mt-1 block opacity-65">{copied ? "Copied" : value}</span>
+      </span>
     </a>
+  );
+}
+
+/** My Google booking page in a drawn wall calendar, showing the times I'm really free. Beside the links it's as tall as they are, and scrolls inside. Too cramped on phones, which get a button instead */
+function Calendar() {
+  return (
+    <div data-plain-cursor className="relative flex h-full flex-col p-1">
+      <p className="rounded-t-[20px] border-b-5 border-[#3a4157] bg-[#DE5C4E] px-7 pt-4 pb-3.5 text-3xl font-extrabold tracking-[-0.03em] text-white">Book a time</p>
+      <iframe src={BOOKING} title="Book a time with Paco on Google Calendar" loading="lazy" className="block h-[640px] w-full rounded-b-[20px] bg-white xl:h-0 xl:min-h-[460px] xl:flex-1" />
+      {/* Its outline, with a cream edge so it shows on the dark card, goes over the edges and stretches between the corners. Safari skips it over the calendar without a background, so it has a clear one */}
+      <div className="pointer-events-none absolute -inset-[9px]" style={{ borderStyle: "solid", borderWidth: 0, borderImage: `url(${frame.src}) 80 / 40px stretch`, background: "linear-gradient(#0000, #0000)" }} />
+    </div>
   );
 }
 
 // A bird brings the title (2s) and I post its letter (4s); everything else is in place by 1.6s
 export default function ContactPage() {
-
   return (
-    <main style={{ backgroundColor: "#F5F0E8", minHeight: "100vh" }}>
-
-      {/* CREAM HEADER */}
-      <div style={{ position: "relative" }} className="px-4 sm:px-10 md:px-16 pt-32 pb-6 md:pb-16">
-
+    <main className="min-h-screen bg-[#F5F0E8] font-sans">
+      {/* Padded so the title's letters are midway between the menu and the card */}
+      <div className="relative px-4 sm:px-10 md:px-16 pt-29 pb-9 sm:pt-32 sm:pb-12 md:pb-[57px]">
         <MailHeader />
       </div>
 
-      {/* DARK CARD */}
-      <div style={{ position: "relative", backgroundColor: "#2a2c2a", borderRadius: "48px 48px 0 0" }}>
-        <div className="px-6 sm:px-10 md:px-16 pt-12 md:pt-16">
+      <div className="relative rounded-t-[48px] bg-[#2a2c2a] text-[#F5F0E8]">
+        <div className="grid gap-14 px-6 pt-12 pb-20 sm:px-10 md:px-16 md:pt-16 md:pb-24 xl:grid-cols-[1fr_1.35fr] xl:gap-16">
+          <div className="max-md:hidden xl:order-1"><Calendar /></div>
 
-          <BuildPiece id="contact-text" how="write" delay={0.4} duration={0.7} cursor={false} className="mb-12">
-            <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "clamp(1rem, 1.5vw, 1.15rem)", margin: 0 }}>
-              I&apos;m always open to new opportunities, collaborations, or just a good conversation.
-            </p>
-          </BuildPiece>
-
-          <BuildPiece id="contact-links" how="folds" delay={0.4} duration={1.2} cursor={false}>
-            {LINKS.map(({ value, href, description, hover, eye, icon }, i) => (
-              <LinkRow
-                key={value}
-                value={value}
-                href={href}
-                description={description}
-                hover={hover}
-                eye={eye}
-                icon={icon}
-                isLast={i === LINKS.length - 1}
-              />
-            ))}
-          </BuildPiece>
-
-          <div style={{ height: 128 }} />
+          <div className="flex flex-col">
+            <BuildPiece id="contact-text" how="write" delay={0.4} duration={0.7} cursor={false}>
+              <p className="text-2xl leading-snug font-semibold tracking-[-0.02em] sm:text-3xl">I&apos;m always open to new opportunities, collaborations, or just a good conversation.</p>
+            </BuildPiece>
+            <div className="mt-7 md:hidden [--cta-line:#F5F0E8]"><CtaButton href={SCHEDULE} newTab hover="Chat">Book a time</CtaButton></div>
+            <BuildPiece id="contact-links" how="folds" delay={0.4} duration={1.2} cursor={false} className="mt-12 xl:mt-9 [&>.piece-content]:grid [&>.piece-content]:gap-8 md:max-xl:[&>.piece-content]:grid-cols-2">
+              {LINKS.map(link => <ContactLink key={link.name} {...link} />)}
+            </BuildPiece>
+          </div>
         </div>
 
         <Footer />

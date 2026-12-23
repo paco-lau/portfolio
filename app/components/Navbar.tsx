@@ -41,12 +41,14 @@ export default function Navbar() {
   // A thin cream outline that fades in with the dark bar, so my dark hair doesn't disappear into it
   const outline = ["1px 0", "-1px 0", "0 1px", "0 -1px"].map(o => `drop-shadow(${o} 0 rgba(245, 240, 232, ${navOpacity}))`).join(" ");
 
+  const newTab = { target: "_blank", rel: "noopener noreferrer", prefetch: false };
   const navLinks = [
     { href: "/about",       label: "About"        },
     { href: "/data",        label: "Data"        },
     { href: "/design",      label: "Design"      },
     { href: "/photography", label: "Photography"  },
     { href: "/contact",     label: "Contact"      },
+    { href: "/RESUME-for-portfolio.pdf", label: "Résumé", newTab },
   ];
 
   const navBg = `rgb(${Math.round(245 - 205 * navOpacity)}, ${Math.round(240 - 200 * navOpacity)}, ${Math.round(232 - 189 * navOpacity)})`;
@@ -92,8 +94,8 @@ export default function Navbar() {
         </motion.div>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex gap-8 lg:gap-16 font-sans" style={{ fontSize: "16px" }}>
-          {navLinks.map(({ href, label }, i) => {
+        <nav className="hidden md:flex gap-5 lg:gap-16 font-sans" style={{ fontSize: "16px" }}>
+          {navLinks.map(({ href, label, newTab }, i) => {
             const active = pathname.startsWith(href);
             return (
             <motion.div
@@ -102,7 +104,7 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 + i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Link href={href} aria-current={active ? "page" : undefined} className="relative group block">
+              <Link href={href} {...newTab} aria-current={active ? "page" : undefined} className="relative group block">
                 {label}
                 {/* stays drawn under the current page */}
                 <span
@@ -162,10 +164,11 @@ export default function Navbar() {
               transformOrigin: "top",
             }}
           >
-            {navLinks.map(({ href, label }) => (
+            {navLinks.map(({ href, label, newTab }) => (
               <Link
                 key={href}
                 href={href}
+                {...newTab}
                 aria-current={pathname.startsWith(href) ? "page" : undefined}
                 className={`block px-6 py-4 font-[family-name:var(--font-dm-sans)] text-base border-b last:border-b-0 transition-colors duration-200 ${pathname.startsWith(href) ? "font-semibold" : ""}`}
                 style={{

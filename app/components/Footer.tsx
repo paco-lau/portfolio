@@ -26,7 +26,7 @@ const pages: FooterLink[] = [
 ];
 
 const elsewhere: FooterLink[] = [
-  { href: "/RESUME-for-portfolio.pdf", label: "Resume", newTab: true, hover: "View" },
+  { href: "/RESUME-for-portfolio.pdf", label: "Résumé", newTab: true, hover: "View" },
   { href: "https://www.linkedin.com/in/pacolau/", label: "LinkedIn", newTab: true, hover: "Connect" },
   { href: "https://github.com/paco-lau", label: "GitHub", newTab: true, hover: "Explore" },
 ];
