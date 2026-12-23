@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Footer from "../components/Footer";
+import Footer, { SCHEDULE } from "../components/Footer";
 import Arrow from "../components/Arrow";
 import BuildPiece from "../components/BuildPiece";
 import MailHeader from "./MailHeader";
-
-const SCHEDULE = "https://calendar.app.google/yVayt8TpRHXoGxfg9"; // Google Calendar booking page
 
 // `hover` is what the cursor says, with the eyes if `eye`
 const LINKS = [

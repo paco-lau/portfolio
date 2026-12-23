@@ -87,7 +87,10 @@ export function useTennisBall() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const now = requestAnimationFrame(() => setDone(true));
+      return () => cancelAnimationFrame(now);
+    }
     const section = ref.current!, stop = new AbortController(), eyes = section.querySelector<HTMLElement>('[data-rally="eyes"]')!;
     let pointer: Point | undefined, free = played; // free: not watching the ball
     for (const type of ["pointermove", "pointerdown"] as const) addEventListener(type, e => { pointer = [e.clientX, e.clientY]; if (free) turn(eyes, aim(eyes, pointer)); }, { signal: stop.signal, passive: true });

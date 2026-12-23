@@ -150,7 +150,7 @@ const campusCard = (
       return (
         <li key={club} className="relative hover:z-10">
           <Tag {...(href && { href, target: "_blank", rel: "noopener noreferrer", "data-cursor": "View organization", "data-cursor-eye": true })} className="group block h-full [--top:124px] sm:[--top:100px]">
-            <Swing amount={0.6} light={2.5}>
+            <Swing amount={0.6} light={2.5} bump>
             <div className="relative flex flex-col h-full">
             <span className="inked rounded-[20px]" style={{ background: `linear-gradient(${PAINT[paint]} var(--top), #3a4157 var(--top) calc(var(--top) + 3px), transparent 0)` }} />
             <span className="inked rounded-full !inset-x-[calc(50%-24px)] !top-3 !bottom-auto h-3 bg-[#F5F0E8]" />
@@ -162,7 +162,7 @@ const campusCard = (
                   <div key={title} className="relative pl-5 pb-3 last:pb-0 leading-tight">
                     {n < roles.length - 1 && <span className="absolute left-[4.5px] top-3 -bottom-1.5 w-[2.5px] bg-[#3a4157]" />}
                     <span className={`absolute left-0 top-[5px] size-[11.5px] rounded-full border-[2.5px] border-[#3a4157] ${n || past ? "bg-[#F5F0E8]" : "bg-[#7EC8E3]"}`} />
-                    <span className={n ? "block text-[12.5px] sm:text-[15px] xl:text-[13px] min-[90rem]:text-[15px] text-[#181a18]/75" : "block font-bold text-[17px] max-[359px]:text-sm sm:text-lg min-[90rem]:text-[19px] leading-tight"}>{title}</span>
+                    <span className={n || past ? "block text-[12.5px] sm:text-[15px] xl:text-[13px] min-[90rem]:text-[15px] text-[#181a18]/75" : "block font-bold text-[17px] max-[359px]:text-sm sm:text-lg min-[90rem]:text-[19px] leading-tight"}>{title}</span>
                     {degrees && <span className="block my-1 text-[13px] sm:text-[15px] xl:text-[13.5px] min-[90rem]:text-[15px] text-[#181a18]/75 whitespace-pre-line">{degrees}</span>}
                     <span className={`block mt-0.5 text-[13px] ${n || past ? "text-[#181a18]/60" : "font-semibold text-[#7EC8E3]"}`}>{when}</span>
                   </div>

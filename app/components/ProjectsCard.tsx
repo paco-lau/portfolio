@@ -139,7 +139,8 @@ export default function ProjectsCard() {
           </HoverCard>
           </div>
         ))}
-        <Peek lines={projects.map(p => p.says)} saying={hovered} />
+        {/* I only talk once the heading has settled: "recent pizzas" is long enough to run into the bubble */}
+        <Peek lines={projects.map(p => p.says)} saying={done ? hovered : null} />
         {!done && <Ball />}
       </div>
 
