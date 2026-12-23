@@ -5,7 +5,7 @@ import { motion, useReducedMotion, useSpring } from "framer-motion";
 const spring = { stiffness: 200, damping: 20, mass: 0.6 };
 
 /** Project-card hover: lifts and tilts toward the cursor like a print picked up off a table.
- *  Viewfinder brackets (.card-frame) snap in around it. The cursor says `label`. */
+ *  The cursor says `label`. */
 export default function HoverCard({ label, children }: { label: string; children: React.ReactNode }) {
   const still = useReducedMotion();
   const rx = useSpring(0, spring), ry = useSpring(0, spring), y = useSpring(0, spring);
@@ -16,7 +16,7 @@ export default function HoverCard({ label, children }: { label: string; children
     <motion.div
       data-cursor={label}
       data-cursor-eye
-      className="group/card relative"
+      className="relative"
       style={{ rotateX: rx, rotateY: ry, y, transformPerspective: 900 }}
       onMouseMove={e => {
         if (still) return;
@@ -27,7 +27,6 @@ export default function HoverCard({ label, children }: { label: string; children
       onMouseLeave={() => { aim(0, 0); y.set(0); }}
     >
       {children}
-      <span aria-hidden="true" className="card-frame"><i /><i /><i /><i /></span>
     </motion.div>
   );
 }

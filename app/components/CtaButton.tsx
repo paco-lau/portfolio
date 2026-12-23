@@ -5,7 +5,7 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 
 /** The blue pill button. On hover it leans toward the cursor, and dark ink floods in from
  *  where the cursor entered (and drains out where it leaves), turning the label cream. */
-export default function CtaButton({ href, children, newTab = false }: { href: string; children: React.ReactNode; newTab?: boolean }) {
+export default function CtaButton({ href, children, newTab = false, onNavigate }: { href: string; newTab?: boolean } & Pick<React.ComponentProps<typeof Link>, "children" | "onNavigate">) {
   const spring = { stiffness: 250, damping: 18, mass: 0.5 };
   const x = useSpring(useMotionValue(0), spring), y = useSpring(useMotionValue(0), spring);
 
@@ -21,6 +21,7 @@ export default function CtaButton({ href, children, newTab = false }: { href: st
     <motion.div className="relative inline-block" style={{ x, y, borderRadius: "9999px" }} whileTap={{ scale: 0.96 }}>
       <Link
         href={href}
+        onNavigate={onNavigate}
         {...(newTab && { target: "_blank", rel: "noopener noreferrer" })}
         className="cta group relative inline-flex items-center gap-3 font-semibold rounded-full overflow-hidden text-[#181a18] hover:text-[#F5F0E8] transition-colors duration-300"
         style={{ backgroundColor: "#7EC8E3", padding: "14px 32px", fontSize: "0.9rem", letterSpacing: "0.05em" }}

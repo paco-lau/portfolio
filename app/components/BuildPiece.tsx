@@ -7,7 +7,7 @@ const built = new Set<string>();
 // Counts cursors as they appear, so their colors take turns
 let turns = 0;
 
-type How = "type" | "carry" | "stretch" | "focus" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "folds" | "drop";
+type How = "type" | "straighten" | "pop" | "draw" | "write" | "hop" | "unroll" | "deal" | "sprinkle" | "shove" | "folds" | "drop";
 
 // Every build cursor on the site takes the next [fill, outline] in turn, so each style is a quarter of them
 const STYLES = [["#7EC8E3", "#181a18"], ["#ffffff", "#2A82A8"], ["#181a18", "#7EC8E3"], ["#2A82A8", "#ffffff"]];
@@ -18,9 +18,6 @@ function AgentCursor({ turn }: { turn: number }) {
     <svg viewBox="0 0 20 20" width="46" height="46"><path d="M2 1l5.5 16 2.6-6.4L17 8z" fill={fill} stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" /></svg>
   );
 }
-
-// Extra cursors, for moves that take more than one
-const HELPERS: Partial<Record<How, number>> = { carry: 1 };
 
 /** Builds the page in front of the visitor: when scrolled into view, a cursor builds the content.
  *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. */
@@ -35,13 +32,13 @@ export default function BuildPiece({ id, how, delay = 0, duration = how === "typ
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && (e.intersectionRatio >= 0.25 || e.intersectionRect.height >= innerHeight * 0.25)) {
         setState("building");
-        if (cursor) { setTurn(turns); turns += 1 + (HELPERS[how] ?? 0); }
+        if (cursor) setTurn(turns++);
         io.disconnect();
       }
     }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25] });
     io.observe(ref.current!);
     return () => io.disconnect();
-  }, [state, how, cursor]);
+  }, [state, cursor]);
 
   // Ends with the cursor's animation (the content's, if there's no cursor), not a timer, so a slow device never cuts it short
   const finish = (e: React.AnimationEvent) => {
@@ -57,7 +54,6 @@ export default function BuildPiece({ id, how, delay = 0, duration = how === "typ
         <div className="piece-agents" aria-hidden="true">
           <span className="piece-cursor" onAnimationEnd={finish}><AgentCursor turn={turn} /></span>
           {how === "type" && <span className="caret" />}
-          {Array.from({ length: HELPERS[how] ?? 0 }, (_, i) => <span key={i} className="piece-cursor piece-helper"><AgentCursor turn={turn + 1 + i} /></span>)}
         </div>
       )}
     </div>

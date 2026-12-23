@@ -9,8 +9,8 @@ import grad26Banner from "../../assets/photography/grad-26-banner.jpg";
 import { projects as allProjects, DATA_FILTERS, DESIGN_CATEGORIES } from "../lib/projects";
 import Arrow from "./Arrow";
 import HoverCard from "./HoverCard";
-import BuildPiece from "./BuildPiece";
-import CtaButton from "./CtaButton";
+import { Ball, Jokes, Peek, useTennisBall } from "./TennisBall";
+import LetsTalk from "./LetsTalk";
 
 // The projects pinned on the Data and Design pages, pulled from the shared list so dates
 // and titles stay in one place; tags limited to the page each one is pinned on.
@@ -19,46 +19,25 @@ const featured = (num: string, tags: string[]) => {
   return { ...p, pinned: true, categories: p.categories.filter(c => tags.includes(c)) };
 };
 
-// One pick per discipline, each with a path to the rest of that discipline.
+// One pick per discipline. `says` is what I say when it's hovered.
 const projects = [
-  { ...featured("12", DATA_FILTERS), discipline: "Data", more: { href: "/data", label: "See all data work" } },
-  { ...featured("05", DESIGN_CATEGORIES), discipline: "Design", more: { href: "/design", label: "See all design work" } },
+  { ...featured("12", DATA_FILTERS), discipline: "Data", says: "Stargazing, but with Python and machine learning." },
+  { ...featured("05", DESIGN_CATEGORIES), discipline: "Design", says: "For those with 247 tabs open." },
   {
     num: "photography", title: "UC Berkeley Class of '26", sub: "Spring 2026",
     gradient: "linear-gradient(135deg, #2A4A3A 0%, #0F1F18 100%)",
     banner: grad26Banner,
     categories: ["Graduation Photography"],
     pinned: false, current: false, hover: "View gallery",
-    discipline: "Photography", more: { href: "/photography", label: "See all photography" },
+    discipline: "Photography", says: "Watch out for the champagne!",
   },
 ];
-
-// How the cursors build each card
-const CARD_BUILDS = ["carry", "stretch", "focus"] as const;
-
-function CTASection() {
-  return (
-    <div
-      className="relative flex flex-col items-center gap-6 text-center py-20 overflow-hidden -mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16"
-      style={{ backgroundColor: "#F5F0E8", marginTop: "5rem", marginBottom: "-5rem" }}
-    >
-      <p
-        className="relative font-bold"
-        style={{ color: "#181a18", fontSize: "clamp(2rem, 4.5vw, 4rem)", lineHeight: 1.1 }}
-      >
-        Impressed?{" "}
-        <span style={{ color: "#7EC8E3" }}>Let&apos;s talk.</span>
-      </p>
-      <div className="relative">
-        <CtaButton href="/contact">Get in Touch</CtaButton>
-      </div>
-    </div>
-  );
-}
 
 export default function ProjectsCard() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [underlined, setUnderlined] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const { ref: sectionRef, done } = useTennisBall();
 
   useEffect(() => {
     const el = headingRef.current;
@@ -74,6 +53,7 @@ export default function ProjectsCard() {
   return (
     <div
       id="projects"
+      ref={sectionRef}
       className="rounded-t-[48px] px-4 sm:px-8 md:px-12 lg:px-16 pt-14 pb-20"
       style={{
         backgroundColor: "#2a2c2a",
@@ -82,17 +62,19 @@ export default function ProjectsCard() {
         minHeight: "100vh",
       }}
     >
-      <BuildPiece id="heading" how="type" className="w-fit">
       <h2
         ref={headingRef}
-        className="font-bold text-white mb-10 whitespace-nowrap"
+        className="font-bold text-white mb-10 w-fit whitespace-nowrap"
         style={{ fontSize: "clamp(1.25rem, 6.8vw, 9rem)", lineHeight: 1 }}
       >
-        Some of my recent{" "}
-        <span className="relative inline-block text-[#7EC8E3]">
+        Some of my<br />recent{" "}
+        <span data-rally="reel" className={`relative inline-block ${done ? "" : "[clip-path:inset(-0.12em_-0.05em)]"}`}>
+        {!done && <Jokes />}
+        <span data-rally="word" className="relative inline-block text-[#7EC8E3]">
           wins
           <span
-            className="absolute left-0 bottom-0 h-[clamp(3px,0.8vw,8px)] rounded-full"
+            data-rally="line"
+            className="absolute left-0 bottom-0 origin-left h-[clamp(3px,0.8vw,8px)] rounded-full"
             style={{
               width: underlined ? "100%" : "0%",
               backgroundColor: "#7EC8E3",
@@ -101,13 +83,13 @@ export default function ProjectsCard() {
             }}
           />
         </span>
+        </span>
         :
       </h2>
-      </BuildPiece>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {projects.map(({ num, title, sub, gradient, banner, categories, current, hover, discipline, more }, i) => (
-          <BuildPiece key={num} id={num} how={CARD_BUILDS[i]} delay={i * 0.35}>
+      <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        {projects.map(({ num, title, sub, gradient, banner, categories, current, hover, discipline }, i) => (
+          <div key={num} data-rally="card" onMouseEnter={() => setHovered(i)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(i)} onBlur={() => setHovered(null)}>
           <HoverCard label={hover}>
             {/* radius 24 = badge pill radius (~12) + its 12px inset, so the corners nest */}
             <Link
@@ -155,15 +137,14 @@ export default function ProjectsCard() {
               </div>
             </Link>
           </HoverCard>
-          <Link href={more.href} data-cursor={`View ${discipline.toLowerCase()} work`} data-cursor-eye className="group flex w-fit ml-auto mr-1 items-center gap-2 mt-4 text-sm text-[#7EC8E3] hover:text-white transition-colors">
-            {more.label} <Arrow />
-          </Link>
-          </BuildPiece>
+          </div>
         ))}
+        <Peek lines={projects.map(p => p.says)} saying={hovered} />
+        {!done && <Ball />}
       </div>
 
       {/* CTA */}
-      <CTASection />
+      <LetsTalk />
 
       {/* Footer */}
       <div className="-mx-4 sm:-mx-8 md:-mx-12 lg:-mx-16" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>

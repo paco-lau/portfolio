@@ -6,7 +6,7 @@ const site = "https://www.pacolau.com";
 const paths = [
   "", "/about", "/data", "/design", "/photography", "/contact",
   "/photography/portrait", "/photography/urban-landscape", "/photography/graduation",
-  "/work/02", "/work/03", "/work/05", "/work/06", "/work/11", "/work/12",
+  "/work/02", "/work/03", "/work/05", "/work/06", "/work/10", "/work/11", "/work/12",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
