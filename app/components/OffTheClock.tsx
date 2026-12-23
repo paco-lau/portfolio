@@ -172,7 +172,7 @@ export default function OffTheClock() {
         <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My One in a Krillion Fish Tank!</h3>
         {SEAWEED}
         <div className="tank absolute inset-0">
-        <div className="drop-sign absolute right-6 bottom-5 w-34 sm:right-9 sm:w-41">
+        <div className="drop-sign absolute right-8 bottom-5 w-34 sm:right-11 sm:w-41">
           {SIGN}
           <p className="absolute inset-x-0 top-[30.2%] -translate-y-1/2 text-center text-sm leading-none font-bold text-white sm:text-base [&_svg]:mx-auto [&_svg]:stroke-[#fffdf8]"><span className="sr-only">{BEST_SCORE}</span><span aria-hidden="true" className="mb-1.5 block"><Written text={`${BEST_SCORE}`} className="h-7 sm:h-9" /></span> best score</p>
         </div>
