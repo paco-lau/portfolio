@@ -65,6 +65,7 @@ function plan(hero: HTMLElement, find: (query: string) => HTMLElement[]) {
       const from = 1.75 + i * 0.05;
       el.style.top = `${(1 - back(part(t, from, from + 0.24), 1.8)) * 0.35}em`;
       el.style.opacity = String(part(t, from, from + 0.07));
+      if (el.className && t > from + 0.12) el.classList.add("peeking"); // as if hovered (not the space, which has no class)
     });
     tagline.style.clipPath = `inset(-10px ${100 - 100 * ease(part(t, 2.3, 2.7))}% -10px 0)`;
   };
@@ -73,6 +74,7 @@ function plan(hero: HTMLElement, find: (query: string) => HTMLElement[]) {
 let played = false; // once per page load
 
 /** The home page's opening: my things fall in a mess, get sorted into three groups, and each group turns into a panel of the hero around it.
+ *  My name lands with the things behind its letters out, as if hovered.
  *  Until it starts, the hero is hidden (globals.css, `.opening`). A scroll, click or key hurries it to the end. */
 export default function Opening() {
   const [done, setDone] = useState(played);
@@ -90,6 +92,9 @@ export default function Opening() {
       played = true;
       find("h1 span span, p, .hero-panel, .hero-figure, .hero-label").forEach(el => ["top", "opacity", "clip-path", "transform"].forEach(name => el.style.removeProperty(name)));
       setDone(true);
+      // My things duck back behind my name one by one, a hint that hovering it does something
+      const mouse = matchMedia("(hover: hover)").matches;
+      find(".peeking").forEach((el, i) => setTimeout(() => { if (!mouse || !el.matches(":hover")) el.classList.remove("peeking"); }, i * 60));
     };
     const start = () => {
       if (stop.signal.aborted) return;

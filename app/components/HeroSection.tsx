@@ -32,8 +32,8 @@ const CAST = [
  *  My things get sorted into it (Opening), and pop out from behind the letters of my name, which wobble as if redrawn, when the mouse is on them. Upright screens stack the name. */
 export default function HeroSection() {
   const timers = useRef(new Map<Element, number>());
-  const pop = (e: React.PointerEvent) => { if (e.pointerType === "mouse") { clearTimeout(timers.current.get(e.currentTarget)); e.currentTarget.classList.add("popped"); } };
-  const duck = ({ currentTarget: letter }: React.PointerEvent) => { timers.current.set(letter, window.setTimeout(() => letter.classList.remove("popped"), 700)); };
+  const pop = (e: React.PointerEvent) => { if (e.pointerType === "mouse") { clearTimeout(timers.current.get(e.currentTarget)); e.currentTarget.classList.add("peeking"); } };
+  const duck = ({ currentTarget: letter }: React.PointerEvent) => { timers.current.set(letter, window.setTimeout(() => letter.classList.remove("peeking"), 700)); };
 
   return (
     <section

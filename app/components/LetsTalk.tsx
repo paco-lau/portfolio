@@ -19,7 +19,8 @@ const POSES = [waiting, surprised, talking, hopeful, cheering, confused];
 const LINES = ["I’m free to talk!", "Oh!", "Hello?", <>Psst&hellip;<br />just click it.</>, "Yay!", <>Hello&hellip;<br />is anyone there?</>]; // waiting, ringing, picked up, still not clicked, clicked, and puzzled, which takes turns with still not clicked
 const RINGS = 1.3, NUDGE = RINGS + 3, TURN = 3.2, CHEER = 0.9; // seconds into hovering: when I pick up, after two rings, and when I hint at clicking. TURN: how long I say each hint. CHEER: how long I celebrate a click before the page opens
 
-const LAND = 0.35, LOOSE = 0.55, PLUGGED = 1.8, SETTLED = 2.4; // seconds into arriving: when I've hopped up, the cord's loose end appears, it reaches the button, and I start talking
+const LAND = 0.35, LOOSE = 0.55, PLUGGED = 1.8, SETTLED = 2.5; // seconds into arriving: when I've hopped up, the cord's loose end appears, it reaches the button, and I start talking
+const settling = (since: number) => clamp(1 - since / (SETTLED - PLUGGED)); // fades what's still moving, so nothing snaps at the end
 let plugged = false; // since the page loaded
 
 /** A small tile of marker ink: the colour, a little blotchy and grainy like my drawings */
@@ -66,8 +67,9 @@ export default function LetsTalk() {
       if (intro < LOOSE) return;
 
       const end: Point = [to.left - left, to.top - top];
+      const pop = parseFloat(button.current!.style.scale) || 1, midX = from.left - left + from.width / 2, midY = from.top - top + from.height / 2; // the cord holds still while the button pops
       // Out of the button's side, or straight down from it when I'm below
-      let start: Point = stacked ? [from.left - left + 34, from.bottom - top - 4] : [from.right - left - 4, from.top - top + from.height / 2], way = stacked ? Math.PI / 2 : 0;
+      let start: Point = stacked ? [midX - from.width / pop / 2 + 34, midY + from.height / pop / 2 - 4] : [midX + from.width / pop / 2 - 4, midY], way = stacked ? Math.PI / 2 : 0;
       const loose = intro < PLUGGED, flown = ease(clamp((intro - LOOSE - 0.3) / (PLUGGED - LOOSE - 0.3))), arc = Math.sin(flown * Math.PI);
       if (loose) { // its end peeks out from the phone, then leaps over to the button
         const peek = clamp((intro - LOOSE) / 0.3), short = 26 * Math.sin(Math.PI * clamp((flown - 0.8) / 0.2)); // stops just short, then pushes in
@@ -82,7 +84,7 @@ export default function LetsTalk() {
       if (loose) coils = Math.max(3, mix(wanted, Math.round(wanted), flown ** 12)); // more of it comes out as it goes
       else if (!power || !coils || coils % 1) coils = Math.round(wanted);
 
-      const bits = Math.round(coils * 18), wiggle = loose ? 1 - 0.8 * flown : power;
+      const bits = Math.round(coils * 18), since = intro - PLUGGED, wiggle = loose ? 1 - 0.8 * flown : intro < SETTLED ? (0.2 + 9 * since) * Math.exp(-6 * since) * settling(since) : power; // a jolt as it's plugged in, dying down
       const points = Array.from({ length: bits + 1 }, (_, i) => {
         const t = i / bits, u = 1 - t, curl = r * Math.min(1, t / 0.035, u / (stacked ? 0.09 : 0.035)) * (1 + 0.12 * Math.sin((i - bits) * 0.23)), turned = ((i - bits) / 9 + (stacked ? 1.8 - t / 2 : 1.3)) * Math.PI; // the first and last curls line up with the plugs
         const [x, y] = [0, 1].map(k => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]);
@@ -150,18 +152,16 @@ export default function LetsTalk() {
       for (const el of [jump.current!, bell.current!]) el.style.translate = over ? "" : `0 ${104 * (1 - up)}%`;
       const squash = landed > 0 && !over ? 0.1 * Math.exp(-5 * landed) * Math.sin(15 * landed) : 0;
       jump.current!.style.scale = squash ? `${1 - squash / 2} ${1 + squash}` : "";
-      bell.current!.style.rotate = on > 0 && !over ? `${5 * Math.sin(Math.PI * clamp(on / 0.52)) * Math.sin(on * 70)}deg` : "";
       Object.assign(button.current!.style, over ? { filter: "", scale: "" } : { filter: `grayscale(${1 - lit}) contrast(${mix(0.5, 1, lit)}) brightness(${mix(1.37, 1, lit)})`, // solid, so the plug doesn't show through
-        scale: on > 0 ? `${1 + 0.16 * Math.exp(-6 * on) * Math.cos(16 * on)}` : "" });
+        scale: on > 0 ? `${1 + 0.2 * Math.exp(-6 * on) * Math.sin(16 * on) * settling(on)}` : "" });
       if (over) { intro = Infinity; coils = 0; plugged = true; setReady(true); if (clicked) send.current(clicked); else if (hovered) heed(); }
     };
 
     const tick = (now: number) => {
       const passed = Math.min(0.05, (now - last) / 1000);
       last = now;
-      time += passed;
-      power = Math.min(1, Math.max(0, power + (on ? passed * 5 : -passed * (intro < Infinity ? 1.6 : 5))));
-      if (intro < PLUGGED && intro + passed >= PLUGGED) power = 1; // a jolt as it's plugged in
+      if (on || intro < PLUGGED + 0.35 || intro === Infinity) time += passed; // the lines stop redrawing as the jolt dies down
+      power = Math.min(1, Math.max(0, power + (on ? passed : -passed) * 5));
       intro += passed * (clicked ? 2.4 : hovered ? 1.7 : 1); // hurries if the button's already hovered or clicked
       const before = rung;
       if (on) rung += passed;
