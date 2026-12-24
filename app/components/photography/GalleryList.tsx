@@ -49,13 +49,15 @@ export default function GalleryList() {
   return (
     <section className="relative flex-1 min-h-0">
       <div className="h-full px-4 sm:px-8 md:px-16 [container-type:size]">
+        {/* --aside: the big photo's width and a 4rem gap, which the rows leave free */}
         <ul
-          className="h-full flex flex-col"
+          className="h-full flex flex-col md:[@media(hover:hover)]:[--aside:calc(min(20.4cqw+26px,75cqh-21px)+4rem)] mr-(--aside,0px)"
           onMouseLeave={() => point(-1)}
         >
           {galleries.map((g, i) => (
             <li key={g.href} className="relative flex-1 min-h-0">
-              <motion.div className="absolute inset-x-0 top-0 h-px bg-[#181a18]/20 origin-left" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.2, delay: 0.3 + i * 0.12, ease }} />
+              {/* The first carries on above the big photo */}
+              <motion.div className={`absolute left-0 top-0 h-px bg-[#181a18]/20 origin-left ${i ? "right-0" : "right-[calc(-1*var(--aside,0px))]"}`} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.2, delay: 0.3 + i * 0.12, ease }} />
               <Link
                 href={g.href}
                 data-cursor={g.hover}
