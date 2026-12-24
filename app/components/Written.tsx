@@ -1,4 +1,4 @@
-// My handwriting, each in a box 20 wide (M and W 24, a colon 10) and 30 tall
+// My handwriting, each in a box 20 wide (M and W 24, a colon or space 10) and 30 tall
 const INK: Record<string, string> = {
   0: "M10 3C4 3 3 10 3 15C3 21 5 27 10 27C15 27 17 21 17 15C17 9 15 3 9 3.5",
   1: "M5.5 8C8 7 10 5 11 3C11 11 10.5 19 11 27",
@@ -20,13 +20,16 @@ const INK: Record<string, string> = {
   M: "M3 27C3.5 19 4 11 4.5 3.5C7 9 9.5 14 12 19C14.5 14 17 9 19 3.5C20 11 20.5 19 21 27",
   T: "M3 4.5C8 4 13 4.5 18 4M10.5 4.5C10.5 12 10 20 10.5 27.5",
   W: "M2 4C4 12 5.5 19 7.5 27C9 21 10.5 15 12 10C14 15 15.5 21 17 27C19 19 20.5 12 22 4",
+  E: "M16 3.5C12 4 8.5 3.5 5 4C4.5 11 5 19 5 27C9 26.5 13 27 17 26.5M5 14.5C8.5 14.5 11 14 14.5 14.5",
+  O: "M10.5 3C5 2.5 3 9 3 15C3 21 5.5 27.5 10 27.5C15 27.5 17.5 21 17.5 15C17.5 8 15 3 9.5 3.5",
+  R: "M5 27.5C5 19 4.5 11 5 4C11 2 16.5 4 16 9C15.5 13.5 10.5 15 5.5 15C10 18 13.5 22.5 17 27.5",
   F: "M5 27.5C5 19 4.5 11 5 4C9 4.5 13 3.5 17 4M5 14.5C9 14.5 11 14 14.5 14.5",
 };
 export const PEN = { fill: "none", stroke: "#3a4157", strokeWidth: 3.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Numbers (and a few letters) in my handwriting */
 export default function Written({ text, className }: { text: string; className: string }) {
-  const width = (s: string) => [...s].reduce((sum, c) => sum + (c === ":" ? 10 : /[MW]/.test(c) ? 24 : 20), 0);
+  const width = (s: string) => [...s].reduce((sum, c) => sum + (/[: ]/.test(c) ? 10 : /[MW]/.test(c) ? 24 : 20), 0);
   return (
     <svg viewBox={`-2 0 ${width(text) + 4} 30`} className={className} {...PEN}>
       {[...text].map((c, i) => <path key={i} d={INK[c]} transform={`translate(${width(text.slice(0, i))})`} />)}

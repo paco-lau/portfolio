@@ -196,7 +196,7 @@ export default function WallCalendar() {
   const reload = () => { if (day) load(keyOf(new Date(day.getFullYear(), day.getMonth(), 1))); }; // the times just changed
   const done = torn > 1 && booked;
   const again = () => { reload(); setTorn(0); };
-  const title = !torn || !day ? <>Book <span className="@max-[600px]:hidden">a </span>30 min<span className="@max-[600px]:hidden"> meeting</span></> : done ? "You're booked!" : say(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const title = !torn || !day ? <>Book <span className="@max-[600px]:hidden">a </span><span className="@max-[310px]:hidden">30 min</span><span className="@max-[600px]:hidden"> meeting</span></> : done ? "You're booked!" : say(day, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
   return (
     <div className="@container relative flex h-full flex-col p-1 text-[#181a18]">
@@ -206,7 +206,13 @@ export default function WallCalendar() {
         {date && !torn && (
           <div className="-mr-2 ml-auto flex items-center">
             <Arrow back disabled={!shown} onClick={() => setAhead(shown - 1)} aria-label="Previous month" />
-            <p aria-live="polite"><span className="@max-[730px]:hidden">{say(first, { month: "long" })}</span><span className="@[730px]:hidden">{say(first, { month: "short" })}</span> {first.getFullYear()}</p>
+            {/* Every month it can show is laid out in the same spot, so it's as wide as the longest and the arrows stay put */}
+            <div className="grid text-center">
+              {Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth() + i, 1)).map((m, i) => (
+                <p key={i} aria-hidden="true" className={`[grid-area:1/1] ${i === shown ? "" : "invisible"}`}><span className="@max-[730px]:hidden">{say(m, { month: "long" })}</span><span className="@[730px]:hidden">{say(m, { month: "short" })}</span> {m.getFullYear()}</p>
+              ))}
+            </div>
+            <p aria-live="polite" className="sr-only">{say(first, { month: "long", year: "numeric" })}</p>
             <Arrow disabled={shown > 5} onClick={() => setAhead(shown + 1)} aria-label="Next month" />
           </div>
         )}

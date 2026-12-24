@@ -28,8 +28,8 @@ const FRAMES = [
 // Where each shelf's top left corner is, and who stands on it: [drawing, description, how far along, width, seconds after the shelf's `fill`, name the text calls it by, what the cursor says, link if it opens one]
 const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [StaticImageData, string, number, number, number, string, string, string?][] }[] = [
   { x: 308, y: 196, turn: 0, fill: 0.75, cast: [[cal, "Cartoon of Paco in a Cal cap and sweater, waving a Cal pennant", 12, 132, 0.4, "cal", "Go Bears!"], [pizza, "Cartoon of Paco eating a slice of pizza", 158, 90, 0, "pizza", "Artichoke Basille's Pizza", "https://www.artichokepizza.com"]] },
-  { x: 0, y: 404, turn: 3, fill: 1.05, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.4, "tennis", "Tennis!"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon", "I ♥ Pokémon"]] },
-  { x: 308, y: 604, turn: 1, fill: 0.9 }, // the record player
+  { x: 0, y: 404, turn: 1, fill: 0.8, cast: [[tennis, "Cartoon of Paco dressed for tennis, with a racket and ball", 22, 84, 0.15, "tennis", "Tennis!"], [pokemon, "Cartoon of Paco holding a Poké Ball and Pokémon cards", 130, 118, 0, "pokemon", "I ♥ Pokémon"]] },
+  { x: 308, y: 604, turn: 0.5, fill: 0.75 }, // the record player
 ];
 const ROOM = 180; // above each shelf, for who stands on it
 
@@ -56,10 +56,10 @@ export default function AboutWall() {
         </ul>
       </BuildPiece>
 
-      {SHELVES.map(({ x, y, fill, cast }) => (
-        <div key={y} className="absolute pointer-events-none" style={spot(x, y - ROOM + 3, 262, ROOM)}>
+      {SHELVES.map(({ x, y, fill, cast }, i) => (
+        <div key={y} className="absolute pointer-events-none" style={{ ...spot(x, y - ROOM + 3, 262, ROOM), "--hop": i ? "0.55s" : "0.8s" } as React.CSSProperties}>
           {cast ? (
-            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={1.4} cursor={false}>
+            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={i ? 0.8 : 1.4} cursor={false}>
               {/* Hides only what is below the shelf, so nobody loses the top of their head when they hop */}
               <div className="relative [clip-path:inset(-100px_-100px_0)] aspect-[262/180]">
                 {cast.map(([src, alt, along, w, after, name, says, href]) => {

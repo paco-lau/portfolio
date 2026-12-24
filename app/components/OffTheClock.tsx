@@ -20,10 +20,11 @@ const KRILLIONS: Krillion[] = [
 const BEST_SCORE = 570; // on krillion.io
 
 // Cities I've visited; the totals count themselves. Ones too close to tell apart on the map share a pin, and a few pins are nudged off the exact spot to clear their neighbors
+// Largest cities first, then the parks and lakes
 const PINS: { name: string; cities: string[]; country: string; continent: string; at: [lon: number, lat: number]; note?: string }[] = [
-  { name: "San Francisco Bay Area", cities: ["Berkeley", "San Francisco"], country: "USA", continent: "North America", at: [-122.3, 37.8], note: "Where I'm living right now" },
-  { name: "Northern California", cities: ["Sacramento", "Tahoe", "Yosemite"], country: "USA", continent: "North America", at: [-117, 41.8] },
-  { name: "Southern California", cities: ["Santa Barbara", "Los Angeles", "Orange County", "San Diego"], country: "USA", continent: "North America", at: [-117, 32.6] },
+  { name: "San Francisco Bay Area", cities: ["San Francisco", "Berkeley"], country: "USA", continent: "North America", at: [-122.3, 37.8], note: "Where I'm living right now" },
+  { name: "Northern California", cities: ["Sacramento", "Santa Cruz", "Monterey", "Tahoe", "Yosemite", "Lassen"], country: "USA", continent: "North America", at: [-117, 41.8] },
+  { name: "Southern California", cities: ["Los Angeles", "San Diego", "Orange County", "Santa Barbara", "Avalon"], country: "USA", continent: "North America", at: [-117, 32.6] },
   { name: "Salt Lake City", cities: ["Salt Lake City"], country: "USA", continent: "North America", at: [-111, 41.2] },
   { name: "Las Vegas & the Grand Canyon", cities: ["Las Vegas", "Grand Canyon"], country: "USA", continent: "North America", at: [-112, 35.8] },
   { name: "Tokyo", cities: ["Tokyo"], country: "Japan", continent: "Asia", at: [139.7, 35.7] },
@@ -50,7 +51,7 @@ const WIDE = 1200, TALL = 543, EDGE = 16; // the map: 170°W to 190°E, 84°N to
 const spot = ([lon, lat]: number[]) => [(lon + 170) / 360 * WIDE, (84 - lat) / 142 * TALL];
 /** The part of the map around a place, `width` across and a bit taller than the whole map's shape */
 const around = (at: number[], width: number): Box => { const [x, y] = spot(at); return [x - width / 2, y - width / 3, width, width / 1.5]; };
-const VIEWS: Record<string, Box> = { World: [-EDGE, -EDGE, WIDE + 2 * EDGE, TALL + 2 * EDGE], California: around([-113, 37.5], 246), Asia: around([120, 21], 293) };
+const VIEWS: Record<string, Box> = { World: [-EDGE, -EDGE, WIDE + 2 * EDGE, TALL + 2 * EDGE], "Western US": around([-113, 37.5], 246), "East Asia": around([120, 21], 293) };
 /** The same random-looking number (-1 to 1) for the same `n` */
 const rough = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 /** One marker swipe, a little bowed */
@@ -144,9 +145,9 @@ export default function OffTheClock() {
             const { name, cities, country, continent, at, note } = pin;
             const label = ["Hong Kong", "Singapore"].includes(name) ? name : `${name}, ${country}`;
             const [x, y] = spot(at), says = note ?? (name.includes(cities[0]) ? "" : cities.join(", "));
-            const region = country === "USA" ? "California" : continent === "Asia" && country !== "UAE" ? "Asia" : undefined;
+            const region = country === "USA" ? "Western US" : continent === "Asia" && country !== "UAE" ? "East Asia" : undefined;
             return (
-              <Peek key={name} data-pin aria-label={[label, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute -mt-[calc(var(--w)*1.28)] -ml-[calc(var(--w)/2)] w-(--w) outline-none [--w:1rem] group-not-data-[view=World]/map:[--w:1.375rem] sm:[--w:clamp(20px,2.3vw,30px)] ${region === "Asia" ? "group-data-[view=California]/map:hidden" : region ? "group-data-[view=Asia]/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)`, animationDelay: `${dropAt.get(pin)}s` }}>
+              <Peek key={name} data-pin aria-label={[label, says].filter(Boolean).join(": ")} data-region={region} className={`group pointer-events-none absolute -mt-[calc(var(--w)*1.28)] -ml-[calc(var(--w)/2)] w-(--w) outline-none [--w:1rem] group-not-data-[view=World]/map:[--w:1.375rem] sm:[--w:clamp(20px,2.3vw,30px)] ${region === "East Asia" ? "group-data-[view='Western_US']/map:hidden" : region ? "group-data-[view='East_Asia']/map:hidden" : "group-not-data-[view=World]/map:hidden"}`} style={{ left: `calc((${x} - var(--bx)) / var(--bw) * 100%)`, top: `calc((${y} - var(--by)) / var(--bh) * 100%)`, animationDelay: `${dropAt.get(pin)}s` }}>
                 <svg viewBox="0 0 30 40" aria-hidden="true" className="w-full overflow-visible" {...PEN} strokeWidth="3.4">{/* Only the drawn pin takes the pointer, so close ones don't block each other */}<path className="pointer-events-auto fill-[#DE5C4E] group-focus-visible:fill-[#7EC8E3]" d="M15 38C11 29 3 23 3 14C3 7 8 2.5 15 2.5S27 7 27 14C27 23 19 29 15 38Z" /><circle cx="15" cy="14" r="4" fill="#fffdf8" stroke="none" /></svg>
                 {/* Opens toward the middle of the map, so it stays on the screen. Only it comes to the front: a pin that did would cover its neighbors */}
                 <span className={`peek-note top-[calc(100%+8px)] z-10 max-w-60 text-left sm:max-w-none sm:whitespace-nowrap ${x < 360 ? "-left-6" : x > 840 ? "-right-8" : "left-1/2 -translate-x-1/2"}`}>
@@ -176,7 +177,7 @@ export default function OffTheClock() {
         <div className="tank absolute inset-0">
         <div className="drop-sign absolute right-8 bottom-5 w-34 sm:right-11 sm:w-41">
           {SIGN}
-          <p className="absolute inset-x-0 top-[30.2%] -translate-y-1/2 text-center text-sm leading-none font-bold text-white sm:text-base [&_svg]:mx-auto [&_svg]:stroke-[#fffdf8]"><span className="sr-only">{BEST_SCORE}</span><span aria-hidden="true" className="mb-1.5 block"><Written text={`${BEST_SCORE}`} className="h-7 sm:h-9" /></span> best score</p>
+          <p className="absolute inset-x-0 top-[30.2%] -translate-y-1/2 [&_svg]:mx-auto [&_svg]:stroke-[#fffdf8]"><span className="sr-only">{BEST_SCORE} best score</span><span aria-hidden="true"><Written text={`${BEST_SCORE}`} className="h-7 sm:h-9" /><Written text="BEST SCORE" className="mt-1.5 h-3 [stroke-width:5] sm:h-3.75" /></span></p>
         </div>
         </div>
         <Krillions items={KRILLIONS} />

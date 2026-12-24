@@ -40,7 +40,7 @@ export default function RecordShelf({ delay }: { delay: number }) {
 
   return (
     <>
-      <BuildPiece id="about-records" how="hop" delay={delay} duration={1.4} cursor={false}>
+      <BuildPiece id="about-records" how="hop" delay={delay} duration={0.8} cursor={false}>
         <div className="relative overflow-clip aspect-[262/180]">
           <button type="button" onClick={() => { if (!started || failed) setOpen("player"); toggle(); }} aria-label={`${playing ? "Pause" : "Play"} ${RECORDS[on].artist}`} data-cursor={playing ? "Pause" : "Click to play"} className="group absolute bottom-0 left-[4.5%] w-[55.2%] pointer-events-auto cursor-pointer">
             <span className="relative block motion-safe:transition-transform motion-safe:group-hover:-translate-y-1">
@@ -57,7 +57,7 @@ export default function RecordShelf({ delay }: { delay: number }) {
               <Image src={arm} alt="" loading="eager" sizes="(min-width: 768px) 4vw, 30px" className={`absolute left-[53.7%] top-[53%] w-[29.9%] h-auto origin-[85%_25%] motion-safe:transition-transform motion-safe:duration-500 ${playing ? "" : "rotate-[-74deg] scale-[0.66]"}`} />
             </span>
           </button>
-          <button type="button" data-records onPointerEnter={loadAll} onFocus={loadAll} onClick={() => setOpen(open === "list" ? null : "list")} aria-expanded={open === "list"} aria-label="Pick a record" data-cursor="Pick a record" style={{ animationDelay: "calc(var(--delay) + 0.45s)" }} className="group absolute bottom-0 left-[62.5%] w-[34.6%] pointer-events-auto cursor-pointer">
+          <button type="button" data-records onPointerEnter={loadAll} onFocus={loadAll} onClick={() => setOpen(open === "list" ? null : "list")} aria-expanded={open === "list"} aria-label="Pick a record" data-cursor="Pick a record" style={{ animationDelay: "calc(var(--delay) + 0.15s)" }} className="group absolute bottom-0 left-[62.5%] w-[34.6%] pointer-events-auto cursor-pointer">
             <Image src={crate} alt="" loading="eager" sizes="(min-width: 768px) 8vw, 60px" className="w-full h-auto motion-safe:transition-transform motion-safe:group-hover:-translate-y-1" />
           </button>
         </div>

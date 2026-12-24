@@ -10,6 +10,7 @@ import hopeful from "../../assets/about/paco-hopeful.webp";
 import surprised from "../../assets/about/paco-surprised.webp";
 import waiting from "../../assets/about/paco-waiting.webp";
 import phone from "../../assets/about/phone.webp";
+import { clamp, ease, mix } from "./CanvasTitle";
 import CtaButton from "./CtaButton";
 
 type Point = [number, number];
@@ -17,6 +18,9 @@ const SIZES = "(min-width: 1676px) 620px, (min-width: 1024px) 37vw, (min-width: 
 const POSES = [waiting, surprised, talking, hopeful, cheering, confused];
 const LINES = ["I’m free to talk!", "Oh!", "Hello?", <>Psst&hellip;<br />just click it.</>, "Yay!", <>Hello&hellip;<br />is anyone there?</>]; // waiting, ringing, picked up, still not clicked, clicked, and puzzled, which takes turns with still not clicked
 const RINGS = 1.3, NUDGE = RINGS + 3, TURN = 3.2, CHEER = 0.9; // seconds into hovering: when I pick up, after two rings, and when I hint at clicking. TURN: how long I say each hint. CHEER: how long I celebrate a click before the page opens
+
+const LAND = 0.35, LOOSE = 0.55, PLUGGED = 1.8, SETTLED = 2.4; // seconds into arriving: when I've hopped up, the cord's loose end appears, it reaches the button, and I start talking
+let plugged = false; // since the page loaded
 
 /** A small tile of marker ink: the colour, a little blotchy and grainy like my drawings */
 function ink(pen: CanvasRenderingContext2D, [red, green, blue]: number[]) {
@@ -35,11 +39,12 @@ const PLUG: Point[] = [[-0.4, -1.05], [0.6, -1.18], [1.45, -1.02], [1.85, -0.66]
 const rough = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
 
 /** The end of the home page: I'm waiting beside my phone, and its curly cord runs to the "Get in Touch" button.
+ *  The first time I'm scrolled to, I hop up and the cord leaps over and plugs into the button, which is gray until then.
  *  Hovering the button makes the cord wiggle and the phone ring, which surprises me, then I pick up. After a while without a click I look hopeful and say to click it, then puzzled that nobody's there, in turns, and it hops. A click makes me cheer, with confetti, before the contact page opens. Until then it's hung up, so it's clear the button starts the call.
  *  Below 1024px I'm under the button, and my bubble is above my head.
  *  The bubble uses the ink filters in Peek (TennisBall.tsx), which is on the same page. */
 export default function LetsTalk() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0), [ready, setReady] = useState(plugged); // whether I can talk yet
   const section = useRef<HTMLDivElement>(null), words = useRef<HTMLDivElement>(null), button = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null);
   const plug = useRef<HTMLSpanElement>(null), bell = useRef<HTMLImageElement>(null), jump = useRef<HTMLDivElement>(null), cord = useRef<HTMLCanvasElement>(null), ring = useRef<(on: boolean) => void>(() => {}), send = useRef<(go: () => void) => void>(() => {});
   const router = useRouter();
@@ -48,34 +53,48 @@ export default function LetsTalk() {
   useLayoutEffect(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pen = cord.current!.getContext("2d")!, navy = ink(pen, [60, 67, 90]), red = ink(pen, [222, 92, 78]), confetti = [red, ink(pen, [242, 190, 69]), ink(pen, [126, 200, 227])];
-    let frame = 0, hovered = false, on = false, sent = false, cheer = 0, power = 0, time = 0, rung = 0, last = 0, coils = 0, later = 0; // power: how much the cord wiggles, 0-1; rung: how long the button has been hovered; later: the hint without motion, or the page change; cheer: how long since the click
+    let clicked: (() => void) | undefined; // before I'd arrived: where it goes
+    let frame = 0, hovered = false, on = false, sent = false, cheer = 0, power = 0, time = 0, rung = 0, last = 0, coils = 0, later = 0, intro = plugged || still ? Infinity : -1; // intro: how long I've been arriving, -1 until I'm scrolled to; power: how much the cord wiggles, 0-1; rung: how long the button has been hovered; later: the hint without motion, or the page change; cheer: how long since the click
 
     const draw = () => {
       const { left, top, width, height } = section.current!.getBoundingClientRect(), from = button.current!.querySelector(".cta-pill")!.getBoundingClientRect(), to = plug.current!.getBoundingClientRect();
       const size = me.current!.offsetWidth, thick = Math.max(7.5, size * 0.02), r = thick * 1.2, stacked = innerWidth < 1024;
-      const end: Point = [to.left - left, to.top - top];
-      // Out of the button's side, or straight down from it when I'm below
-      const start: Point = stacked ? [from.left - left + 34, from.bottom - top - 4] : [from.right - left - 4, from.top - top + from.height / 2];
-      const along = (far: number): Point => stacked ? [start[0], start[1] + far * thick] : [start[0] + far * thick, start[1]], back = (far: number): Point => [end[0] - far * thick, end[1]], out = along(4.6), into = back(4); // plugged in at both ends, and straight there before it curls
-      const across = into[0] - out[0], far = Math.hypot(across, into[1] - out[1]);
-      const bends: Point[] = [out, stacked ? [out[0] - 12, out[1] + far * 0.6] : [out[0] + far * 0.31, out[1]], stacked ? [into[0] - size * 0.07 - across * 0.65, into[1] - Math.max(0, size * 0.25 - across)] : [into[0] - far * 0.36, into[1] + size * 0.03], into];
-      if (!power || !coils) coils = Math.round(bends.reduce((sum, p, i) => i ? sum + Math.hypot(p[0] - bends[i - 1][0], p[1] - bends[i - 1][1]) : sum, far) / 2 / (r * 3.1));
-
-      const points = Array.from({ length: coils * 18 + 1 }, (_, i) => {
-        const t = i / (coils * 18), u = 1 - t, curl = r * Math.min(1, t / 0.035, u / (stacked ? 0.09 : 0.035)) * (1 + 0.12 * Math.sin(i * 0.23)), turned = (i / 9 + (stacked ? 1.8 - t / 2 : 1.3)) * Math.PI; // the first and last curls line up with the plugs
-        const [x, y] = [0, 1].map(k => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]);
-        const wave = power * r * Math.sin(Math.PI * t) * Math.sin(t * 16 - time * 15);
-        return [x + curl * 1.25 * Math.cos(turned), y + curl * Math.sin(turned) + wave];
-      });
-      points.unshift(...[0, 1, 2, 3, 4].map(along));
-      points.push(...[3, 2, 1, 0].map(back));
-
-      // Drawn from one end to the other in short strokes, the red just behind its outline, so each loop passes over the last. Safari can't keep up with many more strokes than this.
-      // While ringing it's redrawn a few times a second, like the bubble
-      const sharp = Math.min(2, devicePixelRatio), take = Math.floor(time / 0.2) % 3 * 1000, step = 3, cols = Math.floor(width * sharp), rows = Math.floor(height * sharp);
+      const sharp = Math.min(2, devicePixelRatio), cols = Math.floor(width * sharp), rows = Math.floor(height * sharp);
       if (cord.current!.width !== cols || cord.current!.height !== rows) Object.assign(cord.current!, { width: cols, height: rows });
       pen.setTransform(sharp, 0, 0, sharp, 0, 0);
       pen.clearRect(0, 0, width, height);
+      if (intro < LOOSE) return;
+
+      const end: Point = [to.left - left, to.top - top];
+      // Out of the button's side, or straight down from it when I'm below
+      let start: Point = stacked ? [from.left - left + 34, from.bottom - top - 4] : [from.right - left - 4, from.top - top + from.height / 2], way = stacked ? Math.PI / 2 : 0;
+      const loose = intro < PLUGGED, flown = ease(clamp((intro - LOOSE - 0.3) / (PLUGGED - LOOSE - 0.3))), arc = Math.sin(flown * Math.PI);
+      if (loose) { // its end peeks out from the phone, then leaps over to the button
+        const peek = clamp((intro - LOOSE) / 0.3), short = 26 * Math.sin(Math.PI * clamp((flown - 0.8) / 0.2)); // stops just short, then pushes in
+        start = [mix(end[0] - 30 - peek * Math.min(120, end[0] * 0.4), start[0] + (stacked ? 0 : short), flown), mix(end[1] - 26 * peek * (1 + 0.4 * Math.sin(time * 14)), start[1] + (stacked ? short : 0), flown) - arc * (stacked ? 30 : 190)];
+        way = mix(0.35, way, flown) - Math.sin(flown * 2 * Math.PI) * 0.45;
+      }
+      const cos = Math.cos(way), sin = Math.sin(way), flip = stacked ? -1 : 1;
+      const along = (far: number, off = 0): Point => [start[0] + (far * cos - off * flip * sin) * thick, start[1] + (far * sin + off * flip * cos) * thick], back = (far: number, off = 0): Point => [end[0] - far * thick, end[1] + off * thick], out = along(4.6), into = back(4); // plugged in at both ends, and straight there before it curls
+      const across = into[0] - out[0], far = Math.hypot(across, into[1] - out[1]);
+      const bend = far * (stacked ? 0.6 : 0.31), bends: Point[] = [out, [out[0] + bend * cos - (stacked ? 12 : 0), out[1] + bend * sin], stacked ? [into[0] - size * 0.07 - across * 0.65, into[1] - Math.max(0, size * 0.25 - across)] : [into[0] - far * 0.36, into[1] + size * 0.03], into];
+      const wanted = bends.reduce((sum, p, i) => i ? sum + Math.hypot(p[0] - bends[i - 1][0], p[1] - bends[i - 1][1]) : sum, far) / 2 / (r * 3.1);
+      if (loose) coils = Math.max(3, mix(wanted, Math.round(wanted), flown ** 12)); // more of it comes out as it goes
+      else if (!power || !coils || coils % 1) coils = Math.round(wanted);
+
+      const bits = Math.round(coils * 18), wiggle = loose ? 1 - 0.8 * flown : power;
+      const points = Array.from({ length: bits + 1 }, (_, i) => {
+        const t = i / bits, u = 1 - t, curl = r * Math.min(1, t / 0.035, u / (stacked ? 0.09 : 0.035)) * (1 + 0.12 * Math.sin((i - bits) * 0.23)), turned = ((i - bits) / 9 + (stacked ? 1.8 - t / 2 : 1.3)) * Math.PI; // the first and last curls line up with the plugs
+        const [x, y] = [0, 1].map(k => u ** 3 * bends[0][k] + 3 * u * u * t * bends[1][k] + 3 * u * t * t * bends[2][k] + t ** 3 * bends[3][k]);
+        const wave = wiggle * r * Math.sin(Math.PI * t) * Math.sin(t * 16 - time * 15);
+        return [x + curl * 1.25 * Math.cos(turned), y + curl * Math.sin(turned) + wave];
+      });
+      points.unshift(...[0, 1, 2, 3, 4].map(far => along(far)));
+      points.push(...[3, 2, 1, 0].map(far => back(far)));
+
+      // Drawn from one end to the other in short strokes, the red just behind its outline, so each loop passes over the last. Safari can't keep up with many more strokes than this.
+      // While ringing it's redrawn a few times a second, like the bubble
+      const take = Math.floor(time / 0.2) % 3 * 1000, step = 3;
       pen.lineCap = pen.lineJoin = "round"; // sharp joins shoot out spikes where the cord starts, as its points nearly touch there
       const stroke = (i: number, style: CanvasPattern, wide: number) => {
         if (i < 1 || i >= points.length) return;
@@ -88,10 +107,14 @@ export default function LetsTalk() {
       for (let i = 1; i < points.length + step; i += step) { stroke(i, navy, thick); stroke(i - step, red, thick * 0.46); }
       // The plugs, pushed into the button and the phone, drawn like the cord: an uneven line that runs past where it began, and red a little off it
       for (const [side, seed] of [[along, 0], [back, 50]] as const) {
-        const at = ([far, off]: Point, n: number): Point => {
-          const [x, y] = side(far + 0.07 * rough(n + seed + take)), o = (off + 0.09 * rough(n + seed + take + 0.5)) * thick;
-          return stacked && side === along ? [x + o, y] : [x, y + o];
-        };
+        const at = ([far, off]: Point, n: number) => side(far + 0.07 * rough(n + seed + take), off + 0.09 * rough(n + seed + take + 0.5));
+        if (loose && !seed) for (const off of [-0.5, 0.5]) { // its prongs
+          pen.strokeStyle = navy;
+          pen.lineWidth = thick * 0.55;
+          pen.beginPath();
+          for (const far of [-0.4, -1.5]) pen.lineTo(...side(far, off));
+          pen.stroke();
+        }
         const shape = PLUG.map(at), line = [...shape, ...shape.slice(0, 3)].flatMap((p, n, all) => n ? [[(all[n - 1][0] + p[0]) / 2, (all[n - 1][1] + p[1]) / 2], [(all[n - 1][0] + p[0] * 6 + (all[n + 1] ?? p)[0]) / 8, (all[n - 1][1] + p[1] * 6 + (all[n + 1] ?? p)[1]) / 8]] : []);
         pen.fillStyle = red;
         pen.beginPath();
@@ -121,11 +144,25 @@ export default function LetsTalk() {
       }
     };
 
+    // Me below the edge and the button gray, then how I arrive. Once it's over, everything's back to how it is without it
+    const arrive = () => {
+      const over = intro >= SETTLED, up = 1 - (1 - clamp(intro / LAND)) ** 3, on = intro - PLUGGED, landed = intro - LAND * 0.7, lit = clamp(on / 0.12);
+      for (const el of [jump.current!, bell.current!]) el.style.translate = over ? "" : `0 ${104 * (1 - up)}%`;
+      const squash = landed > 0 && !over ? 0.1 * Math.exp(-5 * landed) * Math.sin(15 * landed) : 0;
+      jump.current!.style.scale = squash ? `${1 - squash / 2} ${1 + squash}` : "";
+      bell.current!.style.rotate = on > 0 && !over ? `${5 * Math.sin(Math.PI * clamp(on / 0.52)) * Math.sin(on * 70)}deg` : "";
+      Object.assign(button.current!.style, over ? { filter: "", scale: "" } : { filter: `grayscale(${1 - lit}) contrast(${mix(0.5, 1, lit)}) brightness(${mix(1.37, 1, lit)})`, // solid, so the plug doesn't show through
+        scale: on > 0 ? `${1 + 0.16 * Math.exp(-6 * on) * Math.cos(16 * on)}` : "" });
+      if (over) { intro = Infinity; coils = 0; plugged = true; setReady(true); if (clicked) send.current(clicked); else if (hovered) heed(); }
+    };
+
     const tick = (now: number) => {
       const passed = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += passed;
-      power = Math.min(1, Math.max(0, power + (on ? passed : -passed) * 5));
+      power = Math.min(1, Math.max(0, power + (on ? passed * 5 : -passed * (intro < Infinity ? 1.6 : 5))));
+      if (intro < PLUGGED && intro + passed >= PLUGGED) power = 1; // a jolt as it's plugged in
+      intro += passed * (clicked ? 2.4 : hovered ? 1.7 : 1); // hurries if the button's already hovered or clicked
       const before = rung;
       if (on) rung += passed;
       if (before < RINGS && rung >= RINGS) setStep(2);
@@ -139,23 +176,33 @@ export default function LetsTalk() {
       if (sent) cheer += passed;
       const up = sent ? 0.07 * Math.abs(Math.sin(cheer / 0.42 * Math.PI)) * Math.exp(-0.9 * cheer) : on && rung < RINGS ? start : 0; // I hop when I cheer
       jump.current!.style.scale = up ? `${1 - up / 2} ${1 + up}` : "";
+      if (intro < Infinity) arrive();
       draw();
-      frame = on || power ? requestAnimationFrame(tick) : 0;
+      frame = on || power || intro < Infinity ? requestAnimationFrame(tick) : 0;
     };
     const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const heed = () => {
+      setStep(hovered ? still ? 2 : 1 : 0);
+      clearTimeout(later);
+      if (hovered && still) later = window.setInterval(() => setStep(now => now === 3 ? 5 : 3), TURN * 1000);
+      on = hovered && !still;
+      rung = 0;
+      if (on) run();
+    };
     ring.current = to => {
       if (sent || to === hovered) return; // clicking also focuses the button, which shouldn't ring again
       hovered = to;
-      setStep(to ? still ? 2 : 1 : 0);
-      clearTimeout(later);
-      if (to && still) later = window.setInterval(() => setStep(now => now === 3 ? 5 : 3), TURN * 1000);
-      on = to && !still;
-      rung = 0;
-      if (on) run();
+      if (intro === Infinity) heed(); // it can't ring until it's plugged in
+      else if (intro < 0) { intro = 0; run(); }
     };
     send.current = go => {
       if (still) return go();
       if (sent) return;
+      if (intro < Infinity) { // plug in first
+        clicked = go;
+        intro = Math.max(0, intro);
+        return run();
+      }
       sent = on = true;
       rung = Infinity; // no more ringing or hinting
       setStep(4);
@@ -163,9 +210,16 @@ export default function LetsTalk() {
       run();
     };
 
+    arrive();
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || intro >= 0) return;
+      intro = 0;
+      run();
+    }, { threshold: 0.35 });
+    if (intro < 0) seen.observe(me.current!);
     const sized = new ResizeObserver(draw);
     [section, words].forEach(el => sized.observe(el.current!));
-    return () => { clearTimeout(later); sized.disconnect(); cancelAnimationFrame(frame); };
+    return () => { clearTimeout(later); sized.disconnect(); seen.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
   return (
@@ -189,7 +243,7 @@ export default function LetsTalk() {
         <Image ref={bell} src={phone} alt="" sizes={SIZES} className={`absolute inset-0 h-auto w-full origin-[17%_100%] ${step > 1 ? "opacity-0" : ""}`} />
         <span ref={plug} className="absolute left-[8%] top-[92%]" />
         {LINES.map((line, i) => (
-          <div key={i} className={`speech-sway absolute bottom-[calc(100%+20px)] left-[36%] w-max origin-bottom-left pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none lg:bottom-[62%] lg:left-auto lg:right-[92%] lg:origin-[120%_90%] ${step === i ? "talking" : "scale-50 opacity-0"}`}>
+          <div key={i} className={`speech-sway absolute bottom-[calc(100%+20px)] left-[36%] w-max origin-bottom-left pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none lg:bottom-[62%] lg:left-auto lg:right-[92%] lg:origin-[120%_90%] ${ready && step === i ? "talking" : "scale-50 opacity-0"}`}>
             <div className="speech" style={{ borderRadius: 20, borderWidth: 6 }}>
               <svg viewBox="0 0 34 30" className="max-lg:left-[22%]! max-lg:bottom-[-22px]! max-lg:rotate-90" style={{ width: 25, bottom: 10, strokeWidth: 8 }}><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg>
             </div>

@@ -24,7 +24,7 @@ const arc = (t: number) => Math.sin(Math.PI * clamp(t)); // up and down again
 /** A squash that wobbles out, from t = 0 */
 const wobble = (t: number, fade = 11) => t < 0 ? 0 : Math.sin(t * 22) * Math.exp(-t * fade);
 
-const LINE = 0.75; // seconds for one entry to come in
+const LINE = 0.45; // seconds for one entry to come in
 
 type Scene = (root: HTMLElement) => { duration: number; draw: (t: number) => void };
 
@@ -58,7 +58,7 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
       prop.style.transform = `translate(${10 * size * arc(n)}px, ${size * (crouch * 30 - 368 * n * (1 - n) - 8 * arc(part(after, 0.02, 0.24)))}px) rotate(${-198 * ease(n) - 162 * n}deg)`;
       squash(crouch + 0.13 * wobble(after) - (after < 0 ? 0.1 * wobble(t - THROW, 9) : 0));
       rise(part(t, 0.05, 0.55));
-      lines.forEach((_, i) => { const at = i ? LAND - 0.05 : THROW; line(i, part(t, at, at + LINE), 0, i ? -14 : 16); });
+      lines.forEach((_, i) => { const at = THROW + i * 0.15; line(i, part(t, at, at + LINE), 0, i ? -14 : 16); });
     } };
   },
 
@@ -76,7 +76,7 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
       eyes.style.transform = `translate(${x * reading}%, ${mix(1.4, 3, read) * reading}%)`;
       squash(0.05 * wobble(t - LAND), 3 * reading, 1.5 * reading);
       rise(part(t, 0, 0.5));
-      lines.forEach((_, i) => line(i, part(t, READ + i * EACH, READ + i * EACH + LINE), -34, 0));
+      lines.forEach((_, i) => line(i, part(t, LAND + i * EACH / 2, LAND + i * EACH / 2 + LINE), -34, 0));
     } };
   },
 
@@ -92,12 +92,12 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
     const add = (seconds: number, spot: (n: number) => Point) => { const at = strokes.at(-1)?.to ?? 0.12; strokes.push({ at, to: at + seconds, spot }); };
     let last: Point = [word.x + word.w + 4, base];
     add(0.3, go(ear, [word.x, base], 26));
-    add(0.85, n => [mix(word.x, word.x + word.w + 4, n), base - word.h * 0.2 + word.h * 0.24 * Math.sin(n * 46)]);
+    add(0.6, n => [mix(word.x, word.x + word.w + 4, n), base - word.h * 0.2 + word.h * 0.24 * Math.sin(n * 46)]);
     const writing = strokes[1];
     const rules = lines.slice(1).map((el, i) => {
       const { x, y, w } = box(el), ends: Point[] = [[x, y], [x + w, y]], [a, b] = i % 2 ? ends : ends.reverse();
-      add(0.2, go(last, a));
-      add(0.38, go(a, b));
+      add(0.12, go(last, a));
+      add(0.25, go(a, b));
       el.style.setProperty("--from", i % 2 ? "0" : "100%");
       last = b;
       return strokes.at(-1)!;
@@ -115,7 +115,7 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
       title.style.clipPath = `inset(-10px ${100 - 102 * part(t, writing.at, writing.to)}% -10px -4px)`;
       squash(0.1 * wobble(t - home.to));
       lines.forEach((el, i) => {
-        const at = i ? rules[i - 1].at : writing.to - 0.25;
+        const at = i ? rules[i - 1].at : writing.at;
         line(i, part(t, at, at + LINE), 0, 16);
         if (i) el.style.setProperty("--rule", String(ease(part(t, at, rules[i - 1].to))));
       });
@@ -124,14 +124,14 @@ const SCENES: Record<"toss" | "read" | "write" | "nod", Scene> = {
 
   /** Skills: I nod in my hard hat, which bounces the skills in, nearest first. Then the strongest get highlighted */
   nod: root => {
-    const { all, head, squash } = parts(root), NOD = 0.3, SWEEP = 0.9, EACH = 0.06;
+    const { all, head, squash } = parts(root), NOD = 0.3, SWEEP = 0.7, EACH = 0.06;
     const middle = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return [r.left, r.top + r.height / 2]; };
-    const [x, y] = middle(head), skills = all("skill").map((el, i) => { const at = middle(el); return { el, wait: NOD + Math.min(1.1, Math.hypot(at[0] - x, at[1] - y) / 1500), tilt: i % 2 ? 5 : -5 }; });
+    const [x, y] = middle(head), skills = all("skill").map((el, i) => { const at = middle(el); return { el, wait: NOD + Math.min(0.5, Math.hypot(at[0] - x, at[1] - y) / 3000), tilt: i % 2 ? 5 : -5 }; });
     const marks = [...root.querySelectorAll<HTMLElement>('[data-scene="skill"] .marker')];
     return { duration: SWEEP + marks.length * EACH + 0.6, draw: t => {
       squash(0.13 * arc(part(t, 0.08, 0.55)));
       skills.forEach(({ el, wait, tilt }) => {
-        const k = part(t, wait, wait + 0.8), hop = arc(k * 1.35);
+        const k = part(t, wait, wait + 0.55), hop = arc(k * 1.35);
         el.style.opacity = String(clamp(k * 2.5));
         el.style.transform = `translateY(${-26 * hop * (1 - k * 0.4)}px) rotate(${tilt * hop}deg)`;
       });

@@ -103,7 +103,8 @@ export function useTennisBall() {
     const finish = () => { played = free = true; resized.abort(); cancelAnimationFrame(frame); clear(); turn(eyes, aim(eyes, pointer)); setDone(true); };
     const start = () => {
       ({ draw, clear } = plan(section)); // again, in case the fonts or the window changed
-      addEventListener("resize", finish, { signal: resized.signal });
+      const width = innerWidth; // not for height alone: a phone's address bar slides away while scrolling
+      addEventListener("resize", () => { if (innerWidth !== width) finish(); }, { signal: resized.signal });
       let t = 0, last = Infinity;
       const tick = (now: number) => {
         t += clamp((now - last) / 50) * 0.05;
