@@ -48,7 +48,7 @@ export default function ProjectsCard() {
         className="font-bold text-white mb-10 w-fit whitespace-nowrap"
         style={{ fontSize: "clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem)", lineHeight: 1 }}
       >
-        Some of my<br />recent{" "}
+        Some of my<br />biggest{" "}
         <span data-rally="reel" className={`relative inline-block ${done ? "" : "[clip-path:inset(-0.12em_-0.05em)]"}`}>
         {!done && <Jokes />}
         <span data-rally="word" className="relative inline-block text-[#7EC8E3]">
@@ -70,7 +70,7 @@ export default function ProjectsCard() {
           </div>
           </div>
         ))}
-        {/* I only talk once the heading has settled: "recent pizzas" is long enough to run into the bubble */}
+        {/* I only talk once the heading has settled: "biggest pizzas" is long enough to run into the bubble */}
         <Peek lines={projects.map(p => p.says)} saying={done ? hovered : null} />
         {!done && <Ball />}
       </div>

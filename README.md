@@ -8,7 +8,7 @@ My portfolio: data science, design and photography, with a cartoon version of me
 
 ## What's inside
 
-- **Home:** my name, and characters that flip over into recent projects as you scroll
+- **Home:** my name, and characters that flip over into my biggest projects as you scroll
 - **About:** my background, music, favorite food and places on a map
 - **Data** and **Design:** projects pinned to a corkboard, with filters and case studies
 - **Photography:** portrait, urban & landscape, and graduation galleries

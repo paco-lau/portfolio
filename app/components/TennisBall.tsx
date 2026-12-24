@@ -164,7 +164,7 @@ export function Peek({ lines, saying }: { lines: string[]; saying: number | null
         {/* Only my outline can be hovered or clicked, not the empty corners around it */}
         <div className="pointer-events-auto absolute inset-0 [clip-path:polygon(38%_0,62%_0,80%_9%,94%_24%,100%_45%,96%_66%,90%_86%,76%_100%,28%_100%,12%_86%,4%_66%,0_45%,5%_28%,14%_16%,26%_7%)]" />
         {lines.map((line, i) => (
-          <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px,var(--room))] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i && room > 170 ? "talking" : "scale-50 opacity-0"}`} style={{ "--room": `${Math.max(room, 170)}px` } as React.CSSProperties}>
+          <div key={line} className={`speech-sway absolute bottom-[34%] right-[calc(100%+46px)] hidden w-max max-w-[min(15.5vw,320px,var(--room))] origin-[120%_90%] pointer-events-none transition-[opacity,scale] duration-250 ease-[cubic-bezier(0.3,1.5,0.5,1)] motion-reduce:transition-none xl:block ${saying === i && room > 155 ? "talking" : "scale-50 opacity-0"}`} style={{ "--room": `${Math.max(room, 155)}px` } as React.CSSProperties}>
             <div className="speech"><svg viewBox="0 0 34 30"><path d="M0 -20C5 4 17 20 38 27 24 36 8 35 0 25" /></svg></div>
             <p className="relative px-5 py-3.5 text-[clamp(14px,1.25vw*var(--zoom-fix),22px)] leading-snug font-bold text-[#181a18]">{line}</p>
           </div>
