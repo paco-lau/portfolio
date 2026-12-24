@@ -73,7 +73,6 @@ export default function SSLCaseStudyPage() {
         logo={sslLogo}
         kicker="Space Sciences Lab, UC Berkeley"
         title="Auroral Image Classification"
-        tagline="Do earlier sky photos help a model spot aurora? Not clearly. The labels it learned from were the bigger problem."
         visual={
           <div className="grid grid-cols-2 gap-1 max-w-[460px] mx-auto">
             {/* the circle trims the black corners off each photo */}

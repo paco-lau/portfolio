@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import face from "../../assets/about/paco-head.webp";
 import ball from "../../assets/footer/ball.webp";
 import camera from "../../assets/footer/camera.webp";
 import card from "../../assets/footer/card.webp";
@@ -39,12 +40,16 @@ const Links = ({ links, className }: { links: FooterLink[]; className: string })
   <a key={href} href={href} {...(newTab && outside)} className={`${link} ${className}`}>{label}</a>
 ));
 
-/** My name, the links, and my things on the wooden shelf from About. They hop when hovered (CastHops) */
+/** My head and name, the links, and my things on the wooden shelf from About. They hop when hovered (CastHops) */
 export default function Footer() {
   return (
     <footer id="contact" className="bg-[#181a18] px-6 pt-14 pb-8 font-sans font-medium text-[#F5F0E8] [--cta-line:#F5F0E8] sm:px-10 md:px-16">
       <div className="flex flex-col justify-between gap-8 lg:flex-row">
-        <HomeLink className={`${link} self-start text-[clamp(3rem,5vw*var(--zoom-fix),5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]`}>Paco Lau</HomeLink>
+        <HomeLink className={`${link} flex items-center gap-[0.2em] self-start whitespace-nowrap text-[clamp(3rem,5vw*var(--zoom-fix),5rem)] leading-[0.9] font-extrabold tracking-[-0.055em]`}>
+          {/* The outline keeps my dark hair from disappearing, like in the navbar, and turns blue with my name */}
+          <Image src={face} alt="" sizes="100px" className="h-[1.05em] w-auto" style={{ color: "inherit", filter: ["1.5px 0", "-1.5px 0", "0 1.5px", "0 -1.5px"].map(o => `drop-shadow(${o} 0 currentColor)`).join(" ") }} />
+          Paco Lau
+        </HomeLink>
         <div className="flex flex-col gap-4 sm:text-lg lg:items-end">
           <div className="flex flex-wrap gap-x-6 gap-y-3 sm:gap-x-8"><Links links={pages} className="" /></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8">

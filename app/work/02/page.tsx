@@ -1,12 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { useRef } from "react";
-import { motion } from "framer-motion";
+import Image, { type StaticImageData } from "next/image";
+import { useRef, useState } from "react";
+import CtaButton from "../../components/CtaButton";
 import Footer from "../../components/Footer";
-import { Card, CaseStudyEnd, Carousel, FadeIn, HeroMeta, SectionRail, ease } from "../CaseStudy";
+import { Band, Card, CaseStudyEnd, Claim, FadeIn, FlowArrow, Impact, Numbered, Point, ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
-import globalBanner from "../../../assets/projects/design/global-inheritance/globalinheritance-banner.png";
+import logo from "../../../assets/projects/design/global-inheritance/global-inheritance-logo.webp";
+import oldHome from "../../../assets/projects/design/global-inheritance/old-home.webp";
 import wireframeCoachella from "../../../assets/projects/design/global-inheritance/wireframe-coachella.png";
 import wireframeCallToArtists from "../../../assets/projects/design/global-inheritance/wireframe-call-to-artists.png";
 import wireframePrograms from "../../../assets/projects/design/global-inheritance/wireframe-programs.png";
@@ -17,413 +18,275 @@ import finalProgram from "../../../assets/projects/design/global-inheritance/fin
 import finalNews from "../../../assets/projects/design/global-inheritance/final-news.png";
 import finalDonate from "../../../assets/projects/design/global-inheritance/final-donate.png";
 import finalGetInvolved from "../../../assets/projects/design/global-inheritance/final-get-involved.png";
-import finalCallToArtists from "../../../assets/projects/design/global-inheritance/final-call-to-artists.png";
+import finalPartnerships from "../../../assets/projects/design/global-inheritance/final-partnerships.webp";
+import finalContact from "../../../assets/projects/design/global-inheritance/final-contact.webp";
+import finalArtists from "../../../assets/projects/design/global-inheritance/final-artists.webp";
 
-const ACCENT = "#2F8FC7";
+const BLUE = "#0B6BA0"; // the banner's blue, dark enough for cream text
+const CREAM = "#F5F0E8";
+const SAND = "#e8e3db";
+
+const SECTIONS = [
+  { id: "overview", label: "Overview", onColor: true },
+  { id: "background", label: "Background" },
+  { id: "research", label: "Research" },
+  { id: "design", label: "Design" },
+  { id: "final", label: "Final\nProduct" },
+  { id: "results", label: "Results" },
+  { id: "impact", label: "My Impact" },
+  { id: "slides", label: "Slides", onColor: true },
+];
+
+const text: React.CSSProperties = { fontSize: "17px", lineHeight: 1.55 };
+const caption: React.CSSProperties = { fontSize: "15px", color: "rgba(24,26,24,0.7)" };
+
+const List = ({ items }: { items: React.ReactNode[] }) => <Numbered accent={BLUE} size={17} items={items} />;
+
+const TAKEAWAYS = [
+  { t: "Show the mission and the incentives fast", items: ["Clear, short language", "Visual hierarchy", "Program highlights", "Visual storytelling", "Measurable outcomes", "Testimonials"] },
+  { t: "Guide people toward taking action", items: ["Buttons and links", "Calls to action throughout", "Shorter pages", "Action confirmation", "Program and event filters", "Grouped categories"] },
+];
+
+const WIREFRAMES = [
+  { src: wireframeCoachella, t: "Coachella", d: "New: activations and volunteer sign-up" },
+  { src: wireframeCallToArtists, t: "Call to Artists", d: "New: apply and join the artist community" },
+  { src: wireframePrograms, t: "Programs", d: "New: a gallery of every initiative" },
+  { src: wireframeAbout, t: "About", d: "Refreshed: mission, history, milestones" },
+];
+
+// sampled from the style guide in the deck
+const PALETTE = [
+  { name: "Primary", colors: [["Dark Sea", "#0A3C4B"], ["Butter", "#FEF5DA"], ["Tangerine", "#FF8600"]] },
+  { name: "Secondary", colors: [["Sea", "#8EBFF0"], ["Matcha", "#B5B500"], ["Blush", "#F55F88"], ["Blue Tint", "#93DAD7"]] },
+];
+
+const PAGES: { t: string; d: string; points: string[]; src: StaticImageData }[] = [
+  { t: "Landing", src: finalLanding, d: "Leads with the mission, impact numbers, partners, and initiatives, so it\u2019s easy to learn and stay engaged.", points: ["Globe that shows impact", "Program cards", "Quick sign-up"] },
+  { t: "About", src: finalAbout, d: "Tells the mission and history through animation and interactive storytelling.", points: ["Mission statement", "Timeline", "Impact metrics"] },
+  { t: "Programs", src: finalProgram, d: "Shows the wide range of programs in one lively, browsable place.", points: ["Program card carousel", "Image gallery", "Recent updates"] },
+  { t: "News", src: finalNews, d: "Collects news coverage, blog posts, and press features.", points: ["Sorting", "Most recent news first", "Key tags highlighted"] },
+  { t: "Donate", src: finalDonate, d: "Builds trust by showing where the money goes, with ways to donate up front.", points: ["Clear breakdown of funds", "Easy ways to donate", "Testimonials"] },
+  { t: "Get Involved", src: finalGetInvolved, d: "Brings volunteer opportunities together, so people can find a cause they care about.", points: ["Current opportunities", "Organized in one database", "Frequently asked questions"] },
+];
+
+const FIXES = [
+  ["The site\u2019s purpose was unclear and text-heavy", "The landing page opens with the mission and impact numbers"],
+  ["Pages were scattered and repeated each other", "A permanent navigation bar and a clearer site structure"],
+  ["Volunteering and donating weren\u2019t obvious", "Frequent calls to action and one volunteer hub"],
+  ["Visuals, testimonials, and impact were underused", "An impact globe, a timeline, and testimonials"],
+];
+
+/** One redesigned page at a time. */
+function PageViewer() {
+  const [index, setIndex] = useState(0);
+  const p = PAGES[index];
+  return (
+    <>
+      <div className="flex flex-wrap gap-2.5">
+        {PAGES.map((x, i) => (
+          <button key={x.t} onClick={() => setIndex(i)} aria-pressed={i === index} className={`min-h-11 px-5 rounded-full border border-[#181a18] font-sans font-semibold cursor-pointer ${i === index ? "bg-[#7EC8E3]" : ""}`}>{x.t}</button>
+        ))}
+      </div>
+      <div aria-live="polite" className="grid grid-cols-1 lg:grid-cols-[1fr_1.8fr] gap-8 lg:gap-10 items-center mt-8">
+        <div>
+          <h4 className="font-bold mb-3" style={{ fontSize: "28px", lineHeight: 1.15 }}>{p.t}</h4>
+          <p className="font-sans mb-5" style={text}>{p.d}</p>
+          <List items={p.points} />
+        </div>
+        <Shot key={p.t} src={p.src} alt={`Redesigned ${p.t} page`} className="bg-white" />
+      </div>
+    </>
+  );
+}
 
 export default function GlobalInheritanceCaseStudyPage() {
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const footerWrapRef = useRef<HTMLDivElement | null>(null);
+
   return (
     <>
-      <SectionRail accent={ACCENT} sectionRefs={sectionRefs} footerWrapRef={footerWrapRef} />
+      <SectionRail accent={BLUE} onColor={{ accent: "#7EC8E3", text: CREAM }} sectionRefs={sectionRefs} footerWrapRef={footerWrapRef} sections={SECTIONS} />
 
-      {/* Hero */}
-      <section
-        className="relative w-full min-h-screen pt-24 pb-12 lg:pb-24 flex items-center overflow-hidden"
-        style={{
-          backgroundColor: "#F5F0E8",
-        }}
+      <StoryHero
+        ref={el => { sectionRefs.current[0] = el; }}
+        bg={BLUE}
+        dark
+        logo={logo}
+        logoAlt="Global Inheritance"
+        kicker="An art-driven nonprofit at festivals like Coachella"
+        title="Brand & Website Re-Design"
+        visual={<Shot eager src={finalLanding} alt="Redesigned landing page that says Together we can tackle the world's biggest problems, with a Get Involved button" />}
+        facts={[
+          ["My role", "Website UI/UX Designer"],
+          ["Team", "1 lead, 6 designers, 2 advisors, 1 mentor"],
+          ["When", "February - May 2026"],
+        ]}
       >
-        <div className="relative w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48">
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
-            <span
-              className="font-sans inline-block"
-              style={{ fontSize: "14px", fontWeight: 600, padding: "6px 16px", borderRadius: "999px", backgroundColor: ACCENT, color: "#F5F0E8" }}
-            >
-              Global Inheritance&ensp;|&ensp;Feb 2026 - May 2026
-            </span>
-            <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>
-              Brand &amp; Website Re-Design
-            </h1>
-            <HeroMeta role="Website UI/UX Designer" team={["1 Lead", "2 Advisors", "5 Designers", "1 Mentor"]} />
-          </motion.div>
+        <div><CtaButton href="#slides">See the slides</CtaButton></div>
+      </StoryHero>
 
-          <div className="relative">
-            <motion.div
-              className="absolute pointer-events-none rounded-full"
-              style={{
-                width: 1040, height: 680, left: "50%", top: "50%", marginLeft: -520, marginTop: -340, zIndex: 0,
-                background: `radial-gradient(ellipse, ${ACCENT}59 0%, ${ACCENT}1a 45%, transparent 70%)`,
-              }}
-              animate={{ scale: [1, 1.08, 0.95, 1] }}
-              transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="relative rounded-2xl overflow-hidden"
-              style={{ zIndex: 1 }}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1, ease }}
-            >
-              <Image src={globalBanner} alt="Global Inheritance brand and website re-design" priority className="w-full h-auto" />
-            </motion.div>
+      <Band id="background" ref={el => { sectionRefs.current[1] = el; }} title="Background">
+        <FadeIn><Claim>The website wasn&rsquo;t keeping up with the work</Claim></FadeIn>
+        <FadeIn>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-9">
+            <Point title="What is Global Inheritance?">A 501(c)(3) nonprofit that uses art to inspire action on environmental and social issues.</Point>
+            <Point title="What do they do?">Installations, Carpoolchella, speaker series, and cultural activations at festivals like Coachella.</Point>
+            <Point title="Where did I fit in?">I was one of six designers. I worked on the research, the personas, the wireframes, and the final UI.</Point>
           </div>
+        </FadeIn>
+        <FadeIn>
+          <Card style={{ backgroundColor: BLUE, color: CREAM }}>
+            <p className="font-sans text-[17px]">The question</p>
+            <p className="font-bold mt-3 max-w-[52ch]" style={{ fontSize: "clamp(1.35rem, 2.4vw * var(--zoom-fix), 1.9rem)", lineHeight: 1.3 }}>How might we redesign Global Inheritance&rsquo;s website to sustainably communicate its year-round impact, ensure intentionality, and inspire broader connections to take action?</p>
+          </Card>
+        </FadeIn>
+      </Band>
+
+      <Band id="research" ref={el => { sectionRefs.current[2] = el; }} title="Research" bg={SAND}>
+        <FadeIn><Claim>People cared, but the site didn&rsquo;t show them what to do</Claim></FadeIn>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <FadeIn>
+            <SubTitle>1. We audited the old site</SubTitle>
+            <List items={[
+              <><strong>Clarity:</strong> the purpose was unclear, and the pages were heavy with text.</>,
+              <><strong>Navigation:</strong> pages were scattered, repeated, and long. People prefer simple browsing they can filter.</>,
+              <><strong>Actions:</strong> volunteering and donating weren&rsquo;t obvious, and nothing guided people to a next step.</>,
+              <><strong>Visuals:</strong> key information was buried, and visuals, testimonials, and impact were underused.</>,
+            ]} />
+          </FadeIn>
+          <FadeIn delay={0.06}>
+            <Shot src={oldHome} alt="Old Global Inheritance home page that says Together we can inspire millions, with a Submit Art button" />
+            <p className="font-sans mt-3" style={caption}>The old home page. Its main button was &ldquo;Submit Art.&rdquo;</p>
+          </FadeIn>
         </div>
 
-      </section>
-
-      <div className="bg-[#F5F0E8]">
-        {/* ---------------- GUIDING QUESTION + MY ROLE ---------------- */}
-        <section
-          id="role"
-          ref={el => { sectionRefs.current[0] = el; }}
-          className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
-        >
-          <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>My Role</h2>
-          </FadeIn>
-
-          <FadeIn>
-            <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-              Global Inheritance is a 501(c)3 nonprofit that creates art-driven experiences &mdash; installations, Carpoolchella, speaker series, cultural activations at festivals like Coachella &mdash; to inspire action on environmental and social issues. Their site wasn&rsquo;t keeping pace with that work, so the team set out to answer: <strong className="font-bold">How might we redesign Global Inheritance&rsquo;s website to sustainably communicate its year-round impact, ensure intentionality, and inspire broader connections to take action?</strong>
-            </p>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mt-6">
-            <FadeIn>
-              <p className="font-sans" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-                As one of six designers on this team, I contributed to the competitive analysis and website audit, helped synthesize findings from user surveys into personas and key takeaways, and designed wireframes and final UI across the redesigned pages.
-              </p>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <Card>
-                <p className="font-sans mb-4" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>Contributed</p>
-                <ul className="space-y-2">
-                  {["Competitive analysis & website audit", "Research synthesis & personas", "Wireframing", "Final UI design"].map(r => (
-                    <li key={r} className="font-sans" style={{ fontSize: "14px", color: "rgba(24,26,24,0.65)" }}>{r}</li>
-                  ))}
-                </ul>
-              </Card>
-            </FadeIn>
+        <FadeIn>
+          <SubTitle>2. We compared four similar organizations</SubTitle>
+          <p className="font-sans mb-6" style={text}>The Ocean Cleanup, Eventbrite, Catchafire, and charity: water.</p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-9">
+            <Point rule={BLUE} title="What works">Strong, contrasting branding, and credibility backed by statistics and evidence.</Point>
+            <Point rule={BLUE} title="What doesn&rsquo;t">Too much text, too many competing buttons, and navigation that changes from page to page.</Point>
           </div>
-        </section>
+        </FadeIn>
 
-        {/* ---------------- RESEARCH ---------------- */}
-        <section
-          id="research"
-          ref={el => { sectionRefs.current[1] = el; }}
-          className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
-        >
-          <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Research</h2>
-          </FadeIn>
-
-          <FadeIn>
-            <p className="font-sans mb-10" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-              The team ran a competitive analysis, a full audit of the existing website, and surveyed 9 past Global Inheritance volunteers to understand where the current site was falling short.
-            </p>
-          </FadeIn>
-
-          {/* Competitive Analysis */}
-          <FadeIn>
-            <p className="font-sans mb-4" style={{ fontSize: "14px", color: "rgba(24,26,24,0.5)" }}>Competitive Analysis &mdash; benchmarked against The Ocean Cleanup, Eventbrite, Catchafire, and charity: water</p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            <FadeIn>
-              <Card style={{ height: "100%" }}>
-                <p className="font-sans mb-4" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>What&rsquo;s Working</p>
-                <ul className="space-y-2">
-                  {["Strong, contrasting visual branding", "Credibility through statistics and evidence"].map(p => (
-                    <li key={p} className="font-sans" style={{ fontSize: "14px", color: "rgba(24,26,24,0.65)" }}>{p}</li>
-                  ))}
-                </ul>
-              </Card>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <Card style={{ height: "100%" }}>
-                <p className="font-sans mb-4" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>What&rsquo;s NOT Working</p>
-                <ul className="space-y-2">
-                  {["Information overload from too much text and competing CTAs", "Inconsistent navigation and design across pages"].map(p => (
-                    <li key={p} className="font-sans" style={{ fontSize: "14px", color: "rgba(24,26,24,0.65)" }}>{p}</li>
-                  ))}
-                </ul>
-              </Card>
-            </FadeIn>
+        <FadeIn>
+          <SubTitle>3. We surveyed nine past volunteers</SubTitle>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-9">
+            <Point rule={BLUE} title="Signing up had friction">The sign-up flow added extra steps between being interested and getting involved.</Point>
+            <Point rule={BLUE} title="It&rsquo;s more than the cause">Volunteers come for the events, the environmental mission, and career growth.</Point>
+            <Point rule={BLUE} title="Incentives weren&rsquo;t clear">Almost no one felt the incentives for volunteering were clearly communicated.</Point>
           </div>
+        </FadeIn>
+      </Band>
 
-          {/* Website Audit */}
-          <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "14px", color: "rgba(24,26,24,0.5)" }}>Website Audit &mdash; four recurring pain points across the current site:</p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            {[
-              { t: "Clarity & Understanding", d: ["Unclear purpose of platform", "Text-heavy and harder to digest"] },
-              { t: "Navigation & Structure", d: ["Scattered, redundant pages and long scrolling", "Users prefer simple, filterable browsing"] },
-              { t: "Actions & User Flow", d: ["Key actions like volunteering or donating aren’t obvious", "Users aren’t clearly guided to next steps"] },
-              { t: "Visuals & Engagement", d: ["Inconsistent hierarchy; key info is buried", "Visuals, testimonials, and impact go underused"] },
-            ].map((c, i) => (
-              <FadeIn key={c.t} delay={i * 0.05}>
-                <Card style={{ height: "100%" }}>
-                  <p className="font-sans mb-3" style={{ fontSize: "15px", fontWeight: 700 }}>{c.t}</p>
-                  <ul className="space-y-1.5">
-                    {c.d.map(line => (
-                      <li key={line} className="font-sans" style={{ fontSize: "13px", color: "rgba(24,26,24,0.55)", lineHeight: 1.5 }}>{line}</li>
-                    ))}
-                  </ul>
-                </Card>
-              </FadeIn>
+      <Band id="design" ref={el => { sectionRefs.current[3] = el; }} title="Design">
+        <FadeIn><Claim>Two takeaways from the research guided the design</Claim></FadeIn>
+        <FadeIn>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-9">
+            {TAKEAWAYS.map(k => (
+              <Point key={k.t} rule={BLUE} title={k.t}>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 mt-3 list-disc pl-5">
+                  {k.items.map(i => <li key={i}>{i}</li>)}
+                </ul>
+              </Point>
             ))}
           </div>
+        </FadeIn>
 
-          {/* User Surveys */}
-          <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "14px", color: "rgba(24,26,24,0.5)" }}>User Surveys &mdash; 9 past Global Inheritance volunteer respondents surfaced three themes:</p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { t: "Friction in Sign Up", d: "The current sign-up flow adds unnecessary steps between interest and involvement." },
-              { t: "Motivated by More Than Cause", d: "Volunteers return for the events, the environmental mission, and career growth — not just altruism." },
-              { t: "Gap in Incentives", d: "Almost no one felt incentives for volunteering were clearly communicated." },
-            ].map((c, i) => (
-              <FadeIn key={c.t} delay={i * 0.08}>
-                <Card style={{ height: "100%" }}>
-                  <p className="font-sans mb-3" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>{c.t}</p>
-                  <p className="font-sans" style={{ fontSize: "14px", color: "rgba(24,26,24,0.6)", lineHeight: 1.6 }}>{c.d}</p>
-                </Card>
-              </FadeIn>
+        <FadeIn>
+          <SubTitle>We wireframed three new pages and a refreshed About</SubTitle>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {WIREFRAMES.map(w => (
+              <figure key={w.t}>
+                <div className="relative rounded-xl overflow-hidden bg-white shadow-lg" style={{ aspectRatio: "380 / 682" }}>
+                  <Image src={w.src} alt={`Wireframe of the ${w.t} page`} fill sizes="(min-width: 1024px) 22vw, 45vw" className="object-contain object-top" />
+                </div>
+                <figcaption className="font-sans mt-3" style={caption}><strong className="block text-[17px] text-[#181a18]">{w.t}</strong>{w.d}</figcaption>
+              </figure>
             ))}
           </div>
-        </section>
+        </FadeIn>
 
-        {/* ---------------- DESIGN & ITERATION ---------------- */}
-        <section
-          id="design"
-          ref={el => { sectionRefs.current[2] = el; }}
-          className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
-        >
-          <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Design &amp; Iteration</h2>
-          </FadeIn>
-
-          {/* Personas */}
-          <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-              Research findings converged into two personas that shaped every design decision that followed.
-            </p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-            <FadeIn>
-              <Card style={{ height: "100%" }}>
-                <p className="font-sans" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>Allison Y.</p>
-                <p className="font-sans mb-4" style={{ fontSize: "12px", color: "rgba(24,26,24,0.45)" }}>Student / First-Time Visitor</p>
-                <p className="font-sans mb-1" style={{ fontSize: "13px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Needs</p>
-                <p className="font-sans mb-3" style={{ fontSize: "13px", color: "rgba(24,26,24,0.6)", lineHeight: 1.5 }}>Clear, immediate understanding of mission and impact; simple pathways to learn more or act.</p>
-                <p className="font-sans mb-1" style={{ fontSize: "13px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Pain Points</p>
-                <p className="font-sans" style={{ fontSize: "13px", color: "rgba(24,26,24,0.6)", lineHeight: 1.5 }}>Doesn&rsquo;t quickly understand what the organization does; feels overwhelmed or unsure where to start.</p>
-              </Card>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <Card style={{ height: "100%" }}>
-                <p className="font-sans" style={{ fontSize: "17px", fontWeight: 700, color: ACCENT }}>Daniel L.</p>
-                <p className="font-sans mb-4" style={{ fontSize: "12px", color: "rgba(24,26,24,0.45)" }}>Volunteer / Returning User</p>
-                <p className="font-sans mb-1" style={{ fontSize: "13px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Needs</p>
-                <p className="font-sans mb-3" style={{ fontSize: "13px", color: "rgba(24,26,24,0.6)", lineHeight: 1.5 }}>Easy access to volunteer opportunities and updates; clear information on how to stay engaged over time.</p>
-                <p className="font-sans mb-1" style={{ fontSize: "13px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Pain Points</p>
-                <p className="font-sans" style={{ fontSize: "13px", color: "rgba(24,26,24,0.6)", lineHeight: 1.5 }}>Hard to find current opportunities or next steps; no clear way to track involvement or continued impact.</p>
-              </Card>
-            </FadeIn>
-          </div>
-
-          {/* Key Takeaways */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
-            <FadeIn>
-              <p className="font-sans mb-4" style={{ fontSize: "14px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Key Takeaway 1</p>
-              <p className="font-sans mb-4" style={{ fontSize: "15px", color: "rgba(24,26,24,0.7)", lineHeight: 1.6 }}>Users need to quickly understand Global Inheritance&rsquo;s mission and incentives to join.</p>
-              <ul className="space-y-2">
-                {["Clear, concise, & contextual language", "Visual hierarchy", "Program highlights", "Visual storytelling", "Measurable outcomes", "Testimonials"].map(g => (
-                  <li key={g} className="font-sans flex gap-3" style={{ fontSize: "14px", color: "rgba(24,26,24,0.65)" }}>
-                    <span style={{ color: ACCENT }}>&bull;</span> {g}
-                  </li>
-                ))}
-              </ul>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <p className="font-sans mb-4" style={{ fontSize: "14px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Key Takeaway 2</p>
-              <p className="font-sans mb-4" style={{ fontSize: "15px", color: "rgba(24,26,24,0.7)", lineHeight: 1.6 }}>Users need clear guidance and prompting on how to take action.</p>
-              <ul className="space-y-2">
-                {["Buttons & hyperlinks", "Call-to-action density", "Short page design", "Action confirmation", "Program/event filters", "Category grouping"].map(g => (
-                  <li key={g} className="font-sans flex gap-3" style={{ fontSize: "14px", color: "rgba(24,26,24,0.65)" }}>
-                    <span style={{ color: ACCENT }}>&bull;</span> {g}
-                  </li>
-                ))}
-              </ul>
-            </FadeIn>
-          </div>
-
-          {/* Wireframes */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-10">
-            <FadeIn>
-              <p className="font-sans mb-4" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-                To streamline the user experience, three additional pages were wireframed alongside a refreshed About page:
-              </p>
-              <ul className="space-y-3">
-                {["Coachella — activations, get involved, and volunteer sign-up", "Call to Artists — apply as an artist and join the artist community", "Programs — browsable gallery of Global Inheritance initiatives", "About — mission, history, and milestones"].map(g => (
-                  <li key={g} className="font-sans flex gap-3" style={{ fontSize: "15px", color: "rgba(24,26,24,0.65)" }}>
-                    <span style={{ color: ACCENT }}>&bull;</span> {g}
-                  </li>
-                ))}
-              </ul>
-            </FadeIn>
-            <FadeIn delay={0.1}>
-              <Carousel
-                accent={ACCENT}
-                aspectRatio="380 / 682"
-                items={[
-                  { src: wireframeCoachella, alt: "Low-fidelity wireframe of the Coachella page with activations and volunteer sign-up" },
-                  { src: wireframeCallToArtists, alt: "Low-fidelity wireframe of the Call to Artists page" },
-                  { src: wireframePrograms, alt: "Low-fidelity wireframe of the Programs page" },
-                  { src: wireframeAbout, alt: "Low-fidelity wireframe of the About page" },
-                ]}
-              />
-            </FadeIn>
-          </div>
-
-          {/* Branding */}
-          <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "14px", color: "rgba(24,26,24,0.5)" }}>Branding direction: sustainable, a lighter tone, and a secondary color palette.</p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
-            <FadeIn>
-              <p className="font-sans mb-3" style={{ fontSize: "14px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Primary Palette</p>
-              <div className="flex gap-3">
-                {[
-                  { name: "Sea", hex: "#1B3A4B" },
-                  { name: "Butter", hex: "#FBEFD6" },
-                  { name: "Tangerine", hex: "#F2994A" },
-                ].map(c => (
-                  <div key={c.name} className="text-center">
-                    <div className="rounded-full" style={{ width: 44, height: 44, backgroundColor: c.hex, border: "1px solid rgba(24,26,24,0.15)" }} />
-                    <p className="font-sans mt-2" style={{ fontSize: "11px", color: "rgba(24,26,24,0.5)" }}>{c.name}</p>
-                  </div>
-                ))}
+        <FadeIn>
+          <SubTitle>The brand got a lighter tone and a second palette</SubTitle>
+          <div className="flex flex-wrap gap-x-14 gap-y-8">
+            {PALETTE.map(g => (
+              <div key={g.name} className="font-sans">
+                <p className="font-bold mb-3" style={text}>{g.name}</p>
+                <div className="flex gap-5">
+                  {g.colors.map(([name, hex]) => (
+                    <div key={name} className="flex flex-col items-center gap-2" style={caption}>
+                      <span className="size-14 rounded-full border border-[#181a18]/15" style={{ backgroundColor: hex }} />{name}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </FadeIn>
-            <FadeIn delay={0.08}>
-              <p className="font-sans mb-3" style={{ fontSize: "14px", fontWeight: 600, color: "rgba(24,26,24,0.45)" }}>Secondary Palette</p>
-              <div className="flex gap-3">
-                {[
-                  { name: "Sea", hex: "#A9C9E0" },
-                  { name: "Matcha", hex: "#8E9B4E" },
-                  { name: "Blush", hex: "#D6497A" },
-                  { name: "Blue Tint", hex: "#6FBFB0" },
-                ].map(c => (
-                  <div key={c.name} className="text-center">
-                    <div className="rounded-full" style={{ width: 44, height: 44, backgroundColor: c.hex, border: "1px solid rgba(24,26,24,0.15)" }} />
-                    <p className="font-sans mt-2" style={{ fontSize: "11px", color: "rgba(24,26,24,0.5)" }}>{c.name}</p>
-                  </div>
-                ))}
-              </div>
-            </FadeIn>
-          </div>
-
-          {/* Feature Implementation */}
-          <FadeIn>
-            <p className="font-sans mb-6" style={{ fontSize: "14px", color: "rgba(24,26,24,0.5)" }}>Feature implementation across the redesigned site:</p>
-          </FadeIn>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {["Permanent Navigation Bar", "Improved Site Architecture", "Engaging Components", "Submission Page", "Volunteer Opportunity Hub", "Frequent CTAs"].map((f, i) => (
-              <FadeIn key={f} delay={i * 0.05}>
-                <Card>
-                  <p className="font-sans mb-2" style={{ fontSize: "12px", color: "rgba(24,26,24,0.4)" }}>{String(i + 1).padStart(2, "0")}</p>
-                  <p className="font-semibold" style={{ fontSize: "15px" }}>{f}</p>
-                </Card>
-              </FadeIn>
             ))}
           </div>
-        </section>
+        </FadeIn>
+      </Band>
 
-        {/* ---------------- FINAL DELIVERABLE ---------------- */}
-        <section
-          id="final"
-          ref={el => { sectionRefs.current[3] = el; }}
-          className="pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48 py-10 md:py-12"
-        >
-          <FadeIn>
-            <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-6" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>Final Product</h2>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <FadeIn>
-              <p className="font-sans mb-6" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>
-                The redesigned site leads with Global Inheritance&rsquo;s impact, gives every initiative a clear home, and puts a path to get involved on every page &mdash; ten pages in total, unified under one visual system.
-              </p>
-              <ul className="space-y-2">
-                {["Landing Page", "About", "Program Page", "Coachella", "News", "Donate", "Get Involved", "Partnerships", "Contact", "Call to Artists"].map(f => (
-                  <li key={f} className="font-sans flex items-center gap-3" style={{ fontSize: "15px" }}>
-                    <span
-                      className="flex items-center justify-center rounded-full flex-shrink-0"
-                      style={{ width: 22, height: 22, backgroundColor: "#181a18", color: "#F5F0E8" }}
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" style={{ width: 12, height: 12 }}>
-                        <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
-                      </svg>
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </FadeIn>
-            <FadeIn delay={0.1}>
-              <div className="rounded-2xl overflow-hidden shadow-2xl">
-                <Image src={finalLanding} alt="Final Global Inheritance landing page" className="w-full h-auto" />
-              </div>
-            </FadeIn>
+      <Band id="final" ref={el => { sectionRefs.current[4] = el; }} title="Final Product" bg={SAND}>
+        <FadeIn><Claim>Every page now has a clear job and a way to get involved</Claim></FadeIn>
+        <FadeIn><PageViewer /></FadeIn>
+        <FadeIn>
+          <SubTitle>Partnerships, Contact, and Call to Artists</SubTitle>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {([[finalPartnerships, "Partnerships"], [finalContact, "Contact"], [finalArtists, "Call to Artists"]] as const).map(([src, t]) => (
+              <Shot key={t} src={src} alt={`Redesigned ${t} page`} sizes="(min-width: 640px) 30vw, 95vw" />
+            ))}
           </div>
+          <p className="font-sans mt-6" style={text}><strong>Coachella</strong> is the tenth page. It brings the energy of the event online, with activations, volunteer requirements, and a simple sign-up form.</p>
+        </FadeIn>
+      </Band>
 
-          <div className="mt-10">
-            <Carousel
-              accent={ACCENT}
-              aspectRatio="1040 / 590"
-              items={[
-                { src: finalAbout, alt: "Final About page for Global Inheritance" },
-                { src: finalProgram, alt: "Final Program page for Global Inheritance" },
-                { src: finalNews, alt: "Final News page for Global Inheritance" },
-                { src: finalDonate, alt: "Final Donate page for Global Inheritance" },
-                { src: finalGetInvolved, alt: "Final Get Involved page for Global Inheritance" },
-                { src: finalCallToArtists, alt: "Final Call to Artists page for Global Inheritance" },
-              ]}
-            />
-          </div>
-
-          {/* Presentation slides */}
-          <FadeIn>
-            <p className="font-sans mb-6 mt-14" style={{ fontSize: "clamp(14px, 1.3vw * var(--zoom-fix), 17px)", color: "rgba(24,26,24,0.6)", lineHeight: 1.7 }}>Presentation Slides</p>
-            <div
-              className="rounded-2xl shadow-xl mx-auto"
-              style={{ aspectRatio: "1920 / 1080", maxWidth: "90%", overflowY: "auto", overflowX: "hidden" }}
-            >
-              {Array.from({ length: 41 }, (_, i) => (
-                <Image
-                  key={i}
-                  src={`/projects/global-inheritance/slides/slide-${String(i + 1).padStart(2, "0")}.webp`}
-                  alt={`Global Inheritance brand and website re-design presentation, slide ${i + 1}`}
-                  width={1920}
-                  height={1080}
-                  sizes="(min-width: 1024px) 80vw, 95vw"
-                  className="w-full h-auto block"
-                />
+      <Band id="results" ref={el => { sectionRefs.current[5] = el; }} title="Results">
+        <FadeIn><Claim>Each problem from the audit got an answer in the design</Claim></FadeIn>
+        <ResultCards bg={BLUE} cards={[
+          { n: "10", t: "Pages redesigned.", d: "All of them share one visual system." },
+          { n: "3", t: "New pages.", d: "Coachella, Call to Artists, and Programs each got a home of their own." },
+          { n: "4 of 4", t: "Audit problems addressed.", d: "Clarity, navigation, actions, and visuals." },
+        ]} />
+        <FadeIn>
+          <table className="w-full table-fixed text-left font-sans text-[17px] leading-snug [&_:is(th,td)]:align-middle">
+            <thead>
+              <tr className="border-b-2 border-[#181a18] text-[15px]">
+                <th scope="col" className="pb-3 font-medium">What we found</th>
+                <td className="w-13 md:w-24" />
+                <th scope="col" className="pb-3 font-medium">What we designed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FIXES.map(([found, designed]) => (
+                <tr key={found} className="border-b border-[#181a18]/25">
+                  <th scope="row" className="py-4 font-normal">{found}</th>
+                  <td className="py-4"><span className="flex justify-center"><FlowArrow color={BLUE} /></span></td>
+                  <td className="py-4 font-bold">{designed}</td>
+                </tr>
               ))}
-            </div>
-          </FadeIn>
+            </tbody>
+          </table>
+        </FadeIn>
+      </Band>
 
-          <FadeIn delay={0.15}>
-            <p className="font-sans mt-14" style={{ fontSize: "13px", color: "rgba(24,26,24,0.45)", lineHeight: 1.8 }}>
-              A collaboration between ICB and Global Inheritance in Spring 2026. Project Lead: Katie Wang. Advised by Taylor Tsan and Tanvi Patil. Designers: Paco Lau, Georgia Hadley, Julie Hsu, Katie Hion, Sasha Khajanchi, Shaylyn Tran. Mentored by Eric Ritz.
-            </p>
-          </FadeIn>
-        </section>
-      </div>
+      <Impact
+        ref={el => { sectionRefs.current[6] = el; }}
+        claim="I worked on the site from the first audit to the final UI"
+        rows={[
+          ["Contributed to the competitive analysis and website audit", "Four problems for the redesign to solve"],
+          ["Helped turn the survey findings into personas and takeaways", "Two personas and two takeaways that guided the design"],
+          ["Designed wireframes with the team", "Layouts for three new pages and a refreshed About page"],
+          ["Designed final UI with the team", "Ten pages that share one visual system"],
+        ]}
+      />
+
+      <Band id="slides" ref={el => { sectionRefs.current[7] = el; }} title="Slides" bg={BLUE} color={CREAM}>
+        <SlideDeck project="global-inheritance" count={41} width={1920} height={1080} alt="Global Inheritance brand and website re-design presentation" />
+        <p className="font-sans text-[15px] leading-relaxed max-w-[90ch]">
+          A collaboration between ICB and Global Inheritance in Spring 2026. Project Lead: Katie Wang. Advised by Taylor Tsan and Tanvi Patil. Designers: Paco Lau, Georgia Hadley, Julie Hsu, Katie Hion, Sasha Khajanchi, Shaylyn Tran. Mentored by Eric Ritz.
+        </p>
+      </Band>
 
       <CaseStudyEnd num="02" />
 

@@ -139,7 +139,6 @@ export default function ReplateCaseStudyPage() {
         logo={replateLogo}
         kicker="Replate, a food rescue nonprofit"
         title="Donor Dashboard Design"
-        tagline="Success means fewer donations. We redesigned the dashboard so businesses can see their surplus food and make less of it."
         visual={<Shot eager src={finalTrends} alt="Trends section of the new dashboard, with headline stats above a line chart" />}
         facts={[
           ["My role", "Project Lead"],

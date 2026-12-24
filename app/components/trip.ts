@@ -2,7 +2,7 @@ type Point = [x: number, y: number];
 
 // The paper plane's route over the map (OffTheClock.tsx), in the map's units: California, Dubai, Asia, then Australia
 export const ROUTE = "M-60 140C18 164 96 187 180 185C275 182 378 145 480 150C579 154 678 198 760 228C818 249 867 263 920 250C969 238 1021 202 1060 215C1096 227 1121 283 1120 330C1119 377 1092 415 1060 450C1024 489 982 525 940 560";
-export const TAKEOFF = 0.5, FLIGHT = 4.4; // seconds
+export const TAKEOFF = 0.5, FLIGHT = 2.8; // seconds
 const LAND = 0.3; // how long a pin takes to hit the map
 const DASH = 21; // from one dash to the next
 

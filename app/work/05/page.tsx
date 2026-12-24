@@ -57,7 +57,6 @@ export default function FirefoxCaseStudyPage() {
         logo={logo}
         kicker="Mozilla, the company behind Firefox"
         title="Adaptive Performance Extension"
-        tagline="One rule can&rsquo;t fit every laptop. We designed a Firefox extension that saves memory and battery based on the machine it runs on."
         visual={
           <div className="flex items-start justify-center gap-4">
             <Shot eager src={finalPopup} alt="Final extension popup with suggested actions, browser usage, and all tabs" sizes="240px" className="w-1/2 max-w-[240px]" />

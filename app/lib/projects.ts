@@ -57,7 +57,7 @@ export const projects = [
     gradient: "linear-gradient(135deg, #030001 0%, #030001 100%)",
     banner: datagoodBanner,
     categories: ["Brand", "Marketing"], pinned: false, current: false,
-    hover: "Coming soon",
+    hover: "View case study",
   },
   {
     num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Oct 2025 - Feb 2026",

@@ -11,34 +11,11 @@ import { projects, DATA_FILTERS, DESIGN_CATEGORIES, type Project } from "../lib/
 
 export const ease = [0.22, 1, 0.36, 1] as const;
 
-export const SECTIONS = [
-  { id: "role", label: "My Role" },
-  { id: "research", label: "Research" },
-  { id: "design", label: "Design &\nIteration" },
-  { id: "final", label: "Final\nProduct" },
-];
-
 export function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div className="rounded-2xl p-6" style={{ backgroundColor: "#e8e3db", ...style }}>
       {children}
     </div>
-  );
-}
-
-/** Role / Team lines under a case study's hero title. */
-export function HeroMeta({ role, team }: { role: string; team?: string | string[] }) {
-  // each label is one value line tall (h-6 = 16px × 1.5), so it centres on the first line;
-  // row spacing is padding, not gap, so the divider line between the columns stays unbroken
-  return (
-    <dl className="font-sans grid grid-cols-[auto_1fr] items-start gap-x-6 mt-8 text-[#181a18]">
-      <dt className="h-6 my-1 flex items-center text-sm font-medium text-[#181a18]/50">Role</dt>
-      <dd className="border-l border-[#181a18]/20 pl-6 py-1">{role}</dd>
-      {team && <>
-        <dt className="h-6 my-1 flex items-center text-sm font-medium text-[#181a18]/50">Team</dt>
-        <dd className="border-l border-[#181a18]/20 pl-6 py-1">{[team].flat().map(t => <span key={t} className="block">{t}</span>)}</dd>
-      </>}
-    </dl>
   );
 }
 
@@ -56,60 +33,9 @@ export function GithubLink({ href, secondary }: { href: string; secondary?: bool
   );
 }
 
-/** Case-study hero: badge, title, role/team on the left; banner over a slow accent glow on the right. */
-export function CaseStudyHero({ badge, title, role, team, banner, accent, badgeText = "#F5F0E8", github }: {
-  badge: string; title: string; role: string; team?: string | string[];
-  banner: StaticImageData; accent: string; badgeText?: string; github?: string;
-}) {
-  return (
-    <section
-      // grows past one screen when the content is taller; the padding clears the navbar
-      className="relative w-full min-h-screen pt-24 pb-12 lg:pb-24 flex items-center overflow-hidden"
-      style={{
-        backgroundColor: "#F5F0E8",
-      }}
-    >
-      <div className="relative w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pl-4 sm:pl-8 md:pl-12 lg:pl-16 pr-4 sm:pr-8 md:pr-32 lg:pr-48">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
-          <span
-            className="font-sans inline-block"
-            style={{ fontSize: "14px", fontWeight: 600, padding: "6px 16px", borderRadius: "999px", backgroundColor: accent, color: badgeText }}
-          >
-            {badge}
-          </span>
-          <h1 className="font-bold mt-6" style={{ fontSize: "clamp(2.25rem, 5.5vw * var(--zoom-fix), 4.5rem)", lineHeight: 1.08, color: "#181a18" }}>{title}</h1>
-          <HeroMeta role={role} team={team} />
-          {github && <GithubLink href={github} />}
-        </motion.div>
-
-        <div className="relative">
-          <motion.div
-            className="absolute pointer-events-none rounded-full"
-            style={{
-              width: 1040, height: 680, left: "50%", top: "50%", marginLeft: -520, marginTop: -340, zIndex: 0,
-              background: `radial-gradient(ellipse, ${accent}59 0%, ${accent}1a 45%, transparent 70%)`,
-            }}
-            animate={{ scale: [1, 1.08, 0.95, 1] }}
-            transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="relative rounded-2xl overflow-hidden shadow-2xl"
-            style={{ zIndex: 1 }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
-          >
-            <Image src={banner} alt={title} priority className="w-full h-auto" />
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Case-study header that fills the first screen in the project's color: title and one-line answer, a visual beside them, facts along the bottom. */
-export function StoryHero({ ref, bg, dark = false, logo, kicker, title, tagline, visual, facts, children }: {
-  ref?: React.Ref<HTMLElement>; bg: string; dark?: boolean; logo: StaticImageData; kicker: string; title: string; tagline?: string;
+/** Case-study header that fills the first screen in the project's color: title, a visual beside it, facts along the bottom. */
+export function StoryHero({ ref, bg, dark = false, logo, logoAlt = "", kicker, title, visual, facts, children }: {
+  ref?: React.Ref<HTMLElement>; bg: string; dark?: boolean; logo: StaticImageData; /** when the kicker doesn't name the company */ logoAlt?: string; kicker: string; title: string;
   visual: React.ReactNode; facts: [label: string, value: string][];
   /** buttons */
   children?: React.ReactNode;
@@ -121,11 +47,11 @@ export function StoryHero({ ref, bg, dark = false, logo, kicker, title, tagline,
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <motion.div {...rise(0)}>
           <div className="flex items-center gap-3">
-            <Image src={logo} alt="" loading="eager" sizes="48px" className="size-10 md:size-12 object-contain" />
+            {/* a wide wordmark keeps its full width; anything else fits a square */}
+            <Image src={logo} alt={logoAlt} loading="eager" sizes="128px" className={logo.width > logo.height * 2 ? "h-10 md:h-12 w-auto" : "size-10 md:size-12 object-contain"} />
             <p className="font-sans text-lg opacity-80">{kicker}</p>
           </div>
           <h1 className="font-bold mt-5" style={{ fontSize: "clamp(2.5rem, 5.2vw * var(--zoom-fix), 5.25rem)", lineHeight: 1.02, letterSpacing: "-0.03em" }}>{title}</h1>
-          {tagline && <p className="font-sans mt-5 max-w-[40ch]" style={{ fontSize: "clamp(1.15rem, 1.8vw * var(--zoom-fix), 1.5rem)", lineHeight: 1.4 }}>{tagline}</p>}
           <div className="flex flex-wrap gap-x-4 [&>div]:mt-6">{children}</div>
         </motion.div>
         <motion.div {...rise(0.1)}>{visual}</motion.div>
@@ -216,17 +142,18 @@ export function ResultCards({ bg, cardBg, cards }: { bg: string; cardBg?: string
   );
 }
 
-/** Presentation slides in a frame that scrolls; they live in public/projects/<project>/slides. */
-export function SlideDeck({ project, count, width, height, alt }: { project: string; count: number; width: number; height: number; alt: string }) {
+/** Presentation slides in a frame that scrolls; they live in public/projects/<project>/slides. `skip` leaves one out. */
+export function SlideDeck({ project, count, skip, width, height, alt }: { project: string; count: number; skip?: number; width: number; height: number; alt: string }) {
+  const slides = Array.from({ length: count }, (_, i) => i + 1).filter(n => n !== skip);
   return (
     <FadeIn>
-      <p className="font-sans mb-6" style={{ fontSize: "17px" }}>Scroll inside the frame to see all {count}.</p>
+      <p className="font-sans mb-6" style={{ fontSize: "17px" }}>Scroll inside the frame to see all {slides.length}.</p>
       <div tabIndex={0} role="region" aria-label="Presentation slides" className="rounded-2xl shadow-xl overflow-x-hidden overflow-y-auto" style={{ aspectRatio: `${width} / ${height}` }}>
-        {Array.from({ length: count }, (_, i) => (
+        {slides.map(n => (
           <Image
-            key={i}
-            src={`/projects/${project}/slides/slide-${String(i + 1).padStart(2, "0")}.webp`}
-            alt={`${alt}, slide ${i + 1}`}
+            key={n}
+            src={`/projects/${project}/slides/slide-${String(n).padStart(2, "0")}.webp`}
+            alt={`${alt}, slide ${n}`}
             width={width}
             height={height}
             sizes="(min-width: 1024px) 80vw, 95vw"
@@ -448,10 +375,10 @@ export function CaseStudyEnd({ num, title = "Check out my other projects:", intr
 
 /** Fixed scroll-spy rail: highlights the section in view, and slides up with the page once the footer arrives.
  *  Each label and dot, and each stretch of the line, switches to `onColor` while a section marked onColor is behind it. */
-export function SectionRail({ accent, onColor, sectionRefs, footerWrapRef, sections = SECTIONS }: {
+export function SectionRail({ accent, onColor, sectionRefs, footerWrapRef, sections }: {
   accent: string;
   onColor?: { accent: string; text: string };
-  sections?: { id: string; label: string; onColor?: boolean }[];
+  sections: { id: string; label: string; onColor?: boolean }[];
   sectionRefs: RefObject<(HTMLElement | null)[]>;
   footerWrapRef: RefObject<HTMLDivElement | null>;
 }) {

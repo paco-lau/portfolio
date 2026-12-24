@@ -73,7 +73,6 @@ export default function HealthcareFraudCaseStudyPage() {
         logo={logo}
         kicker="DataGood at Berkeley, research project"
         title="Medicare Claims Risk Modeling"
-        tagline="Can claims data show which providers deserve a closer look? Yes, once you compare each claim to what it should have cost."
         visual={<Chart eager {...knn} />}
         facts={[
           ["My role", "Data Science Researcher"],
