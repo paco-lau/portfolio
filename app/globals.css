@@ -130,9 +130,9 @@ html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
   .hero-cell, .flips[data-turned] .card-flip { transform: perspective(1700px) translateY(0) rotateY(0); }
   .flips[data-turned] .hero-cell { transform: perspective(1700px) translateY(var(--dy, 0)) rotateY(180deg); }
   .card-flip { transform: perspective(1700px) translateY(calc(var(--dy, 0px) * -1)) rotateY(-180deg); }
-  /* The heading and cards fill the screen. The banners take the height that's left (287px: everything else, but the heading's two lines) until the aurora one would lose its edges; any more is shared out around them */
+  /* The heading and cards fill the screen. The banners keep their shape, so on short windows they get narrower to fit the height that's left (287px: everything else, but the heading's two lines); any extra is shared out around them */
   .wins { display: flex; flex-direction: column; justify-content: space-evenly; min-height: calc(100svh - 80px); padding-bottom: 40px; }
-  .wins .card-banner { aspect-ratio: auto; height: clamp(150px, 100svh - 287px - 2 * clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem), (100vw - 303px) / 3.84); }
+  .wins .print > :has(> .card-banner) { align-self: center; width: min(100%, max(150px, 100svh - 287px - 2 * clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem)) * 13 / 9); }
   .card-flip { height: 100%; }
   .wins .card-flip div, .wins .print { height: 100%; } /* on the dark background the three end on one line, with their dates at the bottom */
   .wins .print > :last-child { margin-top: auto; padding-top: 8px; }
