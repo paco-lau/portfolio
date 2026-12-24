@@ -34,16 +34,27 @@ export const clusterHover: HoverMove = {
   },
 };
 
-/** Design: the letters turn back into outlines with corner points, which stretch toward the cursor */
+/** Design: the letters turn back into outlines with corner points. The one under the cursor is selected: it grows and fills in, and the others make room */
 export const shapeHover: HoverMove = {
   cheer,
   plan({ g, base, ends, letter }) {
     const wide = ends[ends.length - 1];
-    const loops = PIECES.map(({ letter: i, corners, outline }) => ({
-      i, points: spread(outline).map(([x, y]) => [(ends[i - 1] ?? 0) + x * 0.144, base + y * 0.144]),
-      corners: corners.filter((_, n) => corners.length < 9 || n % 2 === 0), // every corner would crowd the small letters
-    }));
+    const letters = ends.map((end, i) => {
+      const from = ends[i - 1] ?? 0, middle = (from + end) / 2;
+      const loops = PIECES.filter(p => p.letter === i).map(({ corners, outline }) => ({
+        points: spread(outline).map(([x, y]) => [from + x * 0.144 - middle, y * 0.144]), // from the middle of its foot, which it grows from
+        corners: corners.filter((_, n) => corners.length < 9 || n % 2 === 0), // every corner would crowd the small letters
+      }));
+      const all = loops.flatMap(l => l.points), reach = (axis: number) => [Math.min(...all.map(p => p[axis])), Math.max(...all.map(p => p[axis]))];
+      return { i, middle, wide: end - from, loops, box: [...reach(0), ...reach(1)], size: 1, speed: 0 };
+    });
     return s => {
+      const on = s.over ? ends.findIndex(end => s.x < end) : -1;
+      for (const l of letters) { // a springy size
+        l.speed += (((l.i === on && s.letters[l.i] > 0.5 ? 1.24 : 1) - l.size) * 420 - l.speed * 22) * s.dt;
+        l.size += l.speed * s.dt;
+      }
+
       g.globalAlpha = 0.45 * s.word;
       g.strokeStyle = "#2A82A8";
       g.lineWidth = 1.2;
@@ -54,32 +65,41 @@ export const shapeHover: HoverMove = {
       g.setLineDash([]);
 
       g.lineJoin = "round";
-      s.letters.forEach((v, i) => {
+      for (const { i, middle, loops, box, size } of [...letters].sort((a, b) => a.size - b.size)) {
+        const v = s.letters[i];
         g.globalAlpha = 1;
-        if (!v) return letter(i);
-        const drafted = ease(v), size = 6.6 * overshoot(v);
-        const own = loops.filter(l => l.i === i).map(l => ({ ...l, points: l.points.map(([x, y]) => {
-          const dx = s.x - x, dy = s.y - y, pull = 0.42 * s.near * drafted * Math.exp(-(dx * dx + dy * dy) / 2200);
-          return [x + dx * pull, y + dy * pull];
-        }) }));
+        if (!v) { letter(i); continue; }
+        const drafted = ease(v), chosen = clamp((size - 1) / 0.2), dot = 6.6 * overshoot(v);
+        const x = middle + drafted * letters.reduce((sum, l) => sum + Math.sign(i - l.i) * l.wide * (l.size - 1) / 2, 0);
+        const own = loops.map(l => ({ ...l, points: l.points.map(([a, b]) => [x + a * size, base + b * size]) }));
         g.beginPath();
         for (const { points } of own) {
-          points.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y));
+          points.forEach(([a, b], k) => k ? g.lineTo(a, b) : g.moveTo(a, b));
           g.closePath();
         }
-        g.globalAlpha = 1 - 0.55 * drafted;
+        g.globalAlpha = mix(1 - 0.55 * drafted, 1, chosen);
         g.fillStyle = blend(INK, SHAPES[i], drafted);
         g.fill("evenodd");
         g.globalAlpha = drafted;
+        g.strokeStyle = "#2A82A8";
         g.lineWidth = 2.6;
         g.stroke();
         g.fillStyle = "#fff";
         g.lineWidth = 1.8;
         for (const { points, corners } of own) for (const k of corners) {
-          g.fillRect(points[k][0] - size / 2, points[k][1] - size / 2, size, size);
-          g.strokeRect(points[k][0] - size / 2, points[k][1] - size / 2, size, size);
+          g.fillRect(points[k][0] - dot / 2, points[k][1] - dot / 2, dot, dot);
+          g.strokeRect(points[k][0] - dot / 2, points[k][1] - dot / 2, dot, dot);
         }
-      });
+        if (chosen < 0.05) continue;
+        const [left, right, top, bottom] = [x + box[0] * size - 9, x + box[1] * size + 9, base + box[2] * size - 9, base + Math.min(box[3] * size + 9, 45)]; // the g's stops short of the corkboard
+        g.globalAlpha = chosen * drafted;
+        g.strokeStyle = g.fillStyle = `rgb(${RED})`;
+        g.lineWidth = 2;
+        g.setLineDash([7, 5]);
+        g.strokeRect(left, top, right - left, bottom - top);
+        g.setLineDash([]);
+        for (const a of [left, right]) for (const b of [top, bottom]) { g.beginPath(); g.arc(a, b, 5, 0, 2 * Math.PI); g.fill(); }
+      }
     };
   },
 };

@@ -1,5 +1,7 @@
 import BuildPiece from "./BuildPiece";
+import { CloudTop } from "./PlaneWindow";
 import Image from "next/image";
+import plane from "../../assets/about/paper-plane.webp";
 import paco from "../../assets/about/heads/luggage.webp";
 import FoodRanking from "./FoodRanking";
 import Krillions, { type Krillion } from "./Krillions";
@@ -66,8 +68,8 @@ const totals = (of: (p: typeof PINS[number]) => string[]) => DROPS.map(({ landed
 const PLANE = (
   <svg viewBox={VIEWS.World.join(" ")} aria-hidden="true" className="trip pointer-events-none absolute inset-0 z-10 size-full group-not-data-[view=World]/map:hidden" fill="none" strokeLinecap="round" strokeLinejoin="round">
     <g className="trip-trail" stroke="#2A82A8" strokeWidth="4">{TRAIL.map(({ d, at }) => <path key={d} d={d} style={{ animationDelay: `${at}s` }} />)}</g>
-    <g className="trip-plane" stroke="#3a4157" strokeWidth="4" style={{ offsetPath: `path("${ROUTE}")`, animationDuration: `${FLIGHT}s`, animationDelay: `${TAKEOFF}s` }}>
-      <path fill="#fffdf8" d="M39 0L-30 -27L-16 -2Z" /><path fill="#7EC8E3" d="M39 0L-16 -2L-14 19L-3 6Z" /><path fill="#fffdf8" d="M39 0L-3 6L16 22Z" />
+    <g className="trip-plane" style={{ offsetPath: `path("${ROUTE}")`, animationDuration: `${FLIGHT}s`, animationDelay: `${TAKEOFF}s` }}>
+      <image href={plane.src} x="-38" y="-29" width="76" height="57" />
     </g>
   </svg>
 );
@@ -114,7 +116,8 @@ const SIGN = <svg viewBox="272 284 164 156" aria-hidden="true" fill="none" strok
 /** The end of About: a marker map of where I've been, and how many times I've been one in a krillion */
 export default function OffTheClock() {
   return (
-    <section id="off-the-clock" className="overflow-x-clip rounded-t-[48px] bg-[#F5F0E8] px-4 pt-7 pb-16 text-[#181a18] sm:px-12 md:px-16 md:pt-8 lg:px-24">
+    <section id="off-the-clock" className="flight-end relative z-10 bg-[#F5F0E8] px-4 pt-7 pb-16 text-[#181a18] sm:px-12 md:px-16 md:pt-8 lg:px-24">
+      <CloudTop />
       <div className="flex items-end gap-3 sm:gap-6">
         <div className="cast mb-4 w-20 shrink-0 sm:mb-6 sm:w-32"><Image src={paco} alt="Cartoon of Paco's head with a suitcase on top" sizes="128px" className="h-auto w-full" /></div>
         <h2 className="pb-6 sm:pb-10 text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl">Paco off the clock</h2>

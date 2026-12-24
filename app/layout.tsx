@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Cormorant_Garamond, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
+import FooterCurtain from "./components/FooterCurtain";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import Cursor from "./components/Cursor";
@@ -52,7 +53,7 @@ export default function RootLayout({
         <ZoomFix />
         <ScrollToTop />
         <Navbar />
-        <MusicProvider>{children}</MusicProvider>
+        <MusicProvider><FooterCurtain>{children}</FooterCurtain></MusicProvider>
         <BackToTop />
         <Cursor />
         <CastHops />

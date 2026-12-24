@@ -100,7 +100,8 @@ export function useTennisBall() {
     let frame = 0, { draw, clear } = plan(section);
     draw(0); // the first word is there before it's scrolled to
 
-    const finish = () => { played = free = true; resized.abort(); cancelAnimationFrame(frame); clear(); turn(eyes, aim(eyes, pointer)); setDone(true); };
+    const over = () => section.dispatchEvent(new Event("rallied")); // the ball is gone: CharacterCards lets the page scroll again
+    const finish = () => { over(); played = free = true; resized.abort(); cancelAnimationFrame(frame); clear(); turn(eyes, aim(eyes, pointer)); setDone(true); };
     const start = () => {
       ({ draw, clear } = plan(section)); // again, in case the fonts or the window changed
       const width = innerWidth; // not for height alone: a phone's address bar slides away while scrolling
@@ -111,14 +112,17 @@ export function useTennisBall() {
         last = now;
         if (t >= DURATION) return finish();
         draw(t, pointer);
+        if (t > SERVE + 4 * GAP) over();
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
     };
-    // Starts when the tops of the cards come into view, just below the heading
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); start(); } }, { rootMargin: "0px 0px -12% 0px" });
-    seen.observe(section.querySelector('[data-rally="card"]')!);
-    return () => { stop.abort(); resized.abort(); seen.disconnect(); cancelAnimationFrame(frame); };
+    // Starts when the tops of the cards come into view, just below the heading, and they've flipped into view (CharacterCards)
+    const card = section.querySelector('[data-rally="card"]')!, waiting = new AbortController();
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting && section.closest("[data-up]")) { seen.disconnect(); waiting.abort(); start(); } }, { rootMargin: "0px 0px -12% 0px" });
+    seen.observe(card);
+    section.addEventListener("flipped", () => { seen.unobserve(card); seen.observe(card); }, { signal: waiting.signal }); // look again
+    return () => { stop.abort(); resized.abort(); waiting.abort(); seen.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
   return { ref, done };
@@ -152,7 +156,7 @@ export function Peek({ lines, saying }: { lines: string[]; saying: number | null
   }, [saying]);
 
   return (
-    <div aria-hidden="true" className="absolute right-0 top-0 -z-10 flex w-full justify-end pr-2 pointer-events-none sm:w-1/2 sm:justify-center sm:pr-0 lg:w-1/3">
+    <div data-peek aria-hidden="true" className="absolute right-0 top-0 -z-10 flex w-full justify-end pr-2 pointer-events-none sm:w-1/2 sm:justify-center sm:pr-0 lg:w-1/3">
       <div ref={me} data-rally="paco" data-cursor="I see you!" onClick={poke} className="relative h-fit w-[min(38vw,19vw+92px,450px)] -translate-y-[86%]">
         <Image src={paco} alt="" sizes={SIZES} className="h-auto w-full" />
         <Image data-rally="eyes" src={eyes} alt="" sizes={SIZES} className="absolute inset-0 h-auto w-full transition-transform duration-150 ease-out" />

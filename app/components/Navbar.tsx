@@ -1,11 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import face from "../../assets/about/paco-head.webp";
+import OutlinedHead from "./OutlinedHead";
+
+/** A marker line under a menu link: one stroke while it's hovered (`group`), and on the current page a second one, back the other way */
+function MarkerLine({ active }: { active: boolean }) {
+  const stroke = "transition-[clip-path] ease-out motion-reduce:transition-none";
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none" fill="#7EC8E3" className="pointer-events-none absolute -left-[3px] top-[calc(100%-3px)] h-2.5 w-[calc(100%+6px)]">
+      <path className={`${stroke} duration-300 ${active ? "[clip-path:inset(0)]" : "[clip-path:inset(0_100%_0_0)] group-hover:[clip-path:inset(0)]"}`} d="M0.6 3.6C1 2.7 2 2.7 3 2.6C20 1 38 0.3 55 0.7C72 0.9 88 1.2 98.5 1.9C100.4 2.3 100.3 4.5 98.4 4.7C85 4.1 70 3.4 55 3.5C38 3.3 20 4.1 3.5 5.6C1 5.9 0.1 4.8 0.6 3.6Z" />
+      <path className={`${stroke} duration-300 ${active ? "delay-200 [clip-path:inset(0)]" : "[clip-path:inset(0_0_0_100%)]"}`} d="M97 3C75 3.4 45 4.5 23 7C20.8 7.4 21 9.5 23.2 9.6C38 8 50 7.1 62 6.6C74 6 86 5.6 97 5.2Z" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -38,8 +48,6 @@ export default function Navbar() {
 
   const textColor = `rgb(${Math.round(24 + 231 * navOpacity)}, ${Math.round(26 + 229 * navOpacity)}, ${Math.round(24 + 231 * navOpacity)})`;
 
-  // A thin cream outline that fades in with the dark bar, so my dark hair doesn't disappear into it
-  const outline = ["1px 0", "-1px 0", "0 1px", "0 -1px"].map(o => `drop-shadow(${o} 0 rgba(245, 240, 232, ${navOpacity}))`).join(" ");
 
   const newTab = { target: "_blank", rel: "noopener noreferrer", prefetch: false };
   const navLinks = [
@@ -54,12 +62,8 @@ export default function Navbar() {
   const navBg = `rgb(${Math.round(245 - 205 * navOpacity)}, ${Math.round(240 - 200 * navOpacity)}, ${Math.round(232 - 189 * navOpacity)})`;
 
   return (
-    <motion.header
-      className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 md:px-10 py-3"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-    >
+    // Drops in on two strings (globals.css, `nav-drop`)
+    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 md:px-10 py-3">
       <div
         className={`flex items-center justify-between w-full px-5 sm:px-8 py-3 rounded-full ${navOpacity > 0 ? "backdrop-blur-md" : ""}`}
         style={{
@@ -69,11 +73,7 @@ export default function Navbar() {
           transition: "background-color 0.15s linear, border-color 0.15s linear",
         }}
       >
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-        >
+        <div className="nav-hung">
           <motion.div
             whileTap={{ scale: 0.92 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
@@ -81,38 +81,29 @@ export default function Navbar() {
           <Link
             href="/"
             onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-            className="flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-dm-sans)] font-normal transition-colors duration-200"
+            className="group flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-dm-sans)] font-normal transition-colors duration-200"
             style={{ fontSize: "20px", letterSpacing: "0.04em", color: "inherit" }}
             onMouseEnter={e => (e.currentTarget.style.color = "#7EC8E3")}
             onMouseLeave={e => (e.currentTarget.style.color = "inherit")}
           >
             {/* a touch taller than the text; the negative margin keeps the bar's height */}
-            <Image src={face} alt="" loading="eager" sizes="38px" className="h-8 w-auto -my-px" style={{ filter: outline }} />
+            <OutlinedHead className="h-8 -my-px" sizes="38px" thick={1} outline={navOpacity} />
             Paco Lau
           </Link>
           </motion.div>
-        </motion.div>
+        </div>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex gap-5 lg:gap-16 font-sans" style={{ fontSize: "16px" }}>
           {navLinks.map(({ href, label, newTab }, i) => {
             const active = pathname.startsWith(href);
             return (
-            <motion.div
-              key={href}
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35 + i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div key={href} className="nav-hung" style={{ animationDelay: `${0.03 + i * 0.03}s` }}>
               <Link href={href} {...newTab} aria-current={active ? "page" : undefined} className="relative group block">
                 {label}
-                {/* stays drawn under the current page */}
-                <span
-                  className={`absolute bottom-0 left-0 h-0.5 w-full origin-left ${active ? "scale-x-100" : "scale-x-0"} group-hover:scale-x-100 transition-transform duration-300 ease-out`}
-                  style={{ backgroundColor: "#7EC8E3" }}
-                />
+                <MarkerLine active={active} />
               </Link>
-            </motion.div>
+            </div>
             );
           })}
         </nav>
@@ -179,12 +170,12 @@ export default function Navbar() {
                 onMouseEnter={e => (e.currentTarget.style.color = "#7EC8E3")}
                 onMouseLeave={e => (e.currentTarget.style.color = textColor)}
               >
-                {label}
+                <span className="relative inline-block">{label}{pathname.startsWith(href) && <MarkerLine active />}</span>
               </Link>
             ))}
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

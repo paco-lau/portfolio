@@ -97,9 +97,6 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 }
 @keyframes cta-hop { 40% { translate: 0 -6px; animation-timing-function: ease-in; } 75% { translate: 0 0; transform: scale(1.03, 0.95); } }
 
-/* Project cards: banner layer (image + bottom shade) */
-.card-img { position: absolute; inset: 0; }
-
 /* Home hero panels (HeroSection.tsx). Each figure is as big as its cell allows: cropped at the waist in a short cell,
    standing on the bottom edge in a tall one. The panel starts partway down the hair, so the head pops out */
 .hero-cell { position: relative; height: 100%; container-type: size; }
@@ -109,6 +106,43 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 /* Lettering in the panel's bottom left corner, sized to its cell and outlined like the drawings */
 .hero-label { position: absolute; left: 0.5em; bottom: 0.4em; white-space: nowrap; font-size: calc(12cqw * var(--zoom-fix)); font-weight: 800; line-height: 1; letter-spacing: 0.01em; word-spacing: 0.08em; color: #fff; -webkit-text-stroke: 0.16em #181a18; paint-order: stroke fill; }
 @media (orientation: landscape) { .hero-panel, .hero-figure { --h: min(130cqh, 165cqw); } }
+
+/* The recent wins' titles and tags get smaller to stay on one line (the longest title is 23.9 times as wide as its font size), but not until they're hard to read */
+.wins .card-flip { container-type: inline-size; }
+.wins .print > :nth-last-child(3) { font-size: clamp(13px, (100cqi - 28px) / 23.9, 18px); }
+.wins .print > :nth-last-child(2) { font-size: clamp(12.5px, (100cqi - 28px) / 24.8, 15px); }
+
+/* The hero lifts off the recent wins, pinned underneath, while its characters stay and flip over into the cards (CharacterCards.tsx) */
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
+  .flips-room { height: 115svh; }
+  .flips > section { z-index: 20; background: none; pointer-events: none; }
+  .flips :where(.hero-cell, h1) { pointer-events: auto; }
+  .flips[data-done] .hero-cell { visibility: hidden; }
+  .flips > #projects { position: sticky; top: 0; margin-top: -100svh; padding-top: 80px; border-radius: 0; }
+  .hero-sheet { position: absolute; z-index: -1; inset: 0 0 -48px; background: #F5F0E8; border-radius: 0 0 48px 48px; box-shadow: 0 18px 40px rgb(0 0 0 / 0.6); }
+  .hero-sheet, .hero-top { transform: translateY(var(--lift, 0)); }
+  /* Swapped by opacity the moment they're edge-on (0.244s): Safari ignores backface-visibility here */
+  .hero-cell, .card-flip { transition: transform 0.7s cubic-bezier(0.4, 0.1, 0.3, 1.15), opacity 0s 0.244s; }
+  .flips[data-turned] .hero-cell, .flips:not([data-turned]) .card-flip { opacity: 0; pointer-events: none; }
+  .hero-cell, .flips[data-turned] .card-flip { transform: perspective(1700px) translateY(0) rotateY(0); }
+  .flips[data-turned] .hero-cell { transform: perspective(1700px) translateY(var(--dy, 0)) rotateY(180deg); }
+  .card-flip { transform: perspective(1700px) translateY(calc(var(--dy, 0px) * -1)) rotateY(-180deg); }
+  /* The heading and cards fill the screen. The banners take the height that's left (287px: everything else, but the heading's two lines) until the aurora one would lose its edges; any more is shared out around them */
+  .wins { display: flex; flex-direction: column; justify-content: space-evenly; min-height: calc(100svh - 80px); padding-bottom: 40px; }
+  .wins .card-banner { aspect-ratio: auto; height: clamp(150px, 100svh - 287px - 2 * clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem), (100vw - 303px) / 3.84); }
+  .card-flip { height: 100%; }
+  .wins .card-flip div, .wins .print { height: 100%; } /* on the dark background the three end on one line, with their dates at the bottom */
+  .wins .print > :last-child { margin-top: auto; padding-top: 8px; }
+  /* I stay down until the cards swing into view, and only show above them until they've landed */
+  .flips [data-rally="paco"] { transition: translate 0.25s ease-out; }
+  .flips:not([data-done]) [data-peek] { clip-path: inset(-100vh -100vw 100%); }
+  .flips:not([data-up]) [data-rally="paco"] { translate: 0 5%; }
+}
+
+/* About: flying through the plane window (PlaneWindow.tsx). Off the clock slides over the sky for the last screen of it. Don't clip it: Safari would cut off its clouds */
+@media (prefers-reduced-motion: no-preference) { .flight { height: 270svh; } .flight-end { margin-top: -100svh; scroll-margin-top: max(11vw, 130px); /* jumps stop where the clouds show */ } }
+@media (prefers-reduced-motion: reduce) { .flight { display: none; } .flight-end { border-radius: 48px 48px 0 0; } }
 
 /* My name in the hero: each letter has one of my things waiting behind it, cut off at the line it comes up from (HeroSection.tsx) */
 .name-letter { position: relative; display: inline-block; }
@@ -123,7 +157,26 @@ h1 > :first-child > .name-letter:first-child { margin-right: -0.034em; } /* keep
 }
 @keyframes name-ink { 0% { filter: url(#ink-name-4); rotate: -1.5deg; } 33% { filter: url(#ink-name-5); rotate: 1.2deg; } 66% { filter: url(#ink-name-6); rotate: -0.4deg; } }
 
-/* The home page's opening (Opening.tsx): the hero stays hidden until it starts, and can't be clicked until it ends */
+/* The home page's opening (Opening.tsx): the hero stays hidden until it starts, and can't be clicked until it ends. Nothing scrolls until then either, and the navbar waits until it's almost over */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.opening) { overflow: hidden; scrollbar-gutter: stable; touch-action: none; }
+  body:has(.opening:not([data-navbar])) > header { visibility: hidden; }
+}
+
+/* The navbar drops in on two strings when a page loads (on the home page, as the opening ends): it bounces and tilts, its links swing a little behind it, and then the strings are pulled up */
+body > header { transform-origin: 50% 0; }
+body > header::before, body > header::after { content: ""; position: absolute; top: -108px; left: 12%; width: 3px; height: 120px; background: #3a4157; translate: 0 -12px; }
+body > header::after { left: 88%; }
+.nav-hung { transform-origin: 50% -20px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(.opening:not([data-navbar]))) > header { animation: nav-drop 1.9s ease-in-out, nav-tilt 1.9s ease-in-out; }
+  body:not(:has(.opening:not([data-navbar]))) > header::before, body:not(:has(.opening:not([data-navbar]))) > header::after { animation: nav-string 2.4s ease-in; }
+  body:not(:has(.opening:not([data-navbar]))) .nav-hung { animation: nav-swing 2.1s ease-in-out; }
+}
+@keyframes nav-drop { 0% { translate: 0 -110px; animation-timing-function: ease-in; } 11% { translate: 0; animation-timing-function: ease-out; } 20% { translate: 0 42px; } 40% { translate: 0 -8px; } 60% { translate: 0 6px; } 80% { translate: 0 -2px; } }
+@keyframes nav-tilt { 12% { rotate: 2.1deg; } 36% { rotate: -0.8deg; } 60% { rotate: 0.3deg; } 82% { rotate: -0.1deg; } }
+@keyframes nav-string { 0%, 85% { translate: 0; } }
+@keyframes nav-swing { 14% { rotate: -9deg; } 32% { rotate: 6deg; } 50% { rotate: -3.5deg; } 68% { rotate: 1.8deg; } 84% { rotate: -0.8deg; } }
 section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label { transform-origin: 0 100%; } h1 span span { position: relative; } }
 @media (prefers-reduced-motion: no-preference) { section:has(> .opening:not([data-playing])) :is(h1, p, .hero-cell) { visibility: hidden; } }
 
@@ -295,6 +348,22 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
   @keyframes shove-cursor { 0%, 36% { translate: 0 0; } 46% { translate: 14px 8px; } 54%, 86% { translate: 0 0; opacity: 1; } 100% { translate: 90px 40px; opacity: 0; } }
 }
 
+/* The footer's paper plane (Skyline.tsx): over to the Bay Area, then back, mirrored so it's never upside down. Without motion it's halfway there */
+.commute { offset-distance: 58%; }
+@media (prefers-reduced-motion: no-preference) {
+  .commute { animation: commute 15s infinite; }
+  [data-covered] .commute { animation-play-state: paused; }
+  @keyframes commute {
+    0% { offset-distance: 0%; opacity: 0; animation-timing-function: cubic-bezier(0.4, 0.2, 0.6, 0.8); }
+    3%, 41% { opacity: 1; }
+    44% { offset-distance: 100%; opacity: 0; transform: none; }
+    44.1%, 100% { transform: scaleX(-1); }
+    50% { offset-distance: 100%; opacity: 0; animation-timing-function: cubic-bezier(0.4, 0.2, 0.6, 0.8); }
+    53%, 91% { opacity: 1; }
+    94%, 100% { offset-distance: 0%; opacity: 0; }
+  }
+}
+
 /* Paco off the clock (OffTheClock.tsx) */
 .trip, .splash { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -344,15 +413,30 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
   }
 }
 
-/* Work filters: a light-blue tint spreads from the cursor (--ink-x/--ink-y from WorkIndex.tsx) */
-.filter-ink {
-  position: absolute; left: var(--ink-x, 50%); top: var(--ink-y, 50%);
-  width: 250%; aspect-ratio: 1; border-radius: 50%; background: rgba(126, 200, 227, 0.35);
-  transform: translate(-50%, -50%) scale(0); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-.filter-pill:hover .filter-ink { transform: translate(-50%, -50%) scale(1); }
-.filter-pill:active { transform: scale(0.95); }
+/* Data and Design: the corkboard (WorkIndex.tsx), its filters on pinned notes, and the projects' taped-up prints (Print.tsx), which are on Home and case studies too */
+.corkboard { border: 34px solid; border-image: url("../assets/board/frame.webp") 68 / 34px round; background: #e6c192 url("../assets/board/cork.webp") 0 0 / 320px padding-box; }
+@media (max-width: 767px) { .corkboard { border-width: 20px; border-image-width: 20px; } }
+/* Wobbly outlines, already drawn: roughening them live (.inked) froze Safari whenever a filter moved the prints */
+.drawn, .drawn::after { position: absolute; inset: 0; border: 1px solid transparent; }
+.drawn::after { content: ""; inset: -1px; border-image: inherit; border-image-width: 18px; border-image-outset: 5.6px; } /* the same line, whose pieces meet elsewhere: tilted, each join leaves a nick */
+.print-paper { border-radius: 10px; background: #fffdf8; border-image: url("../assets/board/line-print.webp") 48 / 16px / 5px round; }
+.print-picture { border-radius: 6px; border-image: url("../assets/board/line-picture.webp") 48 / 16px / 5px round; }
+.note .drawn { border-radius: 5px; border-image: url("../assets/board/line-note.webp") 48 / 16px / 5px round; }
+.note { position: relative; flex-shrink: 0; white-space: nowrap; padding: 14px 16px 9px; font-weight: 700; font-size: 16px; line-height: 24px; color: #181a18; cursor: pointer; rotate: var(--tilt); transform-origin: 50% 0; transition: rotate 0.25s, scale 0.15s; }
+.note .drawn { background: #fffdf8; transition: background-color 0.2s; }
+.note[aria-pressed="true"] .drawn { background: #7EC8E3; }
+.note::after { content: ""; position: absolute; top: -8px; left: calc(50% - 9px); width: 18px; height: 18px; border: 3px solid #3a4157; border-radius: 50%; background: var(--pin); }
+.note:active { scale: 0.95; }
+@media (hover: hover) { .note:hover { rotate: calc(var(--tilt) * -1.5); } .note[aria-pressed="false"]:hover .drawn { background: #cbe8f3; } }
+.print { position: relative; display: flex; flex-direction: column; padding: 14px 14px 12px; color: #181a18; rotate: var(--tilt); transition: rotate 0.3s ease-out; }
+.print-tape { position: absolute; z-index: 1; top: -13px; left: 50%; width: 88px; height: 26px; translate: -50%; rotate: calc(var(--tilt) * -2.5); background: var(--tape); }
+.print-seal { position: absolute; z-index: 2; top: -30px; right: -26px; width: 118px; height: 118px; display: grid; place-items: center; background: url("../assets/board/seal.webp") center / 130px; font-size: 19px; line-height: 1.05; font-weight: 800; text-align: center; }
+.print-seal:has(small) { font-size: 17px; }
+.print-seal small { display: block; font-size: 0.82em; font-weight: 700; }
+.print-title { padding-bottom: 1px; background: linear-gradient(var(--tape), var(--tape)) 0 92% / 0% 0.4em no-repeat; transition: background-size 0.35s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.print:focus-visible { rotate: 0deg; }
+.print:focus-visible .print-title { background-size: 100% 0.4em; }
+@media (hover: hover) { .print:hover { rotate: 0deg; } .print:hover .print-title { background-size: 100% 0.4em; } }
 
 /* The notes on the map's pins and the food icons (Peek.tsx). */
 .peek-note { position: absolute; display: none; width: max-content; padding: 0.5rem; border: 3px solid #3a4157; border-radius: 1rem; background: #fffdf8; line-height: 1.25; }

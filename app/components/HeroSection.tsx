@@ -28,7 +28,7 @@ const CAST = [
   { src: camera, label: "Photography", href: "/photography" },
 ];
 
-/** My name over three close-up drawings, each popping out of its own panel and linking to its page. Pinned so Recent Works slides over it.
+/** My name over three close-up drawings, each popping out of its own panel and linking to its page. Pinned: it lifts off Recent Works (CharacterCards), or on small screens Recent Works slides over it.
  *  My things get sorted into it (Opening), and pop out from behind the letters of my name, which wobble as if redrawn, when the mouse is on them. Upright screens stack the name. */
 export default function HeroSection() {
   const timers = useRef(new Map<Element, number>());
@@ -37,13 +37,10 @@ export default function HeroSection() {
 
   return (
     <section
-      className="h-svh sticky top-0 overflow-hidden flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
-      style={{
-        backgroundColor: "#F5F0E8",
-        zIndex: 1, // Recent Works (z 10) slides over it
-      }}
+      className="h-svh sticky top-0 z-[1] overflow-hidden bg-[#F5F0E8] flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
     >
-      <div className="flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
+      <div className="hero-sheet" />
+      <div className="hero-top flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
         <h1
           aria-label="Paco Lau"
           className="isolate text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw*var(--zoom-fix),24svh*var(--zoom-fix))] landscape:text-[min(12vw*var(--zoom-fix),21svh*var(--zoom-fix))]"

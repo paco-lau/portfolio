@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Claim, FadeIn, Impact, Point, ResultCards, SectionRail, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
 import logo from "../../../assets/projects/data-science/healthcare-fraud/datagood-logo.webp";
@@ -244,9 +243,7 @@ export default function HealthcareFraudCaseStudyPage() {
 
       <CaseStudyEnd num="11" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

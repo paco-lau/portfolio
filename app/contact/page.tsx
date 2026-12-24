@@ -6,7 +6,6 @@ import emailIcon from "../../assets/contact/icons/email.webp";
 import githubIcon from "../../assets/contact/icons/github.webp";
 import linkedinIcon from "../../assets/contact/icons/linkedin.webp";
 import resumeIcon from "../../assets/contact/icons/resume.webp";
-import Footer from "../components/Footer";
 import BuildPiece from "../components/BuildPiece";
 import MailHeader from "./MailHeader";
 import WallCalendar from "./WallCalendar";
@@ -73,8 +72,6 @@ export default function ContactPage() {
 
           <div id="book" className="scroll-mt-28"><WallCalendar /></div>
         </div>
-
-        <Footer />
       </div>
     </main>
   );

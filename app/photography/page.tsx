@@ -8,7 +8,6 @@ import CanvasTitle from "../components/CanvasTitle";
 import CtaButton from "../components/CtaButton";
 import { photoHover } from "../components/hoverMoves";
 import { photoMove } from "../components/photoMove";
-import Footer from "../components/Footer";
 import { useRef } from "react";
 import ThreeDoors from "../components/photography/ThreeDoors";
 import SelectedWork from "../components/photography/SelectedWork";
@@ -77,7 +76,6 @@ export default function PhotographyPage() {
       <SelectedWork />
       <BeforeAfterSlider />
       <PhotographyCTA />
-      <Footer />
     </>
   );
 }

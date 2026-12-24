@@ -390,11 +390,12 @@ export function SectionRail({ accent, onColor, sectionRefs, footerWrapRef, secti
 
   useEffect(() => {
     const update = () => {
+      const rail = railRef.current;
+      if (!rail) return; // leaving the page can scroll once more after the rail is gone
       // the last section to pass the top third. Checking mid-screen would skip a short one, since a jump puts it at the top
       const passed = sectionRefs.current.filter(el => el && el.getBoundingClientRect().top <= window.innerHeight / 3).length;
       setActive(Math.min(Math.max(passed, 1), sections.length) - 1);
 
-      const rail = railRef.current!;
       const footerTop = footerWrapRef.current?.getBoundingClientRect().top ?? Infinity;
       const dots = Array.from(rail.querySelectorAll("button"), b => b.offsetTop + b.offsetHeight / 2); // their centers
       const [above, last] = dots.slice(-2);

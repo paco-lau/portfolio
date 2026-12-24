@@ -3,7 +3,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Claim, FadeIn, GithubLink, Impact, Point, ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
 import logo from "../../../assets/projects/design/gotourglobal/gotourglobal-logo.webp";
@@ -199,9 +198,7 @@ export default function GoTourGlobalCaseStudyPage() {
 
       <CaseStudyEnd num="03" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

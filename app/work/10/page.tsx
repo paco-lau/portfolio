@@ -3,7 +3,6 @@
 import type { StaticImageData } from "next/image";
 import { useRef, useState } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Carousel, Claim, FadeIn, FlowArrow, Impact, Numbered, Point, ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
 import replateLogo from "../../../assets/projects/design/replate/replate-logo.webp";
@@ -309,9 +308,7 @@ export default function ReplateCaseStudyPage() {
 
       <CaseStudyEnd num="10" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

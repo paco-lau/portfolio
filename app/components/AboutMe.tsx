@@ -5,6 +5,7 @@ import BuildPiece from "./BuildPiece";
 import CanvasTitle from "./CanvasTitle";
 import { hop } from "./CastHops";
 import CtaButton from "./CtaButton";
+import { flyThrough } from "./PlaneWindow";
 import { flightMove } from "./flightMove";
 
 /** A word in the text that makes its character on the shelves (`data-cast` in AboutWall) hop: over and over while hovered, or twice when tapped. Without `who`, it's all of them, and the word looks like plain text. */
@@ -60,7 +61,7 @@ export default function AboutMe() {
           <BuildPiece id="about-resume" how="pop" delay={0.9} duration={0.6} cursor={false} className="mt-6 w-fit">
             <div className="flex flex-wrap gap-3">
               <CtaButton href="/RESUME-for-portfolio.pdf" newTab><span><span className="max-[359px]:hidden">View </span>Résumé</span></CtaButton>
-              <CtaButton href="#off-the-clock" secondary><span className="sm:hidden">Off the clock</span><span className="max-sm:hidden">See me off the clock</span></CtaButton>
+              <CtaButton href="#off-the-clock" secondary onNavigate={flyThrough}><span className="sm:hidden">Off the clock</span><span className="max-sm:hidden">See me off the clock</span></CtaButton>
             </div>
           </BuildPiece>
         </div>

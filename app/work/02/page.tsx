@@ -3,7 +3,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { useRef, useState } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Claim, FadeIn, FlowArrow, Impact, Numbered, Point, ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
 import logo from "../../../assets/projects/design/global-inheritance/global-inheritance-logo.webp";
@@ -290,9 +289,7 @@ export default function GlobalInheritanceCaseStudyPage() {
 
       <CaseStudyEnd num="02" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

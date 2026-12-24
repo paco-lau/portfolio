@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Footer from "../../components/Footer";
 import { workMetadata } from "../../lib/projects";
 import { CaseStudyEnd, StoryHero } from "../CaseStudy";
 import ZippedLips from "../ZippedLips";
@@ -28,7 +27,6 @@ export default function ZiplinePage() {
       />
       <ZippedLips />
       <CaseStudyEnd num="09" />
-      <Footer />
     </>
   );
 }

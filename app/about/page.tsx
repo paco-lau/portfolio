@@ -22,7 +22,6 @@ import skillsHead from "../../assets/about/heads/skills.webp";
 import AboutMe from "../components/AboutMe";
 import shelf from "../../assets/about/wall/shelf.webp";
 import BuildPiece from "../components/BuildPiece";
-import Footer from "../components/Footer";
 import berkeleyPhoto from "../../assets/about/clubs/berkeley.webp";
 import datagoodPhoto from "../../assets/about/clubs/datagood.webp";
 import hksaPhoto from "../../assets/about/clubs/hksa.webp";
@@ -30,6 +29,7 @@ import inventionPhoto from "../../assets/about/clubs/invention-corps.webp";
 import imagicalPhoto from "../../assets/about/clubs/imagical.webp";
 import uxPhoto from "../../assets/about/clubs/ux.webp";
 import Swing from "../components/Swing";
+import PlaneWindow from "../components/PlaneWindow";
 import OffTheClock from "../components/OffTheClock";
 import PickPaco from "../components/PickPaco";
 import { PropHead, PropScene, type Head } from "../components/PropScene";
@@ -275,13 +275,11 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="mb-5 lg:mb-7"><BuildPiece id="about-more" how="type" duration={0.8} cursor={false}><h2 className="font-bold text-white text-4xl md:text-5xl">Check out more</h2></BuildPiece></div>
-        {/* Roughens the outlines of the badges and books (.inked), so they look drawn */}
-        <svg className="absolute w-0 h-0" aria-hidden="true"><filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
         <PropScene how="nod" watch="#skills-card"><PickPaco picks={picks} /></PropScene>
       </section>
 
+      <PlaneWindow />
       <OffTheClock />
-      <Footer />
       </div>
       </div>
     </>

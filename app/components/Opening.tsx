@@ -23,6 +23,7 @@ const THINGS: [StaticImageData, number, number, number, number, number, number, 
   [camera, 165, 0.38, 36, 73, 12, 2, -90, -88, -5], [photo, 185, 0.08, 70, 55, 18, 2, 92, -84, 5], [flag, 190, 0.2, 87, 42, -10, 2, -90, 96, -4], [pizza, 185, 0.42, 23, 58, -26, 2, 92, 98, 10],
 ];
 const DURATION = 2.75; // seconds
+const NAVBAR = 2.2; // when the navbar starts to drop in, as my name lands
 
 /** How far through `from`-`to` (seconds) it is at `t`, 0-1 */
 const part = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
@@ -75,7 +76,7 @@ let played = false; // once per page load
 
 /** The home page's opening: my things fall in a mess, get sorted into three groups, and each group turns into a panel of the hero around it.
  *  My name lands with the things behind its letters out, as if hovered.
- *  Until it starts, the hero is hidden (globals.css, `.opening`). A scroll, click or key hurries it to the end. */
+ *  Until it starts, the hero is hidden, and until it ends the page can't scroll. The navbar drops in just before the end (globals.css, `.opening`). A click or key hurries it to the end. */
 export default function Opening() {
   const [done, setDone] = useState(played);
   const ref = useRef<HTMLDivElement>(null);
@@ -107,12 +108,13 @@ export default function Opening() {
         if (t >= DURATION) return finish();
         draw(t);
         box.dataset.playing = "";
+        box.toggleAttribute("data-navbar", t >= NAVBAR);
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
     };
 
-    for (const type of ["wheel", "touchmove", "pointerdown", "keydown"]) addEventListener(type, () => { speed = 6; }, { signal: stop.signal, passive: true });
+    for (const type of ["click", "keydown"]) addEventListener(type, () => { speed = 6; }, { signal: stop.signal, passive: true });
     addEventListener("resize", finish, { signal: stop.signal }); // it's measured for the old size
     const slow = setTimeout(finish, 2500); // on a slow connection, just show the hero
     Promise.all([document.fonts.ready, ...(find("img") as HTMLImageElement[]).map(img => img.decode())]).then(start, finish).finally(() => clearTimeout(slow));

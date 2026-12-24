@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, CaseStudyEnd, Claim, FadeIn, Impact, Point, SectionRail, Shot, StoryHero, SubTitle } from "../CaseStudy";
 
 import logo from "../../../assets/projects/data-science/healthcare-fraud/datagood-logo.webp";
@@ -138,9 +137,7 @@ export default function DataGoodCaseStudyPage() {
 
       <CaseStudyEnd num="04" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Claim, FadeIn, FlowArrow, GithubLink, Impact, Point, ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle } from "../CaseStudy";
 
 import logo from "../../../assets/projects/design/millpond-research/millpond-logo.webp";
@@ -231,9 +230,7 @@ export default function MillPondCaseStudyPage() {
 
       <CaseStudyEnd num="06" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

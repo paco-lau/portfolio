@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import Image, { type StaticImageData } from "next/image";
-import Footer from "../Footer";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -112,8 +111,6 @@ export default function GalleryPage({ title, columns }: GalleryPageProps) {
           <PhotoGrid columns={columns} inView={gridInView} />
         </div>
       </section>
-
-      <Footer />
     </>
   );
 }

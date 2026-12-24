@@ -21,7 +21,7 @@ const sizes = (w: number) => `(min-width: 768px) ${Math.ceil(w / WIDE * 46)}vw, 
 const FRAMES = [
   { src: "/about-me-pic.jpg", hover: "American West Road Trip: Visiting Santa Barbara!", alt: "Paco taking a photo of a car window's reflection, with two friends", frame: navyFrame, turn: 2, x: 4, y: 22, w: 272, h: 186, scale: 1, focus: "48% 50%" },
   { src: "/about-panda.jpg", hover: "Seeing the Red Pandas in Chengdu, China!", alt: "Paco in front of a hedge, with a red panda on a branch behind", frame: woodFrame, turn: 6.5, x: 311, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 100%" },
-  { src: "/about-selfie.jpg", hover: "Selfie of Myself!", alt: "Selfie of Paco in a black hoodie, with pine trees and blue sky behind", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
+  { src: "/about-professional.jpg", hover: "My Professional Headshot!", alt: "Headshot of Paco in a navy suit and white shirt, in front of a stone building", frame: deepBlueFrame, turn: 5, x: 446, y: 268, w: 166, h: 194, scale: 0.72, focus: "50% 0%" },
   { src: "/about-friends.jpg", hover: "SF with Friends!", alt: "Paco with friends on a boat at night, city lights behind", frame: blueFrame, turn: 4.5, x: 4, y: 452, w: 272, h: 186, scale: 1, focus: "50% 100%" },
 ];
 

@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import {
   Band, Card, CaseStudyEnd, Carousel, Claim, FadeIn, FlowArrow, GithubLink, Impact, MiniBars, Numbered, Point,
   ResultCards, SectionRail, Shot, SlideDeck, StoryHero, SubTitle,
@@ -292,9 +291,7 @@ export default function FirefoxCaseStudyPage() {
 
       <CaseStudyEnd num="05" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }

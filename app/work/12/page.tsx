@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import CtaButton from "../../components/CtaButton";
-import Footer from "../../components/Footer";
 import { Band, Card, CaseStudyEnd, Claim, FadeIn, GithubLink, Impact, MiniBars, Numbered, Point, SectionRail, StoryHero, Waffle, useSeen } from "../CaseStudy";
 
 import sky1 from "../../../assets/projects/data-science/ssl-aurora/sky-1.webp";
@@ -213,9 +212,7 @@ export default function SSLCaseStudyPage() {
 
       <CaseStudyEnd num="12" />
 
-      <div ref={footerWrapRef}>
-        <Footer />
-      </div>
+      <div ref={footerWrapRef} />
     </>
   );
 }
