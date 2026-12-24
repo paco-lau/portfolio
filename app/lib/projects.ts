@@ -93,8 +93,10 @@ const SHORT: Record<string, string> = {
 
 /** Case study titles: "Paco Lau: <short name>" in the tab, the full project title in link previews. */
 export const workMetadata = (num: string) => {
-  const full = `Paco Lau: ${projects.find(p => p.num === num)?.title}`;
-  // Setting these replaces the site defaults, so the shared preview image is listed again
-  const images = ["/opengraph-image.png"];
+  const project = projects.find(p => p.num === num)!;
+  const full = `Paco Lau: ${project.title}`;
+  // Shares the preview picture of its section; projects in both (Firefox) use Design's
+  const design = project.categories.some(c => DESIGN_CATEGORIES.includes(c));
+  const images = [{ url: `/${design ? "design" : "data"}/opengraph-image.png`, width: 1200, height: 630, alt: `Paco Lau — ${design ? "Design" : "Data Science"}` }];
   return { title: SHORT[num], openGraph: { title: full, images }, twitter: { card: "summary_large_image" as const, title: full, images } };
 };
