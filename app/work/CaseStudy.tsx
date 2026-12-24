@@ -367,7 +367,7 @@ export function CaseStudyEnd({ num, title = "Check out my other projects:", intr
       <h2 className="flex items-center gap-6 after:content-[''] after:flex-1 after:h-px after:bg-[#181a18]/20 font-bold mb-8" style={{ fontSize: "clamp(2rem, 5vw * var(--zoom-fix), 4rem)" }}>{title}</h2>
       {intro && <p className="-mt-5 mb-8 text-[#181a18]/60" style={{ fontSize: "clamp(1rem, 1.6vw * var(--zoom-fix), 1.25rem)" }}>{intro}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-        {picksFor(num).map((p, i) => <ProjectGridCard key={p.num} {...p} {...asOnTab(p)} i={i} />)}
+        {picksFor(num).map((p, i) => <ProjectGridCard key={p.num} {...p} {...asOnTab(p)} i={i + Number(num)} />)}
       </div>
     </section>
   );

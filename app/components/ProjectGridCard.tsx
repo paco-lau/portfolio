@@ -1,21 +1,27 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { useInView } from "framer-motion";
 import type { Project } from "../lib/projects";
 import Print from "./Print";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+let next = 0; // when the next card can go up, so they take turns
 
-/** `still`: no fading up, for prints that a filter brings back */
-export default function ProjectGridCard({ num, title, sub, banner, categories, pinned, current, hover, i, featuredIn, still }: Project & { i: number; featuredIn?: string; still?: boolean }) {
+/** A project's print, tossed onto the board and taped up as it comes into view (`.stick` in globals.css) */
+export default function ProjectGridCard({ num, title, sub, banner, categories, pinned, current, hover, i, featuredIn }: Project & { i: number; featuredIn?: string }) {
+  const ref = useRef<HTMLDivElement>(null), up = useInView(ref, { once: true, amount: 0.15 });
+
+  useEffect(() => {
+    if (!up) return;
+    const now = performance.now(), wait = Math.min(1300, Math.max(0, next - now));
+    next = now + wait + 260;
+    ref.current!.style.setProperty("--wait", `${wait}ms`);
+    ref.current!.dataset.up = "";
+  }, [up]);
+
   return (
-    <motion.div
-      initial={!still && { opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.7, delay: (i % 3) * 0.1, ease }}
-    >
+    <div ref={ref} className="stick" style={{ "--dir": i % 2 ? 1 : -1 } as React.CSSProperties}>
       <Print href={`/work/${num}`} title={title} sub={sub} banner={banner} tags={categories} hover={hover} i={i} sticker={pinned ? featuredIn ? `Featured in ${featuredIn}` : "Featured" : current ? "In progress" : ""} />
-    </motion.div>
+    </div>
   );
 }

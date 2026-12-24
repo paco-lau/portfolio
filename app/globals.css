@@ -112,9 +112,11 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 .wins .print > :nth-last-child(3) { font-size: clamp(13px, (100cqi - 28px) / 23.9, 18px); }
 .wins .print > :nth-last-child(2) { font-size: clamp(12.5px, (100cqi - 28px) / 24.8, 15px); }
 
+/* The page held still while something plays (CharacterCards.tsx, SelectedWork.tsx) */
+html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
+
 /* The hero lifts off the recent wins, pinned underneath, while its characters stay and flip over into the cards (CharacterCards.tsx) */
 @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
   .flips-room { height: 115svh; }
   .flips > section { z-index: 20; background: none; pointer-events: none; }
   .flips :where(.hero-cell, h1) { pointer-events: auto; }
@@ -141,7 +143,7 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 }
 
 /* About: flying through the plane window (PlaneWindow.tsx). Off the clock slides over the sky for the last screen of it. Don't clip it: Safari would cut off its clouds */
-@media (prefers-reduced-motion: no-preference) { .flight { height: 270svh; } .flight-end { margin-top: -100svh; scroll-margin-top: max(11vw, 130px); /* jumps stop where the clouds show */ } }
+@media (prefers-reduced-motion: no-preference) { .flight { height: 270svh; } .flight-end { margin-top: -100svh; scroll-margin-top: 3.625rem; /* jumps stop with my head as far under the navbar as it is above the map */ @media (width < 40rem) { scroll-margin-top: 3.875rem; } } }
 @media (prefers-reduced-motion: reduce) { .flight { display: none; } .flight-end { border-radius: 48px 48px 0 0; } }
 
 /* My name in the hero: each letter has one of my things waiting behind it, cut off at the line it comes up from (HeroSection.tsx) */
@@ -222,6 +224,8 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
   .speech { animation: speech-ink 0.6s step-end infinite; }
   .speech-sway:not(.talking), .speech-sway:not(.talking) .speech { animation-play-state: paused; }
 }
+@media (prefers-reduced-motion: no-preference) { .speech-pop { animation: speech-pop 0.35s 1.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; } } /* Photography: once he has hopped up */
+@keyframes speech-pop { 0% { opacity: 0; scale: 0.5; } }
 @keyframes speech-sway { 0%, 100% { rotate: -1.6deg; translate: 0 0; } 25% { rotate: 0.6deg; translate: -1px -4px; } 50% { rotate: 1.8deg; translate: 0 0; } 75% { rotate: -0.4deg; translate: 1px -3px; } }
 @keyframes speech-ink { 0% { --ink: url(#ink-bubble-4); } 33% { --ink: url(#ink-bubble-5); } 66% { --ink: url(#ink-bubble-6); } }
 
@@ -429,7 +433,35 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
 .note:active { scale: 0.95; }
 @media (hover: hover) { .note:hover { rotate: calc(var(--tilt) * -1.5); } .note[aria-pressed="false"]:hover .drawn { background: #cbe8f3; } }
 .print { position: relative; display: flex; flex-direction: column; padding: 14px 14px 12px; color: #181a18; rotate: var(--tilt); transition: rotate 0.3s ease-out; }
-.print-tape { position: absolute; z-index: 1; top: -13px; left: 50%; width: 88px; height: 26px; translate: -50%; rotate: calc(var(--tilt) * -2.5); background: var(--tape); }
+.print-tape { position: absolute; z-index: 1; top: -13px; left: 50%; width: 88px; height: 32px; translate: -50%; rotate: calc(var(--tilt) * -2.5); background: var(--tape); }
+/* Going up on the board (ProjectGridCard.tsx): tossed up from below, it slaps on a little crooked, then a roll zips tape across the top and it straightens. `--dir` is the side it comes from, -1 or 1 */
+@media (prefers-reduced-motion: no-preference) {
+  .stick:not([data-up]) { opacity: 0; }
+  .stick[data-up] { animation: toss 0.96s var(--wait) both, slap 0.96s var(--wait) both; }
+  .stick[data-up] .print-tape { transform-origin: 0 50%; animation: tape 0.44s calc(var(--wait) + 0.52s) both; }
+  .stick .print::before, .stick .print::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }
+  .stick .print::before { inset: 0; z-index: -1; border-radius: 10px; background: rgb(58 40 20 / 0.28); } /* its shadow, until it's flat */
+  .stick .print::after { z-index: 3; top: -24px; left: calc(50% - 71px); width: 54px; height: 54px; border: 3.5px solid #3a4157; border-radius: 50%; background: radial-gradient(circle, transparent 9px, #3a4157 9.5px 12.5px, var(--tape) 13px); } /* the roll */
+  .stick[data-up] .print::before { animation: toss-shadow 0.74s var(--wait) both; }
+  .stick[data-up] .print::after { animation: tape-roll 0.52s calc(var(--wait) + 0.44s) both; }
+}
+@keyframes toss {
+  0% { opacity: 0; translate: calc(var(--dir) * -160px) min(620px, 75svh); rotate: calc(var(--dir) * 26deg); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }
+  4% { opacity: 1; }
+  35.4% { translate: 0 0; rotate: calc(var(--dir) * 3.2deg); }
+  52% { rotate: calc(var(--dir) * 3.2deg); animation-timing-function: ease-in-out; }
+  77% { rotate: 0deg; }
+}
+@keyframes slap { 0% { scale: 1.28; animation-timing-function: cubic-bezier(0.32, 0, 0.67, 0); } 35.4% { scale: 1; } 43.8% { scale: 0.975; } 52% { scale: 1; } }
+@keyframes toss-shadow { 0% { opacity: 1; translate: 30px 46px; animation-timing-function: ease-in; } 46%, 68% { opacity: 1; translate: 4px 6px; } 100% { opacity: 0; translate: 0 0; } }
+@keyframes tape { 0% { transform: scaleX(0); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); } 59% { transform: scaleX(1.25); animation-timing-function: ease-out; } }
+@keyframes tape-roll {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.5); }
+  15% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+  65% { transform: translateX(110px) rotate(420deg); animation-timing-function: ease-in; }
+  86% { opacity: 1; }
+  100% { opacity: 0; transform: translate(200px, -110px) rotate(480deg); }
+}
 .print-seal { position: absolute; z-index: 2; top: -30px; right: -26px; width: 118px; height: 118px; display: grid; place-items: center; background: url("../assets/board/seal.webp") center / 130px; font-size: 19px; line-height: 1.05; font-weight: 800; text-align: center; }
 .print-seal:has(small) { font-size: 17px; }
 .print-seal small { display: block; font-size: 0.82em; font-weight: 700; }
@@ -480,3 +512,15 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
 @keyframes krill-flop { from { rotate: -13deg; scale: 0.95 1.05; } to { rotate: 11deg; scale: 1.09 0.94; } }
 @keyframes krill-gulp { from { transform: scale(0.7, 0.35); } to { transform: scale(1.25, 1.35); } }
 @keyframes krill-bob { from { translate: 0 -5px; rotate: -5deg; } to { translate: 0 5px; rotate: 5deg; } }
+
+/* Photography: its serif headings, and the photos beside the list of galleries, each uncovering over the one before */
+.photo-heading { font-family: var(--font-cormorant); font-weight: 500; line-height: 0.95; font-size: clamp(2.75rem, 6.6vw * var(--zoom-fix), 7.5rem); }
+@media (orientation: landscape) { .photo-heading-side { font-size: clamp(2rem, 5vw * var(--zoom-fix), 7.5rem); } }
+.photo-heading-end { font-size: clamp(3rem, 10vw * var(--zoom-fix), 10rem); }
+@media (orientation: landscape) { .photo-heading-end { font-size: clamp(3rem, 8vw * var(--zoom-fix), 9rem); } }
+@media (prefers-reduced-motion: no-preference) {
+  .flick { animation: flick 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .flick img { animation: flick-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes flick { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes flick-settle { from { scale: 1.18; } }

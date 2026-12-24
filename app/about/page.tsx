@@ -42,7 +42,7 @@ type Entry = { title: string; role?: string; sub: string; href?: string; hover?:
 // Jobs shown under Employment; projects come from lib/projects.
 const roles: Entry[] = [
   { title: "UC Berkeley EECS", role: "Student Assistant", sub: "Aug 2025 - Current" },
-  { title: "UC Berkeley CED", role: "Comms Graphic Designer & Photo Assistant", sub: "Aug 2026 - Current" },
+  { title: "UC Berkeley CED", role: "Communications Photographer & Videographer", sub: "Aug 2026 - Current" },
   { title: "Milpitas Unified (MUSD)", role: "Office Intern", sub: "Jun 2024 - Aug 2024" },
 ];
 

@@ -26,9 +26,10 @@ export const flightMove: TitleMove = {
   right: 420,
   art: [hongKong.src, bay.src, paperPlane.src],
   plan(title, { font, base, ends, above, place, art: [hk, sf, plane], show }) {
-    const bar = place(document.querySelector("[data-title-line]")!), nav = place(document.querySelector("header > div")!);
+    const [barEl, navEl] = ["[data-title-line]", "header > div"].map(at => document.querySelector<HTMLElement>(at)!), bar = place(barEl);
+    const nav = navEl.offsetHeight * bar.w / barEl.offsetWidth; // not from `place`: it's still swinging on its strings, and measures taller tilted
     const line = bar.y - bar.h / 2;
-    const k = Math.min(bar.w / WIDE, (line + above - nav.h * 1.25) / TALL); // as big as fits along the line and under the navbar
+    const k = Math.min(bar.w / WIDE, (line + above - nav * 1.25) / TALL); // as big as fits along the line and under the navbar
     const bayX = Math.max(313 * k, ends[LETTERS - 1]);
     const path = fly(FLIGHT), length = path.at(-1)!.far;
     const stop = (ends.at(-2)! + ends.at(-1)!) / 2;

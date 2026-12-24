@@ -2,7 +2,8 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import HoverCard from "./HoverCard";
 
-const TAPE = ["#F2BE45", "#DE5C4E", "#7EC8E3"], TILT = [-0.8, 0.6, -0.5, 0.9, -0.7], SEAL_TILT = [-13, 10, -4]; // never red third: on Home that one is right on my nose. Degrees, one more than fits a row or two, so no column lines up
+const [RED, YELLOW, BLUE] = ["#DE5C4E", "#F2BE45", "#7EC8E3"];
+const TAPE = [RED, YELLOW, BLUE, YELLOW, BLUE, RED, BLUE], TILT = [-0.8, 0.6, -0.5, 0.9, -0.7], SEAL_TILT = [-13, 10, -4]; // mixed up, so rows and columns have no order; never red third: on Home that one is right on my nose. Degrees, one more than fits a row or two, so no column lines up
 
 /** A project as a print, taped up a little crooked. Hovering straightens it and runs a marker under its title (`.print` in globals.css).
  *  `sticker` is written on a gold seal on the picture's corner, and `hover` is what the cursor says */
@@ -10,7 +11,7 @@ export default function Print({ href, title, sub, banner, tags, sticker, hover, 
   const place = sticker?.split("Featured in ")[1]; // goes under a smaller "Featured in"
   return (
     <HoverCard label={hover}>
-      <Link href={href} className="print" style={{ "--tape": TAPE[i % 3], "--tilt": `${TILT[i % 5]}deg` } as React.CSSProperties}>
+      <Link href={href} className="print" style={{ "--tape": TAPE[i % 7], "--tilt": `${TILT[i % 5]}deg` } as React.CSSProperties}>
         <span className="drawn print-paper" />
         <span className="print-tape" />
         <span className="relative block">

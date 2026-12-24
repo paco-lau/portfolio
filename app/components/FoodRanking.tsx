@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Peek from "./Peek";
 import Written from "./Written";
+import { wobblyBox } from "./wobble";
 
 const BOWL = "M7 33H57C57 46 47 57 32 57S7 46 7 33Z";
 const RED = "#DE5C4E", GOLD = "#F2BE45", BLUE = "#7EC8E3", GREEN = "#6fae6b", BROWN = "#b5713f", ORANGE = "#EE8E3C", CREAM = "#fffdf8";
@@ -200,12 +201,23 @@ const TIERS: { tier: string; color: string; places: [name: string, drawing: Reac
   ] },
 ];
 
+// Each row's marker outline, like the cards' (OffTheClock.tsx) but finer
+const EDGES = TIERS.map((_, seed) => [0, 4].map(inset => wobblyBox(inset, 4, { w: 700, h: 90, radii: [17, 15, 18, 14], seed: seed + 1 })));
+// The line after each letter: a box 4px wide, in one with 4px around it to stray into. It waves more for its height than the outlines, or it would look straight
+const DIVIDERS = TIERS.map((_, seed) => wobblyBox(0, 4, { w: 60, h: 300, radii: [0, 0, 0, 0], seed: seed + 11 }));
+
 export default function FoodRanking() {
   return (
     <ul className="relative mt-4 grid gap-2.5 px-4 sm:px-7">
       {TIERS.map(({ tier, color, places }, row) => (
-        <li key={tier} className="flex rounded-2xl border-3 border-[#3a4157]">
-          <span className="grid w-14 shrink-0 place-items-center rounded-l-[13px] border-r-3 border-[#3a4157] sm:w-18" style={{ background: color }}><span className="sr-only">{tier} tier:</span><span aria-hidden="true"><Written text={tier} className="h-7 sm:h-9" /></span></span>
+        <li key={tier} className="relative flex p-[3px]">
+          <span aria-hidden="true" className="absolute -inset-1 bg-[#3a4157]" style={{ clipPath: EDGES[row][0] }}>
+            <span className="absolute inset-0 bg-[#fffdf8]" style={{ clipPath: EDGES[row][1] }}>
+              <span className="absolute inset-y-0 left-0 w-15.5 sm:w-19.5" style={{ background: color }} />
+              <span className="absolute -inset-y-2 left-14 w-3 bg-[#3a4157] sm:left-18" style={{ clipPath: DIVIDERS[row] }} />
+            </span>
+          </span>
+          <span className="relative grid w-14 shrink-0 place-items-center sm:w-18"><span className="sr-only">{tier} tier:</span><span aria-hidden="true"><Written text={tier} className="h-7 sm:h-9" /></span></span>
           <span className="flex flex-1 flex-wrap items-center gap-1.5 p-2" style={{ animationDuration: `${(1.3 + row * 0.22 + places.length * 0.11).toFixed(2)}s` }}>{/* up to 8 fit in a row, or 4 on phones */}
             {places.map(([name, drawing], i) => (
               <Peek key={name} aria-label={name} className="group relative w-[min(3.5rem,(100%-1.125rem)/4)] rounded-xl outline-none hover:z-10 focus-visible:z-10 focus-visible:bg-[#7EC8E3]/40 aria-expanded:z-10 sm:w-[min(4rem,(100%-2.75rem)/8)]" style={{ animationDelay: `${(0.35 + row * 0.22 + i * 0.11).toFixed(2)}s` }}>

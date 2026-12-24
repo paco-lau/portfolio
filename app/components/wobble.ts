@@ -23,12 +23,13 @@ export const wobblyPath = (d: string) => d.split(/(?=M)/).map(part => {
   return `${wobbly(points)}Z`;
 }).join("");
 
-/** A wobbly rounded box as a clip-path, `inset` px in from a box that's `room` px bigger all around. Fits any size */
-export function wobblyBox(inset: number, room: number) {
-  const radii = [30, 24, 32, 26], at: string[] = [];
+/** A box drawn with a marker, as a clip-path `inset` px in from a box that's `room` px bigger all around. Two of them make the line: the inner one strays a little on its own, so it gets thicker and thinner.
+ *  Fits any size, but its wobble is spaced for one around `w` by `h`. `seed` draws it differently */
+export function wobblyBox(inset: number, room: number, { w = 1200, h = 700, radii = [30, 24, 32, 26], seed = 0 } = {}) {
+  const at: string[] = [];
   const add = (fx: number, x: number, fy: number, y: number) => { // a share of the width and height, plus px
-    const [sx, sy] = shift([fx * 1200 + x, fy * 700 + y], 3.8, 120);
-    at.push(`calc(${(fx * 100).toFixed(1)}% + ${(sx - fx * 1200).toFixed(1)}px) calc(${(fy * 100).toFixed(1)}% + ${(sy - fy * 700).toFixed(1)}px)`);
+    const dx = fx * w, dy = fy * h + seed * 999, [sx, sy] = shift(shift([dx + x, dy + y], 2, 130), inset ? 0.9 : 0, 50);
+    at.push(`calc(${(fx * 100).toFixed(1)}% + ${(sx - dx).toFixed(1)}px) calc(${(fy * 100).toFixed(1)}% + ${(sy - dy).toFixed(1)}px)`);
   };
   for (const side of [0, 1, 2, 3]) { // from the top left, clockwise
     const fx = +(side === 1 || side === 2), fy = +(side > 1), r = radii[side], edge = inset + room, turn = Math.PI * (1 + side / 2);
@@ -36,7 +37,7 @@ export function wobblyBox(inset: number, room: number) {
       const a = turn + k / 6 * Math.PI / 2, c = r + room;
       add(fx, (fx ? -c : c) + (r - inset) * Math.cos(a), fy, (fy ? -c : c) + (r - inset) * Math.sin(a));
     }
-    const across = side % 2 === 0, n = across ? 36 : 24, next = radii[(side + 1) % 4];
+    const across = side % 2 === 0, n = Math.max(4, Math.round((across ? w : h) / 30)), next = radii[(side + 1) % 4];
     for (let k = 1; k < n; k++) { // then the side after it; px shift evenly from this corner's end to the next one's
       const t = k / n, along = (r + room) * (1 - t) - (next + room) * t;
       if (across) add(side ? 1 - t : t, side ? -along : along, fy, fy ? -edge : edge);

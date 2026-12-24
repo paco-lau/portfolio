@@ -15,7 +15,11 @@ const DRAWN = [cloud1, cloud2, cloud3];
 // Each cloud: its middle (% of the screen from the center) and size. Bigger ones are closer, so they rush by faster
 const CLOUDS = [[-4, -18, 0.5], [15, -1, 0.62], [-8, 10, 0.8], [20, 19, 0.75], [-29, -24, 0.8], [34, -28, 0.9], [-38, 17, 1.1], [41, 6, 1.1]];
 
-/** For the button to Off the clock: scrolls to the window, flies through it, and lands there. Scrolling, touching or typing takes over */
+const THERE = 1.4, THROUGH = 2.6; // seconds the button's flight takes to reach the window, and from there to land
+/** A smooth way from `a` to `b` over `time` seconds, leaving and arriving at the given speeds (px a second), at `t` 0-1 */
+const glide = (a: number, b: number, leave: number, arrive: number, time: number, t: number) => mix(a, b, t * t * (3 - 2 * t)) + time * (leave * t * (1 - t) ** 2 - arrive * t * t * (1 - t));
+
+/** For the button to Off the clock: scrolls to the window, slows down to fly through it without stopping, and lands there. Scrolling, touching or typing takes over */
 export function flyThrough(e: { preventDefault: () => void }) {
   const flight = document.querySelector<HTMLElement>(".flight")!, end = document.querySelector<HTMLElement>(".flight-end")!;
   if (!flight.offsetHeight) return; // reduced motion: there's no window, so it's a plain jump
@@ -25,8 +29,9 @@ export function flyThrough(e: { preventDefault: () => void }) {
     if (stop.signal.aborted) return;
     const at = Math.max(0, now - began) / 1000, window = scrollY + flight.getBoundingClientRect().top;
     const landing = scrollY + end.getBoundingClientRect().top - parseFloat(getComputedStyle(end).scrollMarginTop);
-    scrollTo({ top: at < 1.3 ? mix(from, window, ease(at / 1.3)) : mix(window, landing, ease(clamp((at - 1.5) / 3))), behavior: "instant" });
-    if (at < 4.5 && flight.isConnected) requestAnimationFrame(step); else stop.abort();
+    const speed = 1.2 * (landing - window) / THROUGH; // at the window
+    scrollTo({ top: at < THERE ? glide(from, window, 0, speed, THERE, at / THERE) : glide(window, landing, speed, 0, THROUGH, clamp((at - THERE) / THROUGH)), behavior: "instant" });
+    if (at < THERE + THROUGH && flight.isConnected) requestAnimationFrame(step); else stop.abort();
   };
   for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true });
   requestAnimationFrame(step);

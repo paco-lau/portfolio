@@ -76,7 +76,8 @@ let played = false; // once per page load
 
 /** The home page's opening: my things fall in a mess, get sorted into three groups, and each group turns into a panel of the hero around it.
  *  My name lands with the things behind its letters out, as if hovered.
- *  Until it starts, the hero is hidden, and until it ends the page can't scroll. The navbar drops in just before the end (globals.css, `.opening`). A click or key hurries it to the end. */
+ *  Until it starts, the hero is hidden, and until it ends the page can't scroll. The navbar drops in just before the end (globals.css, `.opening`). A click or key hurries it to the end, and
+ *  scrolling or swiping pushes it along: the further, the more it skips ahead, and the faster, the faster it goes. */
 export default function Opening() {
   const [done, setDone] = useState(played);
   const ref = useRef<HTMLDivElement>(null);
@@ -85,7 +86,7 @@ export default function Opening() {
     if (!ref.current) return;
     const box = ref.current, hero = box.parentElement!, stop = new AbortController();
     const find = (query: string) => [...hero.querySelectorAll<HTMLElement>(query)];
-    let frame = 0, speed = 1;
+    let frame = 0, speed = 1, ahead = 0, finger = 0; // ahead: seconds scrolled for but not played yet
 
     const finish = () => {
       stop.abort();
@@ -103,7 +104,10 @@ export default function Opening() {
       const draw = plan(hero, find);
       let t = 0, last = Infinity;
       const tick = (now: number) => {
-        t += clamp((now - last) / 50) * 0.05 * speed; // a stall while the page loads pauses it, rather than skipping ahead
+        const step = clamp((now - last) / 50) * 0.05; // a stall while the page loads pauses it, rather than skipping ahead
+        const push = Math.min(ahead * (1 - Math.exp(-step / 0.12)), step * 9); // caught up on smoothly, and never too fast to see
+        ahead -= push;
+        t += step * speed + push;
         last = now;
         if (t >= DURATION) return finish();
         draw(t);
@@ -115,6 +119,9 @@ export default function Opening() {
     };
 
     for (const type of ["click", "keydown"]) addEventListener(type, () => { speed = 6; }, { signal: stop.signal, passive: true });
+    addEventListener("wheel", e => { ahead += Math.abs(e.deltaY) * (e.deltaMode ? 16 : 1) / 700; }, { signal: stop.signal, passive: true }); // some mice count lines, not pixels
+    addEventListener("touchstart", e => { finger = e.touches[0].clientY; }, { signal: stop.signal, passive: true });
+    addEventListener("touchmove", e => { const y = e.touches[0].clientY; ahead += Math.abs(y - finger) / 250; finger = y; }, { signal: stop.signal, passive: true }); // a swipe is shorter than a scroll
     addEventListener("resize", finish, { signal: stop.signal }); // it's measured for the old size
     const slow = setTimeout(finish, 2500); // on a slow connection, just show the hero
     Promise.all([document.fonts.ready, ...(find("img") as HTMLImageElement[]).map(img => img.decode())]).then(start, finish).finally(() => clearTimeout(slow));

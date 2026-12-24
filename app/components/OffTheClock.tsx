@@ -116,14 +116,14 @@ const SIGN = <svg viewBox="272 284 164 156" aria-hidden="true" fill="none" strok
 /** The end of About: a marker map of where I've been, and how many times I've been one in a krillion */
 export default function OffTheClock() {
   return (
-    <section id="off-the-clock" className="flight-end relative z-10 bg-[#F5F0E8] px-4 pt-7 pb-16 text-[#181a18] sm:px-12 md:px-16 md:pt-8 lg:px-24">
+    <section id="off-the-clock" className="flight-end relative z-10 bg-[#F5F0E8] px-4 pt-8 pb-16 text-[#181a18] sm:px-12 md:px-16 lg:px-24">
       <CloudTop />
       <div className="flex items-end gap-3 sm:gap-6">
         <div className="cast mb-4 w-20 shrink-0 sm:mb-6 sm:w-32"><Image src={paco} alt="Cartoon of Paco's head with a suitcase on top" sizes="128px" className="h-auto w-full" /></div>
         <h2 className="pb-6 sm:pb-10 text-4xl leading-none font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl">Paco off the clock</h2>
       </div>
 
-      <BuildPiece id="world-map" how="trip" duration={TAKEOFF + FLIGHT + 0.6} seen={0.5} cursor={false}>
+      <BuildPiece id="world-map" how="trip" duration={TAKEOFF + FLIGHT + 0.6} seen={0.55} cursor={false}>
       <Card className="pb-5">
         <div className="relative sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-8 sm:gap-y-3 sm:px-7 sm:py-4">
         <h3 className={`px-5 pt-4 sm:p-0 ${heading}`}>My World Map: I love to travel!</h3>
