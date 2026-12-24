@@ -19,7 +19,7 @@ function MarkerLine({ active }: { active: boolean }) {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [navOpacity, setNavOpacity] = useState(0);
+  const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Reset on navigation (React's "adjust state when a prop changes" pattern, no effect needed).
@@ -33,12 +33,7 @@ export default function Navbar() {
   // has been scrolled to the top) rather than assumed to be 0: a stale scroll event from the old,
   // longer page could otherwise land after a reset and leave the bar dark.
   useEffect(() => {
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      const start = window.innerHeight * 0.1;
-      const end   = window.innerHeight * 0.3;
-      setNavOpacity(Math.min(Math.max((currentY - start) / (end - start), 0), 1));
-    };
+    const onScroll = () => setDark(window.scrollY > window.innerHeight * 0.15);
 
     onScroll();
     const frame = requestAnimationFrame(onScroll);
@@ -46,8 +41,12 @@ export default function Navbar() {
     return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
   }, [pathname]);
 
-  const textColor = `rgb(${Math.round(24 + 231 * navOpacity)}, ${Math.round(26 + 229 * navOpacity)}, ${Math.round(24 + 231 * navOpacity)})`;
-
+  // A quick fade that can't stop halfway. The words switch in one go, at the gray where dark and white are equally readable, so they never sink into it
+  const shade = {
+    backgroundColor: dark ? "#28282b" : "#F5F0E8",
+    color: dark ? "#fff" : "#181a18",
+    transition: `background-color 0.2s linear, border-color 0.2s linear, color 0s ${dark ? 0.12 : 0.08}s`,
+  };
 
   const newTab = { target: "_blank", rel: "noopener noreferrer", prefetch: false };
   const navLinks = [
@@ -59,19 +58,12 @@ export default function Navbar() {
     { href: "/RESUME-for-portfolio.pdf", label: "Résumé", newTab },
   ];
 
-  const navBg = `rgb(${Math.round(245 - 205 * navOpacity)}, ${Math.round(240 - 200 * navOpacity)}, ${Math.round(232 - 189 * navOpacity)})`;
-
   return (
     // Drops in on two strings (globals.css, `nav-drop`)
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 md:px-10 py-3">
       <div
-        className={`flex items-center justify-between w-full px-5 sm:px-8 py-3 rounded-full ${navOpacity > 0 ? "backdrop-blur-md" : ""}`}
-        style={{
-          backgroundColor: navBg,
-          color: textColor,
-          border: `1px solid rgba(24, 26, 24, ${(1 - navOpacity) * 0.22})`,
-          transition: "background-color 0.15s linear, border-color 0.15s linear",
-        }}
+        className="flex items-center justify-between w-full px-5 sm:px-8 py-3 rounded-full"
+        style={{ ...shade, border: `1px solid rgba(24, 26, 24, ${dark ? 0 : 0.22})` }}
       >
         <div className="nav-hung">
           <motion.div
@@ -81,13 +73,11 @@ export default function Navbar() {
           <Link
             href="/"
             onClick={() => window.scrollTo({ top: 0, behavior: "instant" })}
-            className="group flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-dm-sans)] font-normal transition-colors duration-200"
-            style={{ fontSize: "20px", letterSpacing: "0.04em", color: "inherit" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#7EC8E3")}
-            onMouseLeave={e => (e.currentTarget.style.color = "inherit")}
+            className="group flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-dm-sans)] font-normal hover:text-[#7EC8E3]"
+            style={{ fontSize: "20px", letterSpacing: "0.04em" }}
           >
             {/* a touch taller than the text; the negative margin keeps the bar's height */}
-            <OutlinedHead className="h-8 -my-px" sizes="38px" thick={1} outline={navOpacity} />
+            <OutlinedHead className="h-8 -my-px" sizes="38px" thick={1} outline={+dark} />
             Paco Lau
           </Link>
           </motion.div>
@@ -116,23 +106,20 @@ export default function Navbar() {
           onClick={() => setMenuOpen(o => !o)}
         >
           <span
-            className="block h-0.5 w-6 rounded-full transition-all duration-300"
+            className="block h-0.5 w-6 rounded-full bg-current transition-[transform,opacity] duration-300"
             style={{
-              backgroundColor: textColor,
               transform: menuOpen ? "translateY(8px) rotate(45deg)" : "none",
             }}
           />
           <span
-            className="block h-0.5 w-6 rounded-full transition-all duration-300"
+            className="block h-0.5 w-6 rounded-full bg-current transition-[transform,opacity] duration-300"
             style={{
-              backgroundColor: textColor,
               opacity: menuOpen ? 0 : 1,
             }}
           />
           <span
-            className="block h-0.5 w-6 rounded-full transition-all duration-300"
+            className="block h-0.5 w-6 rounded-full bg-current transition-[transform,opacity] duration-300"
             style={{
-              backgroundColor: textColor,
               transform: menuOpen ? "translateY(-8px) rotate(-45deg)" : "none",
             }}
           />
@@ -149,9 +136,8 @@ export default function Navbar() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="absolute top-full left-4 right-4 mt-2 rounded-2xl overflow-hidden md:hidden"
             style={{
-              backgroundColor: navBg,
+              ...shade,
               border: `1px solid rgba(24,26,24,0.12)`,
-              backdropFilter: "blur(12px)",
               transformOrigin: "top",
             }}
           >
@@ -161,14 +147,9 @@ export default function Navbar() {
                 href={href}
                 {...newTab}
                 aria-current={pathname.startsWith(href) ? "page" : undefined}
-                className={`block px-6 py-4 font-[family-name:var(--font-dm-sans)] text-base border-b last:border-b-0 transition-colors duration-200 ${pathname.startsWith(href) ? "font-semibold" : ""}`}
-                style={{
-                  color: textColor,
-                  borderColor: "rgba(24,26,24,0.08)",
-                }}
+                className={`block px-6 py-4 font-[family-name:var(--font-dm-sans)] text-base border-b last:border-b-0 hover:text-[#7EC8E3] ${pathname.startsWith(href) ? "font-semibold" : ""}`}
+                style={{ borderColor: "rgba(24,26,24,0.08)" }}
                 onClick={() => setMenuOpen(false)}
-                onMouseEnter={e => (e.currentTarget.style.color = "#7EC8E3")}
-                onMouseLeave={e => (e.currentTarget.style.color = textColor)}
               >
                 <span className="relative inline-block">{label}{pathname.startsWith(href) && <MarkerLine active />}</span>
               </Link>

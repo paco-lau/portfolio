@@ -17,8 +17,9 @@ export default function Print({ href, title, sub, banner, tags, sticker, hover, 
         <span className="relative block">
           <span className="card-banner relative block aspect-[13/9] overflow-hidden rounded-md bg-[#e8e3db]"><Image src={banner} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" /></span>
           <span className="drawn print-picture" />
+          {/* The gold shape always ends up at 8deg, however its words tilt: there the page's corner shows between two of its points */}
           {sticker && (
-            <span className="print-seal" style={{ rotate: `${SEAL_TILT[i % 3]}deg` }}>
+            <span className="print-seal" style={{ rotate: `${SEAL_TILT[i % 3]}deg`, "--turn": `${8 - SEAL_TILT[i % 3]}deg` } as React.CSSProperties}>
               <span style={{ fontSize: place && place.length > 8 ? 14.5 : undefined }}>{place && <small>Featured in </small>}{place ?? sticker}</span>
             </span>
           )}

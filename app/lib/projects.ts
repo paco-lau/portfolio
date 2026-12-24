@@ -11,6 +11,13 @@ import datagoodBanner from "../../assets/projects/design/datagood-merch-design/d
 // `hover` is what the cursor says over the project's card; `nda` projects have no case study and are never recommended
 export const projects = [
   {
+    num: "04", title: "UC Berkeley DataGood Marketing", sub: "Feb 2026 - Current",
+    gradient: "linear-gradient(135deg, #030001 0%, #030001 100%)",
+    banner: datagoodBanner,
+    categories: ["Brand", "Marketing"], pinned: false, current: false,
+    hover: "View marketing work",
+  },
+  {
     num: "12", title: "Space Sciences Lab Auroral Image Classification", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #1F4D3A 0%, #0B1C20 100%)",
     banner: sslBanner,
@@ -51,13 +58,6 @@ export const projects = [
     banner: gotourBanner,
     categories: ["Coded", "Mobile", "UI/UX"], pinned: false, current: false,
     hover: "View case study",
-  },
-  {
-    num: "04", title: "UC Berkeley DataGood Marketing", sub: "Feb 2026 - Current",
-    gradient: "linear-gradient(135deg, #030001 0%, #030001 100%)",
-    banner: datagoodBanner,
-    categories: ["Brand", "Marketing"], pinned: false, current: false,
-    hover: "View marketing work",
   },
   {
     num: "05", title: "Mozilla Firefox Adaptive Performance Extension", sub: "Oct 2025 - Feb 2026",

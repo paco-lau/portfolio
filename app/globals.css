@@ -462,7 +462,8 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
   86% { opacity: 1; }
   100% { opacity: 0; transform: translate(200px, -110px) rotate(480deg); }
 }
-.print-seal { position: absolute; z-index: 2; top: -30px; right: -26px; width: 118px; height: 118px; display: grid; place-items: center; background: url("../assets/board/seal.webp") center / 130px; font-size: 19px; line-height: 1.05; font-weight: 800; text-align: center; }
+.print-seal { position: absolute; z-index: 2; top: -36px; right: -32px; width: 130px; height: 130px; display: grid; place-items: center; font-size: 19px; line-height: 1.05; font-weight: 800; text-align: center; }
+.print-seal::before { content: ""; position: absolute; inset: 0; z-index: -1; rotate: var(--turn); background: url("../assets/board/seal.webp") center / contain; }
 .print-seal:has(small) { font-size: 17px; }
 .print-seal small { display: block; font-size: 0.82em; font-weight: 700; }
 .print-title { padding-bottom: 1px; background: linear-gradient(var(--tape), var(--tape)) 0 92% / 0% 0.4em no-repeat; transition: background-size 0.35s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
