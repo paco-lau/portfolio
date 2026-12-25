@@ -103,7 +103,7 @@ const Card = ({ className, backdrop, children }: { className: string; backdrop?:
 );
 const heading = "font-extrabold tracking-[-0.02em] text-xl sm:text-3xl";
 
-// The bottom of the fish tank: sand, seaweed with a rock, and a wooden sign for my best score
+// The bottom of the krill tank: sand, seaweed with a rock, and a wooden sign for my best score
 const SAND = <svg viewBox="0 0 480 84" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 w-full sm:h-18"><path vectorEffect="non-scaling-stroke" fill="#F0D9A0" stroke="#3a4157" strokeWidth="4" d="M-20 18C60 0 130 8 220 16C310 24 390 -2 500 8V110H-20Z" /></svg>;
 const FRONDS = "M12 58C4 40 18 28 10 10M28 59C36 44 26 34 34 20";
 const SEAWEED = <svg viewBox="0 0 100 86" aria-hidden="true" fill="none" stroke="#3a4157" strokeLinecap="round" strokeLinejoin="round" className="absolute bottom-6 left-7 w-22 sm:left-10 sm:w-25"><g filter="url(#marker-krill)"><path strokeWidth="10" d={FRONDS} /><path stroke="#6fae6b" strokeWidth="5" d={FRONDS} /><path fill="#a9afbd" strokeWidth="4" d="M58 80C64 66 82 68 86 82Z" /></g></svg>;
@@ -166,16 +166,16 @@ export default function OffTheClock() {
       </BuildPiece>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <BuildPiece id="food-ranking" how="conveyor" duration={3} seen={0.6} cursor={false}>
+      <BuildPiece id="food-ranking" how="conveyor" duration={3} seen={0.4} cursor={false}>
       <Card className="pb-6">
         <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My Berkeley Food Ranking</h3>
         <FoodRanking />
       </Card>
       </BuildPiece>
 
-      <BuildPiece id="fish-tank" how="splash" duration={3.4} seen={0.6} cursor={false} className="h-100 lg:h-auto [&>.piece-content]:h-full">
+      <BuildPiece id="fish-tank" how="splash" duration={3.4} seen={0.4} cursor={false} className="h-100 lg:h-auto [&>.piece-content]:h-full">
       <Card className="h-full" backdrop={<><svg viewBox="0 0 1200 336" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" fill="none" strokeLinecap="round"><g>{SEA}</g></svg>{SAND}</>}>
-        <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My One in a Krillion Fish Tank!</h3>
+        <h3 className={`relative px-5 pt-4 sm:px-7 ${heading}`}>My One-in-a-Krillion Krill Tank!</h3>
         {SEAWEED}
         <div className="tank absolute inset-0">
         <div className="drop-sign absolute right-8 bottom-5 w-34 sm:right-11 sm:w-41">

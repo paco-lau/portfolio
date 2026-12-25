@@ -40,7 +40,7 @@ export default function RecordShelf({ delay }: { delay: number }) {
 
   return (
     <>
-      <BuildPiece id="about-records" how="hop" delay={delay} duration={0.8} cursor={false}>
+      <BuildPiece id="about-records" how="hop" watch="[data-wall]" delay={delay} duration={0.8} cursor={false}>
         <div className="relative overflow-clip aspect-[262/180]">
           <button type="button" onClick={() => { if (!started || failed) setOpen("player"); toggle(); }} aria-label={`${playing ? "Pause" : "Play"} ${RECORDS[on].artist}`} data-cursor={playing ? "Pause" : "Click to play"} className="group absolute bottom-0 left-[4.5%] w-[55.2%] pointer-events-auto cursor-pointer">
             <span className="relative block motion-safe:transition-transform motion-safe:group-hover:-translate-y-1">

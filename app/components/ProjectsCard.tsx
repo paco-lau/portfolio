@@ -5,7 +5,7 @@ import { useState } from "react";
 import grad26Banner from "../../assets/photography/grad-26-banner.jpg";
 import { projects as allProjects, DATA_FILTERS, DESIGN_CATEGORIES } from "../lib/projects";
 import Print from "./Print";
-import { Ball, Jokes, Peek, useTennisBall } from "./TennisBall";
+import { Ball, Words, Peek, useTennisBall } from "./TennisBall";
 import LetsTalk from "./LetsTalk";
 
 // The projects pinned on the Data and Design pages, pulled from the shared list so dates
@@ -50,7 +50,7 @@ export default function ProjectsCard() {
       >
         Some of my<br />biggest{" "}
         <span data-rally="reel" className={`relative inline-block ${done ? "" : "[clip-path:inset(-0.12em_-0.05em)]"}`}>
-        {!done && <Jokes />}
+        {!done && <Words />}
         <span data-rally="word" className="relative inline-block text-[#7EC8E3]">
           wins
           <span
@@ -70,7 +70,7 @@ export default function ProjectsCard() {
           </div>
           </div>
         ))}
-        {/* I only talk once the heading has settled: "biggest pizzas" is long enough to run into the bubble */}
+        {/* I only talk once the heading has settled: the words before "wins" are longer, and could run into the bubble */}
         <Peek lines={projects.map(p => p.says)} saying={done ? hovered : null} />
         {!done && <Ball />}
       </div>

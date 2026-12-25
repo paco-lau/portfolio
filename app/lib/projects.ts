@@ -91,6 +91,19 @@ const SHORT: Record<string, string> = {
   "06": "Mill Pond Research",
 };
 
+// What Google shows under each case study's title
+const DESCRIPTIONS: Record<string, string> = {
+  "04": "Marketing and merch for DataGood, UC Berkeley's data science for social good club: a bear mascot, shirt designs and a recruitment flyer by Paco Lau.",
+  "12": "Can a model label aurora better when it sees the hour before each photo? Deep learning research by Paco Lau at UC Berkeley's Space Sciences Lab.",
+  "09": "A split risk model and simulator for Zipline, the drone delivery company. A strategy consulting project by Paco Lau, under NDA.",
+  "10": "How Paco Lau's team redesigned the donor dashboard for Replate, a food rescue nonprofit, to help donors cut surplus food at the source.",
+  "11": "Finding Medicare providers worth a closer look from claims data alone: a fraud risk modeling project in Python by Paco Lau and DataGood at Berkeley.",
+  "02": "Research, wireframes and final UI for the redesign of Global Inheritance, an art-driven environmental nonprofit at festivals like Coachella.",
+  "03": "A mobile app for GoTourGlobal, a group travel company, to browse trips, follow itineraries and pay on the go. Built by Paco Lau as UX engineer.",
+  "05": "A Firefox extension for Mozilla that saves memory and battery on its own, based on 88 survey responses, 15 interviews and benchmarks.",
+  "06": "A new brand and website for Mill Pond Research, an AI security startup, designed with a team and built in React and Tailwind CSS by Paco Lau.",
+};
+
 /** Case study titles: "Paco Lau: <short name>" in the tab, the full project title in link previews. */
 export const workMetadata = (num: string) => {
   const project = projects.find(p => p.num === num)!;
@@ -98,5 +111,5 @@ export const workMetadata = (num: string) => {
   // Shares the preview picture of its section; projects in both (Firefox) use Design's
   const design = project.categories.some(c => DESIGN_CATEGORIES.includes(c));
   const images = [{ url: `/${design ? "design" : "data"}/opengraph-image.png`, width: 1200, height: 630, alt: `Paco Lau — ${design ? "Design" : "Data Science"}` }];
-  return { title: SHORT[num], openGraph: { title: full, images }, twitter: { card: "summary_large_image" as const, title: full, images } };
+  return { title: SHORT[num], description: DESCRIPTIONS[num], openGraph: { title: full, images }, twitter: { card: "summary_large_image" as const, title: full, images } };
 };

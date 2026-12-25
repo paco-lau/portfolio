@@ -43,7 +43,7 @@ function Slider() {
     >
       {/* After (base) */}
       <div className="absolute inset-0">
-        <Image src={afterImage} alt="Edited photo" fill sizes="(orientation: landscape) 62vw, 100vw" className="object-cover" />
+        <Image src={afterImage} alt="Large group of friends at night, after editing: bright and clear" fill sizes="(orientation: landscape) 62vw, 100vw" className="object-cover" />
         <span className={`${label} right-4`}>Edited</span>
       </div>
 
@@ -53,7 +53,7 @@ function Slider() {
         style={{ clipPath: `inset(0 calc(100% - ${split}) 0 0)` }}
       >
         <div className="absolute inset-0">
-          <Image src={beforeImage} alt="Raw, unedited photo" fill sizes="(orientation: landscape) 62vw, 100vw" className="object-cover" />
+          <Image src={beforeImage} alt="The same photo before editing, dark and underexposed" fill sizes="(orientation: landscape) 62vw, 100vw" className="object-cover" />
           <span className={`${label} left-4`}>RAW</span>
         </div>
       </div>

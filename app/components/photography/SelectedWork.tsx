@@ -9,14 +9,14 @@ import gradEthanball from "../../../assets/photography/graduate/grad-icb-ethanba
 import urbanTahoe from "../../../assets/photography/urban-landscape/urbanland-tahoe.jpg";
 import gradChampine from "../../../assets/photography/graduate/grad-icb-champine.jpg";
 
-// [photo, its shape]. The rows wrap themselves: beside the heading then three on wide screens, pairs on upright ones
-const photos: [StaticImageData, keyof typeof shapes][] = [
-  [gradSaba2, "landscape"],
-  [urbanZhangjiajie, "portrait"],
-  [gradEthanball, "portrait"],
-  [gradChampine, "wide"],
-  [portKylie, "landscape"],
-  [urbanTahoe, "portrait"],
+// [photo, its shape, its description]. The rows wrap themselves: beside the heading then three on wide screens, pairs on upright ones
+const photos: [StaticImageData, keyof typeof shapes, string][] = [
+  [gradSaba2, "landscape", "Graduate looking down at the gold honor cords in their hands, in front of a tall window"],
+  [urbanZhangjiajie, "portrait", "Tree-topped sandstone pillars in the mist at Zhangjiajie, China"],
+  [gradEthanball, "portrait", "Graduate resting their head on a large stone sphere"],
+  [gradChampine, "wide", "Row of graduates spraying champagne on the lawn below the Campanile"],
+  [portKylie, "landscape", "Person in black boots sitting on a sunny lawn, looking toward a building with tall columns"],
+  [urbanTahoe, "portrait", "River rushing over rocks through a sunlit pine forest near Lake Tahoe"],
 ];
 // The least width each shape takes, which decides where rows break, and its share of what's left over
 const shapes = {
@@ -201,14 +201,14 @@ export default function SelectedWork({ children, next, last: me }: Record<"child
         <div className="absolute inset-0 z-10 pointer-events-none">
           <div ref={layer} className={`${screen} sticky top-0 motion-reduce:absolute motion-reduce:inset-x-0 motion-reduce:top-auto motion-reduce:bottom-0`}>
             <div aria-hidden="true" className={`${heading} invisible`}>{words}</div>
-            {photos.map(([image, shape], i) => (
+            {photos.map(([image, shape, alt], i) => (
               <div
                 key={image.src}
                 data-photo
                 className={`${shapes[shape]} relative overflow-hidden opacity-0 motion-reduce:opacity-100 will-change-transform h-[calc((100%-6.25rem)/3)] landscape:h-[calc((100%-1.5rem)/2)]`}
                 style={{ zIndex: shape === "portrait" ? 9 - i : 6 - i }} // an upright photo on top, like the one it comes out from behind
               >
-                <Image src={image} alt="" fill loading="eager" sizes="(min-width: 768px) 50vw, 70vw" className="object-cover" />
+                <Image src={image} alt={alt} fill loading="eager" sizes="(min-width: 768px) 50vw, 70vw" className="object-cover" />
               </div>
             ))}
           </div>

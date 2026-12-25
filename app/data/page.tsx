@@ -2,7 +2,10 @@ import data from "../../assets/about/paco-data.webp";
 import WorkIndex from "../components/WorkIndex";
 import { dataProjects, DATA_FILTERS } from "../lib/projects";
 
-export const metadata = { title: "Data" };
+export const metadata = {
+  title: "Data",
+  description: "Data science projects by Paco Lau: machine learning, modeling, simulation and research, from aurora images to Medicare fraud detection.",
+};
 
 export default function DataPage() {
   return (

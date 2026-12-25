@@ -8,7 +8,7 @@ import paco from "../../assets/about/paco-peek.webp";
 import ball from "../../assets/hero/ball.webp";
 import { clamp, ease, mix, overshoot } from "./CanvasTitle";
 
-const JOKES = ["naps", "pizzas", "bobas"], LINE = 1.24; // LINE: from one word to the next, in em
+const WORDS = ["sparks", "ideas", "goals"], LINE = 1.24; // LINE: from one word to the next, in em
 const SERVE = 0.25, GAP = 0.45, ROLL = 0.32, HITS = [1, 2, 3].map(n => SERVE + n * GAP), OPEN = HITS[2] + 0.6, DURATION = OPEN + 1.2; // seconds. GAP: between bounces, so also how long each word stays; ROLL: how long a word takes to change; OPEN: when my eyes open again after the hit
 
 /** How far through `from`-`to` (seconds) it is at `t`, 0-1 */
@@ -129,7 +129,7 @@ export function useTennisBall() {
 }
 
 /** The words before "wins", as attributes so search engines and screen readers only get the real heading */
-export const Jokes = () => JOKES.map(word => <span key={word} data-rally="word" data-word={word} aria-hidden="true" className="absolute left-0 top-0 opacity-0 before:content-[attr(data-word)]" />);
+export const Words = () => WORDS.map(word => <span key={word} data-rally="word" data-word={word} aria-hidden="true" className="absolute left-0 top-0 opacity-0 before:content-[attr(data-word)]" />);
 
 export const Ball = () => <Image data-rally="ball" src={ball} alt="" unoptimized loading="eager" className="absolute left-0 top-0 z-10 h-auto max-w-none opacity-0 pointer-events-none" />;
 

@@ -114,6 +114,7 @@ html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: aut
 
 /* The page held still while something plays (CharacterCards.tsx, SelectedWork.tsx) */
 html[data-held] { overflow: hidden; scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; } /* an enlarged photo (GalleryPage.tsx) covers the scrollbar's space too */
 
 /* The hero lifts off the recent wins, pinned underneath, while its characters stay and flip over into the cards (CharacterCards.tsx) */
 @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
@@ -433,17 +434,18 @@ section:has(> .opening) { .hero-cell, h1 { pointer-events: none; } .hero-label {
 .note:active { scale: 0.95; }
 @media (hover: hover) { .note:hover { rotate: calc(var(--tilt) * -1.5); } .note[aria-pressed="false"]:hover .drawn { background: #cbe8f3; } }
 .print { position: relative; display: flex; flex-direction: column; padding: 14px 14px 12px; color: #181a18; rotate: var(--tilt); transition: rotate 0.3s ease-out; }
-.print-tape { position: absolute; z-index: 1; top: -13px; left: 50%; width: 88px; height: 32px; translate: -50%; rotate: calc(var(--tilt) * -2.5); background: var(--tape); }
+.print-tape { position: absolute; z-index: 1; top: -13px; left: 50%; width: 88px; height: 32px; translate: -50%; rotate: calc(var(--tilt) * -2.5); overflow: visible; fill: var(--tape); stroke: #3a4157; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.print-roll { display: none; } /* only while it's being taped up */
 /* Going up on the board (ProjectGridCard.tsx): tossed up from below, it slaps on a little crooked, then a roll zips tape across the top and it straightens. `--dir` is the side it comes from, -1 or 1 */
 @media (prefers-reduced-motion: no-preference) {
   .stick:not([data-up]) { opacity: 0; }
   .stick[data-up] { animation: toss 0.96s var(--wait) both, slap 0.96s var(--wait) both; }
   .stick[data-up] .print-tape { transform-origin: 0 50%; animation: tape 0.44s calc(var(--wait) + 0.52s) both; }
-  .stick .print::before, .stick .print::after { content: ""; position: absolute; opacity: 0; pointer-events: none; }
+  .stick .print::before { content: ""; position: absolute; opacity: 0; pointer-events: none; }
   .stick .print::before { inset: 0; z-index: -1; border-radius: 10px; background: rgb(58 40 20 / 0.28); } /* its shadow, until it's flat */
-  .stick .print::after { z-index: 3; top: -24px; left: calc(50% - 71px); width: 54px; height: 54px; border: 3.5px solid #3a4157; border-radius: 50%; background: radial-gradient(circle, transparent 9px, #3a4157 9.5px 12.5px, var(--tape) 13px); } /* the roll */
+  .stick .print-roll { display: block; position: absolute; z-index: 3; top: -24px; left: calc(50% - 71px); width: 54px; height: 54px; overflow: visible; opacity: 0; pointer-events: none; fill: var(--tape); stroke: #3a4157; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
   .stick[data-up] .print::before { animation: toss-shadow 0.74s var(--wait) both; }
-  .stick[data-up] .print::after { animation: tape-roll 0.52s calc(var(--wait) + 0.44s) both; }
+  .stick[data-up] .print-roll { animation: tape-roll 0.52s calc(var(--wait) + 0.44s) both; }
 }
 @keyframes toss {
   0% { opacity: 0; translate: calc(var(--dir) * -160px) min(620px, 75svh); rotate: calc(var(--dir) * 26deg); animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1); }

@@ -33,11 +33,11 @@ const SHELVES: { x: number; y: number; turn: number; fill: number; cast?: [Stati
 ];
 const ROOM = 180; // above each shelf, for who stands on it
 
-/** A wall of framed photos and shelves. Everything goes up at scattered times while the title plays, each shelf just before the drawings that hop up from behind it. */
+/** A wall of framed photos and shelves. Everything goes up at scattered times while the title plays, each shelf just before the drawings that hop up from behind it. They all start together, once the wall shows, so none are still missing further down on phones. */
 export default function AboutWall() {
   return (
     // On wide screens it reaches up beside the heading, except on short ones, where that would put it under the navbar
-    <div className="relative w-full max-w-sm md:max-w-none md:w-[46%] xl:[@media(min-height:701px)]:-mt-28 shrink-0 mx-auto">
+    <div data-wall className="relative w-full max-w-sm md:max-w-none md:w-[46%] xl:[@media(min-height:701px)]:-mt-28 shrink-0 mx-auto">
       <BuildPiece id="about-wall" how="deal" delay={0.3} duration={1.5} cursor={false}>
         <ul className="relative aspect-[570/640]">
           {FRAMES.map(({ src, hover, alt, frame, x, y, w, h, scale, focus, turn }) => (
@@ -59,7 +59,7 @@ export default function AboutWall() {
       {SHELVES.map(({ x, y, fill, cast }, i) => (
         <div key={y} className="absolute pointer-events-none" style={{ ...spot(x, y - ROOM + 3, 262, ROOM), "--hop": i ? "0.55s" : "0.8s" } as React.CSSProperties}>
           {cast ? (
-            <BuildPiece id={`about-shelf-${y}`} how="hop" delay={fill} duration={i ? 0.8 : 1.4} cursor={false}>
+            <BuildPiece id={`about-shelf-${y}`} how="hop" watch="[data-wall]" delay={fill} duration={i ? 0.8 : 1.4} cursor={false}>
               {/* Hides only what is below the shelf, so nobody loses the top of their head when they hop */}
               <div className="relative [clip-path:inset(-100px_-100px_0)] aspect-[262/180]">
                 {cast.map(([src, alt, along, w, after, name, says, href]) => {

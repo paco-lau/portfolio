@@ -20,8 +20,8 @@ function AgentCursor({ turn }: { turn: number }) {
 }
 
 /** Builds the page in front of the visitor: when scrolled into view, a cursor builds the content.
- *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. It starts once `seen` of it shows. */
-export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, replay = false, seen = 0.25, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; replay?: boolean; seen?: number; className?: string; children: React.ReactNode }) {
+ *  Each `how` is a different move; the motion is in globals.css (.piece-*). `delay` and `duration` in seconds; `cursor={false}` keeps the move but hides the cursor; `replay` builds it again on every visit to the page. It starts once `seen` of it shows, or of what's around it that matches `watch`. */
+export default function BuildPiece({ id, how, delay = 0, duration = how === "type" ? 1.1 : 2.2, cursor = true, replay = false, seen = 0.25, watch, className = "", children }: { id: string; how: How; delay?: number; duration?: number; cursor?: boolean; replay?: boolean; seen?: number; watch?: string; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"waiting" | "building" | "done">(!replay && built.has(id) ? "done" : "waiting");
   const [turn, setTurn] = useState(0);
@@ -36,9 +36,9 @@ export default function BuildPiece({ id, how, delay = 0, duration = how === "typ
         io.disconnect();
       }
     }, { threshold: Array.from({ length: 15 }, (_, i) => i * 0.05) });
-    io.observe(ref.current!);
+    io.observe(watch ? ref.current!.closest(watch)! : ref.current!);
     return () => io.disconnect();
-  }, [state, cursor, seen]);
+  }, [state, cursor, seen, watch]);
 
   // Ends with the cursor's animation (the content's, if there's no cursor), not a timer, so a slow device never cuts it short
   const finish = (e: React.AnimationEvent) => {

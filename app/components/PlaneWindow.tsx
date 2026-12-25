@@ -17,20 +17,25 @@ const CLOUDS = [[-4, -18, 0.5], [15, -1, 0.62], [-8, 10, 0.8], [20, 19, 0.75], [
 
 const THERE = 1.4, THROUGH = 2.6; // seconds the button's flight takes to reach the window, and from there to land
 /** A smooth way from `a` to `b` over `time` seconds, leaving and arriving at the given speeds (px a second), at `t` 0-1 */
-const glide = (a: number, b: number, leave: number, arrive: number, time: number, t: number) => mix(a, b, t * t * (3 - 2 * t)) + time * (leave * t * (1 - t) ** 2 - arrive * t * t * (1 - t));
+export const glide = (a: number, b: number, leave: number, arrive: number, time: number, t: number) => mix(a, b, t * t * (3 - 2 * t)) + time * (leave * t * (1 - t) ** 2 - arrive * t * t * (1 - t));
 
-/** For the button to Off the clock: scrolls to the window, slows down to fly through it without stopping, and lands there. Scrolling, touching or typing takes over */
+/** For the button to Off the clock: the paper plane pulls the dark section up (PaperPull), then it scrolls to the window, slows down to fly through it without stopping, and lands there. Scrolling, touching or typing takes over */
 export function flyThrough(e: { preventDefault: () => void }) {
-  const flight = document.querySelector<HTMLElement>(".flight")!, end = document.querySelector<HTMLElement>(".flight-end")!;
-  if (!flight.offsetHeight) return; // reduced motion: there's no window, so it's a plain jump
+  if (!document.querySelector<HTMLElement>(".flight")!.offsetHeight) return; // reduced motion: there's no window, so it's a plain jump
   e.preventDefault();
+  document.querySelector("[data-pull]")!.dispatchEvent(new CustomEvent("pull", { detail: fly }));
+}
+
+/** `leave`: how fast it's already going */
+function fly(leave: number) {
+  const flight = document.querySelector<HTMLElement>(".flight")!, end = document.querySelector<HTMLElement>(".flight-end")!;
   const from = scrollY, began = performance.now(), stop = new AbortController();
   const step = (now: number) => {
     if (stop.signal.aborted) return;
     const at = Math.max(0, now - began) / 1000, window = scrollY + flight.getBoundingClientRect().top;
     const landing = scrollY + end.getBoundingClientRect().top - parseFloat(getComputedStyle(end).scrollMarginTop);
     const speed = 1.2 * (landing - window) / THROUGH; // at the window
-    scrollTo({ top: at < THERE ? glide(from, window, 0, speed, THERE, at / THERE) : glide(window, landing, speed, 0, THROUGH, clamp((at - THERE) / THROUGH)), behavior: "instant" });
+    scrollTo({ top: at < THERE ? glide(from, window, leave, speed, THERE, at / THERE) : glide(window, landing, speed, 0, THROUGH, clamp((at - THERE) / THROUGH)), behavior: "instant" });
     if (at < THERE + THROUGH && flight.isConnected) requestAnimationFrame(step); else stop.abort();
   };
   for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true });

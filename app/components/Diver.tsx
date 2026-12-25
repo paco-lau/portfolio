@@ -16,7 +16,7 @@ const SWIM = 1.5; // seconds to get there
 const PIECES = [["0 0 24.5% 0", ""], ["74.5% 47.7% 0 0", "41% 74%"], ["74.5% 0 0 52.3%", "63% 74%"]]; // my body, then my legs: how each is cut out of the drawing, and where it turns
 const ARM = [[upperBack, 0], [lowerBack, 1], [upper, 0], [lower, 1]] as const; // the outlines behind, so there's no line across the elbow
 
-/** Me in diving gear, swimming in from the left of the fish tank when I'm `out`, and back when I'm not. Then I hover there with my hands on my hips, or point at the krill that's held, or wave both arms.
+/** Me in diving gear, swimming in from the left of the krill tank when I'm `out`, and back when I'm not. Then I hover there with my hands on my hips, or point at the krill that's held, or wave both arms.
  *  `children` (my speech bubbles) stay upright above me. `onHere` says when I've arrived, and when I leave */
 export default function Diver({ out, mood, onHere, children }: { out: boolean; mood: "calm" | "pointing" | "panicking"; onHere: (here: boolean) => void; children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null), now = useRef({ out, mood });

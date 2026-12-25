@@ -30,12 +30,16 @@ import imagicalPhoto from "../../assets/about/clubs/imagical.webp";
 import uxPhoto from "../../assets/about/clubs/ux.webp";
 import Swing from "../components/Swing";
 import PlaneWindow from "../components/PlaneWindow";
+import PaperPull from "../components/PaperPull";
 import OffTheClock from "../components/OffTheClock";
 import PickPaco from "../components/PickPaco";
 import { PropHead, PropScene, type Head } from "../components/PropScene";
 import { projects } from "../lib/projects";
 
-export const metadata = { title: "About" };
+export const metadata = {
+  title: "About",
+  description: "Meet Paco Lau: raised in Hong Kong, studying Data Science and Economics at UC Berkeley. Education, experience, skills, coursework and life off the clock.",
+};
 
 type Entry = { title: string; role?: string; sub: string; href?: string; hover?: string }; // `hover` is what the cursor says over a link
 
@@ -233,13 +237,14 @@ const picks = [
 export default function AboutPage() {
   return (
     <>
-      <section className={`about-section overflow-x-clip ${pad} pt-28 bg-[#F5F0E8]`}>
-        <AboutMe />
-      </section>
+      <PaperPull>
+        <section className={`about-section overflow-x-clip ${pad} pt-28 bg-[#F5F0E8]`}>
+          <AboutMe />
+        </section>
+      </PaperPull>
 
-      <div className="bg-[#F5F0E8]">
-      <div className="bg-[#2a2c2a] rounded-t-[48px]">
-      <section className={`${pad} pt-16 pb-14 text-[#181a18]`}>
+      <div className="relative motion-safe:-mt-[100svh] bg-[#2a2c2a] rounded-t-[48px]">
+      <section className={`${pad} pt-24 pb-14 text-[#181a18]`}>
         <div className="grid xl:grid-cols-2 gap-3 lg:gap-5 items-start mb-14 lg:mb-20">
           <div className="grid gap-3 lg:gap-5">
             <div className={card}>
@@ -280,7 +285,6 @@ export default function AboutPage() {
 
       <PlaneWindow />
       <OffTheClock />
-      </div>
       </div>
     </>
   );
