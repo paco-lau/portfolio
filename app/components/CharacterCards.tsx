@@ -27,7 +27,7 @@ export default function CharacterCards({ children }: { children: React.ReactNode
       if (!room.current) return; // leaving the page: this can still be called once more after it's gone
       const y = Math.max(0, -box.getBoundingClientRect().top), was = box.hasAttribute("data-turned");
       const turned = back.getAnimations().length ? was : y > (was ? BACK : TURN) * innerHeight; // a turn always finishes first: reversed halfway, it would show the wrong sides
-      box.style.setProperty("--lift", `${-Math.min(y, innerHeight * 1.2)}px`);
+      if (room.current.offsetHeight) box.style.setProperty("--lift", `${-Math.min(y, innerHeight * 1.2)}px`); // not where the cards stack: it restyles everything in here, which made phones stutter
       // Not when it's jumped far past (the End key, coming back to the page)
       if (turned && !was && room.current!.offsetHeight && y < innerHeight * 1.6) hold();
       box.toggleAttribute("data-turned", turned);

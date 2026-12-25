@@ -37,13 +37,13 @@ export default function HeroSection() {
 
   return (
     <section
-      className="h-svh sticky top-0 z-[1] overflow-hidden bg-[#F5F0E8] flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
+      className="h-[var(--phone-svh,100svh)] sticky top-0 z-[1] overflow-hidden bg-[#F5F0E8] flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
     >
       <div className="hero-sheet" />
       <div className="hero-top flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
         <h1
           aria-label="Paco Lau"
-          className="isolate text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw*var(--zoom-fix),24svh*var(--zoom-fix))] landscape:text-[min(12vw*var(--zoom-fix),21svh*var(--zoom-fix))]"
+          className="isolate text-[#181a18] select-none whitespace-nowrap -ml-[0.05em] text-[min(42vw*var(--zoom-fix),var(--phone-svh,100svh)*0.24*var(--zoom-fix))] landscape:text-[min(12vw*var(--zoom-fix),var(--phone-svh,100svh)*0.21*var(--zoom-fix))]"
           style={{ fontWeight: 800, lineHeight: 0.84, letterSpacing: "-0.06em" }}
         >
           {NAME.map((word, i) => (
