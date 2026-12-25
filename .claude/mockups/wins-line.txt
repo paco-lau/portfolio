@@ -1,0 +1,149 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+import ball from "../../assets/hero/ball.webp";
+import { clamp, mix } from "./CanvasTitle";
+import { rough, type Point } from "./phoneCord";
+
+const GRAVITY = 4200, FALL = 0.66, DROP = 318; // the ball's, in px and seconds on a 1280px wide screen. FALL: until it lands; DROP: how far above the line it comes in
+const SPRING = 24, DRAG = 11; // how the line catches it
+
+let bounced = false; // once per page load
+
+/** A smooth curve through `points`, as many small steps */
+const curve = (points: Point[]) => points.slice(1).flatMap((c, i) => {
+  const a = points[Math.max(0, i - 1)], b = points[i], d = points[i + 2] ?? c, steps = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / 6));
+  return Array.from({ length: steps }, (_, n) => {
+    const u = (n + 1) / steps;
+    return [0, 1].map(k => (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3) / 2) as Point;
+  });
+});
+
+/** The path as a marker would draw it, from `from` to `to` px along: a little uneven, with round ends. `far`: how far along each point is */
+function marker(points: Point[], far: number[], from: number, to: number, thick: number) {
+  if (to - from < 1) return "";
+  const at = (s: number): [Point, number] => {
+    const i = Math.max(1, far.findIndex(f => f >= s)), u = (s - far[i - 1]) / (far[i] - far[i - 1]);
+    return [[mix(points[i - 1][0], points[i][0], u), mix(points[i - 1][1], points[i][1], u)], s];
+  };
+  const some = [at(from), ...points.map((p, i): [Point, number] => [p, far[i]]).filter(([, s]) => s > from && s < to), at(to)];
+  const side = (way: number) => some.map(([[x, y], s], i) => {
+    const [a] = some[Math.max(0, i - 1)], [b] = some[Math.min(some.length - 1, i + 1)], long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = s / thick;
+    const off = thick * (0.1 * Math.sin(k * 0.33 + 2) + way * (0.5 + 0.07 * Math.sin(k * 0.55 + 1) + 0.05 * Math.sin(k * 1.3 + 3) + 0.02 * rough(Math.round(s / 6))));
+    return `${(x - (b[1] - a[1]) / long * off).toFixed(1)} ${(y + (b[0] - a[0]) / long * off).toFixed(1)}`;
+  });
+  const r = thick / 2, end = ([[x, y]]: [Point, number]) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${thick} 0a${r} ${r} 0 1 0 ${-thick} 0Z`;
+  return `M${[...side(1), ...side(-1).reverse()].join("L")}Z${end(some[0])}${end(some.at(-1)!)}`;
+}
+
+/** Measures the section: the line's path, and how far down it's scrolled (px) at each stage. `serve`: the ball comes in; `taut`: the line it lands on is stretched out; `fill` to `full`: the words turn blue */
+function plan(section: HTMLElement) {
+  const home = section.getBoundingClientRect(), box = (el: Element) => { const { left, top, width, height } = el.getBoundingClientRect(); return { x: left - home.left, y: top - home.top, w: width, h: height }; };
+  const under = box(section.querySelector('[data-rally="line"]')!), cards = [...section.querySelectorAll('[data-rally="card"]')].map(box), talk = box(section.querySelector("[data-talk]")!), gray = section.querySelector<HTMLElement>("[data-gray]")!, words = box(gray);
+  const size = parseFloat(getComputedStyle(gray).fontSize), k = Math.max(0.65, Math.min(1.35, home.width / 1280)), last = cards[2], bottom = Math.max(...cards.map(c => c.y + c.h));
+  // Down between the last two cards, or beside them all when there are fewer in a row
+  const down = cards[0].y === last.y ? last.x - (last.x - cards[1].x - cards[1].w) / 2 : (Math.max(...cards.map(c => c.x + c.w)) + home.width) / 2;
+  // Stretched out below the cards, for the ball
+  const y = mix(bottom, talk.y, 0.46), right = down - 55 * k, left = right - 342 * k;
+  // Around "Impressed?" and into the L
+  const start: Point = [under.x + under.w - 3, under.y + under.h / 2], mid = words.y + words.h / 2, turn: Point = [left - 60 * k, y + 14 * k], over: Point = [Math.min(words.x + 1.27 * size, turn[0] - 25 * k), mid - 2.37 * size];
+  const points = [start, ...curve([start, [start[0] + 60 * k, start[1] + 2], [down - 60 * k, start[1] + 21 * k], [down, start[1] + 130 * k], [down - 1, mix(start[1], y, 0.6)], [down - 1, y - 104 * k], [down - 12 * k, y - 26 * k], [right, y], [mix(right, left, 0.5), y], [left, y],
+    turn, [(turn[0] + over[0]) / 2 + 25 * k, (turn[1] + over[1]) / 2 - 5 * k], over, [words.x + 4, mid - 1.89 * size], [words.x * 0.43, mid - 1.15 * size], [words.x * 0.34, mid - 0.5 * size], [words.x * 0.62, mid - 0.09 * size], [words.x + 0.125 * size, mid]])];
+  const far = [0];
+  points.slice(1).forEach((p, i) => far.push(far[i] + Math.hypot(p[0] - points[i][0], p[1] - points[i][1])));
+
+  const most = document.documentElement.scrollHeight - innerHeight - scrollY - home.top;
+  const full = Math.min(mid - 0.42 * innerHeight, most - 8), fill = Math.min(mid - 0.68 * innerHeight, full - 0.15 * innerHeight), taut = Math.min(y - 0.72 * innerHeight, fill - 0.15 * innerHeight), begin = Math.min(cards[0].y === last.y ? 0 : start[1] - 0.6 * innerHeight, taut - 0.2 * innerHeight);
+  return { points, far, k, y, left, right, talk, words, size, thick: under.h * 1.1, height: home.height, begin, serve: taut - 0.12 * innerHeight, taut, fill, full, reach: far[points.findIndex(p => p[0] <= left && p[1] > y - 2)] };
+}
+
+/** From the line under "wins", a marker line runs on as far as they scroll: down past the cards, around "Impressed?" and into "Let's talk.", which it fills with its blue (the words are in LetsTalk.tsx, gray until then).
+ *  The first time, a tennis ball bounces off it on the way, by itself. `ready`: the heading has settled.
+ *  It's drawn twice, behind the cards and me, and over the cream section (`[data-line]`), as nothing can be behind the one and in front of the other. */
+export default function WinsLine({ ready }: { ready: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = ref.current!.parentElement!, find = <T extends Element>(name: string) => section.querySelector<T>(`[data-${name}]`)!;
+    const lines = [...section.querySelectorAll("[data-line] path")], felt = ref.current!.querySelector("img")!, blue = find<HTMLElement>("blue"), gray = find<HTMLElement>("gray");
+    let now = plan(section), at = now.begin, frame = 0, last = 0; // at: how far it's drawn, in px scrolled. It catches up with the scroll smoothly
+    let hit: { x: number; y: number; right: number; down: number; turn: number; off: number } | undefined; // the ball. off: seconds since it left the line, -1 until then
+
+    const draw = () => {
+      const { points, far, k, y, left, right, talk, words, size, thick, begin, taut, fill, full, reach } = now, part = (from: number, to: number) => clamp((at - from) / (to - from));
+      const all = far.at(-1)!, tip = at < taut ? reach * part(begin, taut) : mix(reach, all, part(taut, fill)), tail = all * part(mix(taut, fill, 0.7), full);
+      const r = 31 * k, dent = hit && hit.off < 0 ? Math.max(0, hit.y - (y - r - thick / 2)) : 0, rung = hit && hit.off >= 0 ? 26 * k * Math.exp(-6.5 * hit.off) * Math.sin(46 * hit.off) : 0;
+      // Under the ball it's pulled into a V; once let go, it rings
+      const bent = dent || rung ? points.map(([px, py]): Point => {
+        if (px <= left || px >= right || Math.abs(py - y) > 8 * k) return [px, py];
+        const u = (px - hit!.x) / (px < hit!.x ? hit!.x - left : right - hit!.x);
+        return [px, py + dent * Math.max(0, 1.045 - Math.sqrt(u * u + 0.005)) * (1 - Math.abs(u) ** 8) - rung * Math.sin(Math.PI * (px - left) / (right - left))];
+      }) : points;
+      const d = ready && tail < all ? marker(bent, far, tail, tip, thick) : "";
+      lines.forEach(line => line.setAttribute("d", d));
+      lines[0].setAttribute("transform", `translate(${-talk.x} ${-talk.y})`); // the one in the cream section
+
+      felt.style.opacity = hit ? "1" : "0";
+      if (hit) {
+        const squash = dent ? Math.min(0.17, dent / k * 0.0024) : -Math.min(0.05, Math.abs(hit.down) / k * 0.000025);
+        felt.style.transform = `translate(${hit.x - r}px, ${hit.y - r + r * squash}px) scale(${1 + squash}, ${1 - squash}) rotate(${hit.turn}rad)`;
+      }
+
+      // The blue's front edge is wavy, like ink
+      const filled = 1 - (1 - part(fill, full)) ** 1.5, edge = Array.from({ length: 16 }, (_, i) => {
+        const down = mix(-0.1, 1.1, i / 15) * words.h;
+        return `${(mix(-0.15 * size, words.w + 0.15 * size, filled) + size * (0.08 * Math.sin(down / size * 6.8 + at / 45) - 0.12 * (down / words.h - 0.5))).toFixed(1)}px ${down.toFixed(1)}px`;
+      });
+      blue.style.clipPath = filled < 1 ? `polygon(-99px -10%, ${edge.join()}, -99px 110%)` : "";
+      gray.style.clipPath = `polygon(200% -10%, ${edge.join()}, 200% 110%)`;
+      gray.style.visibility = filled < 1 ? "visible" : "";
+    };
+
+    const move = (dt: number) => {
+      const { k, y, left, right, thick, height } = now, rest = y - 31 * k - thick / 2;
+      for (let n = 0; n < 20 && hit; n++) {
+        const step = dt / 20, dent = hit.y - rest;
+        if (hit.off < 0 && dent > 0) {
+          hit.down -= (SPRING ** 2 * dent + DRAG * hit.down) * step;
+          hit.right += ((left + right) / 2 + 45) / FALL * 0.42 * 18 * step - hit.right * 18 * step;
+        } else if (hit.off < 0 && dent <= 0 && hit.down < 0 && hit.x > (left + right) / 2) hit.off = 0;
+        if (hit.off >= 0) hit.off += step;
+        hit.down += GRAVITY * k * step;
+        hit.x += hit.right * step;
+        hit.y += hit.down * step;
+        hit.turn += (hit.off < 0 ? 11 : 6) * step;
+        if (hit.y > height + 40 * k) hit = undefined;
+      }
+    };
+
+    const tick = (time: number) => {
+      const dt = Math.min(0.034, (time - last) / 1000), was = at, seen = -section.getBoundingClientRect().top;
+      last = time;
+      const [least, most] = hit && hit.off < 0 ? [now.taut, now.fill] : [now.begin, now.full]; // there's always a line for the ball to land on
+      const to = Math.max(least, Math.min(most, seen));
+      at = Math.abs(to - at) < 0.3 ? to : mix(at, to, 1 - Math.exp(-14 * dt));
+      const { k, y, left, right, serve, thick } = now, above = y - seen;
+      if (ready && !bounced && was < serve && at >= serve && above > innerHeight * 0.2 && above < innerHeight * 1.1) {
+        bounced = true;
+        hit = { x: -45, y: y - (31 + DROP) * k - thick / 2, right: ((left + right) / 2 + 45) / FALL, down: (DROP / FALL - GRAVITY * FALL / 2) * k, turn: 0, off: -1 };
+      }
+      if (hit) move(dt);
+      draw();
+      frame = hit || at !== to ? requestAnimationFrame(tick) : 0;
+    };
+    const run = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const sized = new ResizeObserver(() => { now = plan(section); at = Math.max(now.begin, Math.min(now.full, at)); draw(); run(); });
+    sized.observe(section);
+    addEventListener("scroll", run, { passive: true });
+    return () => { sized.disconnect(); removeEventListener("scroll", run); cancelAnimationFrame(frame); [blue, gray].forEach(el => el.removeAttribute("style")); };
+  }, [ready]);
+
+  return (
+    <div ref={ref} aria-hidden="true" className="contents">
+      <svg data-line className="absolute inset-0 -z-20 size-full pointer-events-none"><path fill="#7EC8E3" /></svg>
+      <Image src={ball} alt="" unoptimized loading="eager" className="absolute left-0 top-0 z-[5] h-auto w-[clamp(40.3px,4.844vw,83.7px)] max-w-none opacity-0 pointer-events-none" />
+    </div>
+  );
+}

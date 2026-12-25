@@ -141,7 +141,7 @@ export default function LetsTalk() {
   }, []);
 
   return (
-    <div ref={section} className="relative flex flex-col gap-26 overflow-clip bg-[#F5F0E8] px-6 pt-16 -mx-4 sm:gap-14 sm:-mx-8 sm:px-10 md:-mx-12 md:px-16 lg:-mx-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-12" style={{ marginTop: "5rem", marginBottom: "-5rem" }}>
+    <div ref={section} className="relative flex flex-col gap-26 overflow-clip bg-[#F5F0E8] px-6 pt-16 mt-20 -mx-4 -mb-20 sm:gap-14 sm:-mx-8 sm:px-10 md:-mx-12 md:px-16 lg:-mx-16 lg:flex-row lg:items-end lg:justify-between lg:gap-0 lg:pt-12">
       <div ref={words} className="lg:self-center lg:pb-12">
         <p className="-ml-[0.065em] font-bold text-[#181a18] text-[clamp(3rem,8vw*var(--zoom-fix),4.5rem)] lg:text-[clamp(3.75rem,10vw*var(--zoom-fix)-42px,9rem)]" style={{ lineHeight: 0.98, letterSpacing: "-0.045em" }}>
           Impressed?<br /><span className="text-[#7EC8E3]">Let&rsquo;s talk.</span>

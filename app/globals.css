@@ -72,15 +72,6 @@ html.custom-cursor * {
 @media (prefers-reduced-motion: reduce) { .cursor-dot { transition: none; } }
 /* The page can't follow the mouse over Spotify's player, so that uses the browser's own cursor */
 html.custom-cursor :is([data-plain-cursor], [data-plain-cursor] *) { cursor: auto !important; }
-.cursor-trail {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0.75;
-}
 
 /* CtaButton: a marker line, like the one on my speech bubbles. It draws itself around the pill, then wobbles as if redrawn; the pill hops once, and squashes when pressed. The line stays while the button is busy */
 .cta-pill { transform-origin: 50% 100%; transition: scale 0.12s; }
@@ -133,6 +124,7 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: auto; } /* an enlar
   .card-flip { transform: perspective(1700px) translateY(calc(var(--dy, 0px) * -1)) rotateY(-180deg); }
   /* The heading and cards fill the screen. The banners keep their shape, so on short windows they get narrower to fit the height that's left (287px: everything else, but the heading's two lines); any extra is shared out around them */
   .wins { display: flex; flex-direction: column; justify-content: space-evenly; min-height: calc(100svh - 80px); padding-bottom: 40px; }
+  .wins + div { margin-top: 4px; } /* they leave enough room below them already. Not 0: a sliver of it would show at the bottom of the screen */
   .wins .print > :has(> .card-banner) { align-self: center; width: min(100%, max(150px, 100svh - 287px - 2 * clamp(1.25rem, 6.8vw * var(--zoom-fix), 9rem)) * 13 / 9); }
   .card-flip { height: 100%; }
   .wins .card-flip div, .wins .print { height: 100%; } /* on the dark background the three end on one line, with their dates at the bottom */

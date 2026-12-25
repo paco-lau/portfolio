@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Image from "next/image";
+import plane from "../../assets/about/paper-plane.webp";
+import { clamp, ease, mix } from "./CanvasTitle";
+import { glide } from "./PlaneWindow";
+
+const PULL = 1.5; // seconds for the plane to pull the next section all the way up
+
+/** On About, between the intro and the dark section: once the end of the intro is on screen, scrolling down has a paper plane pull the dark section up over it by two strings, every time. So does the button to Off the clock.
+ *  It moves the page's own scroll, so links and the scrollbar still work, and scrolling back up is just that, without the plane.
+ *  The intro (`children`) stays put with CSS alone: moving it from here on each scroll stuttered. The dark section after this needs `motion-safe:-mt-[100svh]`, to cover the room at the end */
+export default function PaperPull({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = ref.current!, intro = layer.previousElementSibling as HTMLElement, paper = layer.querySelector("img")!, strings = layer.querySelector("path")!, shade = layer.firstElementChild as HTMLElement;
+    let frame = 0, byHand = -Infinity, was = scrollY, low = was, at = 0, speed = 0;
+
+    /** Where the dark section's top edge is on the screen, and the lowest it is when it starts to cover the intro */
+    const measure = () => ({ edge: intro.offsetHeight - scrollY, room: Math.min(intro.offsetHeight, innerHeight) });
+    const cover = () => {
+      const { edge, room } = measure(), up = clamp(1 - edge / room);
+      shade.style.opacity = `${0.35 * up}`;
+      layer.style.visibility = up > 0 && up < 1 ? "visible" : "hidden";
+    };
+    const fly = (t: number) => {
+      const { edge } = measure(), wide = layer.offsetWidth, size = paper.offsetWidth;
+      const x = mix(-size, wide / 2, 1 - (1 - clamp(t / 0.45)) ** 3) + size * 0.2 * Math.sin(Math.PI * 2 * clamp((t - 0.45) / 0.55)), y = edge - size * 0.95 + size * 0.06 * Math.sin(t * 16);
+      const turn = -80 * ease(clamp((t - 0.12) / 0.33)), angle = turn * Math.PI / 180;
+      paper.style.transform = `translate(${x - size / 2}px, ${y - paper.offsetHeight / 2}px) rotate(${turn}deg)`;
+      // The strings reach out from its tail to the section's corners
+      const tail = [x - Math.cos(angle) * size * 0.36, y - Math.sin(angle) * size * 0.36], reach = ease(clamp((t - 0.12) / 0.28));
+      strings.setAttribute("d", [0.08, 0.92].map(side => {
+        const end = [mix(tail[0], side * wide, reach), mix(tail[1], edge + 3, reach)];
+        return `M${tail}Q${(tail[0] + end[0]) / 2} ${Math.max(tail[1], end[1]) - 4} ${end}`;
+      }).join(""));
+    };
+    const release = () => { cancelAnimationFrame(frame); frame = 0; layer.removeAttribute("data-flying"); document.documentElement.removeAttribute("data-held"); };
+    /** `then` carries on from there without stopping, at the speed it's given */
+    const pull = (then?: (speed: number) => void) => {
+      const { edge, room } = measure(), from = scrollY, to = from + edge, time = PULL * clamp(Math.max(0.6, edge / room)), began = performance.now(), arrive = then ? innerHeight : 0;
+      const leave = Math.min(speed, 2.5 * edge / time); // carries on at their speed, but never past the end and back
+      const step = (now: number) => {
+        const t = clamp((now - began) / 1000 / time);
+        scrollTo({ top: t < 1 ? glide(from, to, leave, arrive, time, t) : to, behavior: "instant" });
+        cover();
+        fly(t);
+        if (t < 1) frame = requestAnimationFrame(step); else { release(); then?.(arrive); }
+      };
+      document.documentElement.setAttribute("data-held", "");
+      layer.setAttribute("data-flying", "");
+      frame = requestAnimationFrame(step);
+    };
+    const scrolled = () => {
+      const now = performance.now(), y = scrollY, gap = now - at;
+      if (!frame) {
+        speed = gap > 100 ? 0 : mix(speed, Math.max(0, y - was) / Math.max(gap, 8) * 1000, 0.5);
+        if (y < was) low = y;
+        const { edge, room } = measure();
+        if (now - byHand < 1000 && y - low > 10 && edge < room - 10 && edge > room * 0.15) pull();
+      }
+      at = now;
+      was = y;
+      cover();
+    };
+    cover();
+    const sized = new ResizeObserver(() => { intro.style.setProperty("--tall", `${intro.offsetHeight}px`); cover(); });
+    sized.observe(intro);
+    const stop = new AbortController(), listen = { passive: true, signal: stop.signal }, hand = () => { byHand = performance.now(); };
+    // The button to Off the clock (flyThrough)
+    layer.addEventListener("pull", e => {
+      const { edge, room } = measure(), then = (e as CustomEvent<(speed: number) => void>).detail;
+      if (frame) return;
+      speed = 0;
+      if (edge > room * 0.15) pull(then); else then(0);
+    }, listen);
+    addEventListener("scroll", scrolled, listen);
+    addEventListener("resize", cover, listen);
+    addEventListener("wheel", hand, listen);
+    addEventListener("touchmove", hand, listen);
+    addEventListener("keydown", e => { if (/^( |ArrowDown|PageDown)$/.test(e.key)) hand(); }, listen);
+    addEventListener("click", () => { byHand = -Infinity; }, listen); // a link is taking them somewhere
+    return () => { stop.abort(); sized.disconnect(); release(); };
+  }, []);
+
+  return (
+    <div>
+      <div className="motion-safe:sticky top-[min(0px,100svh-var(--tall,100svh))]">{children}</div>
+      <div ref={ref} data-pull aria-hidden="true" className="group/pull invisible fixed inset-0 overflow-clip pointer-events-none">
+        <div className="absolute inset-0 bg-black opacity-0" />
+        <svg className="absolute inset-0 size-full hidden group-data-flying/pull:block"><path fill="none" stroke="#3a4157" strokeWidth="4" strokeLinecap="round" /></svg>
+        <Image src={plane} alt="" loading="eager" sizes="230px" className="absolute left-0 top-0 h-auto w-[clamp(120px,18vw,230px)] max-w-none opacity-0 group-data-flying/pull:opacity-100" />
+      </div>
+      <div className="h-svh motion-reduce:hidden" />
+    </div>
+  );
+}
