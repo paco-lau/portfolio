@@ -17,7 +17,8 @@ const featured = (num: string, tags: string[]) => {
 
 // One pick per discipline. `says` is what I say when it's hovered.
 const projects = [
-  { ...featured("12", DATA_FILTERS), discipline: "Data", says: "Stargazing, but with Python and machine learning." },
+  // Shorter than on the Data page, so it stays on one line
+  { ...featured("12", DATA_FILTERS), title: "UC Berkeley SSL Auroral Image Classification", discipline: "Data", says: "Stargazing, but with Python and machine learning." },
   { ...featured("05", DESIGN_CATEGORIES), discipline: "Design", says: "For those with 247 tabs open." },
   {
     num: "photography", title: "UC Berkeley Class of '26", sub: "Spring 2026",

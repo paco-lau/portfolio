@@ -18,7 +18,7 @@ export const projects = [
     hover: "View marketing work",
   },
   {
-    num: "12", title: "Space Sciences Lab Auroral Image Classification", sub: "Sep 2026 - Dec 2026",
+    num: "12", title: "UC Berkeley Space Sciences Lab Auroral Image Classification", sub: "Sep 2026 - Dec 2026",
     gradient: "linear-gradient(135deg, #1F4D3A 0%, #0B1C20 100%)",
     banner: sslBanner,
     categories: ["Data Science", "Machine Learning", "Modeling & Simulation", "Research"], pinned: false, current: false,
@@ -39,7 +39,7 @@ export const projects = [
     hover: "View case study",
   },
   {
-    num: "11", title: "Healthcare Fraud Detection", sub: "Feb 2026 - May 2026",
+    num: "11", title: "UC Berkeley DataGood Healthcare Fraud Detection", sub: "Feb 2026 - May 2026",
     gradient: "linear-gradient(135deg, #4D1F2A 0%, #1C0B10 100%)",
     banner: healthcareBanner,
     categories: ["Data Science", "Machine Learning"], pinned: false, current: false,
