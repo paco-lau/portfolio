@@ -22,10 +22,11 @@ const NAME: Letter[][] = [
   [["L", swatches, 0.37, 0.67, 0.34], ["a", photo, 0.27, 0.35, 0.29], ["u", card, 0.28, 0.63, 0.24]],
 ];
 
+// The panels line up by my head: its middle in the panel's middle, eyes level. `size` and `nudge`: the photographer's hair is drawn narrower and its head sits left in the picture
 const CAST = [
   { src: data, label: "Data", href: "/data" },
   { src: designer, label: "Design", href: "/design" },
-  { src: camera, label: "Photography", href: "/photography" },
+  { src: camera, label: "Photography", href: "/photography", size: 1.07, nudge: { marginLeft: "calc(var(--h) * 0.014)", marginBottom: "calc(var(--h) * -0.054)" } },
 ];
 
 /** My name over three close-up drawings, each popping out of its own panel and linking to its page. Pinned: it lifts off Recent Works (CharacterCards), or on small screens Recent Works slides over it.
@@ -37,8 +38,8 @@ export default function HeroSection() {
 
   return (
     <section
-      className="h-[var(--phone-svh,100svh)] sticky top-0 z-[1] overflow-hidden bg-[#F5F0E8] flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24"
-    >
+      className="h-[var(--phone-svh,100svh)] sticky top-0 z-[1] overflow-hidden bg-[#F5F0E8] flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 pt-24 max-lg:portrait:pb-7"
+    > {/* pb: lifts the labels clear of a phone's curved corners; the panels still reach the bottom (.hero-panel) */}
       <div className="hero-sheet" />
       <div className="hero-top flex flex-col landscape:flex-row landscape:items-end justify-between gap-4">
         <h1
@@ -64,11 +65,11 @@ export default function HeroSection() {
 
       <div className="relative flex-1 min-h-0 mt-4">
         <div className="absolute inset-0 grid grid-cols-3 gap-2 landscape:gap-7">
-          {CAST.map(({ src, label, href }) => (
+          {CAST.map(({ src, label, href, size = 1, nudge }) => (
             <Link key={label} href={href} data-cursor={`View ${label.toLowerCase()} work`} data-cursor-eye className="hero-cell cast">
               <div className="hero-panel" />
               <div className="hero-figure">
-                <Image src={src} alt="" loading="eager" sizes="36vw" className="h-full w-auto max-w-none shrink-0" />
+                <Image src={src} alt="" loading="eager" sizes="36vw" className="w-auto max-w-none shrink-0" style={{ height: `${src.height / 15 * size}%` /* I'm 1500px tall in every file; the beret is extra */, ...nudge }} />
               </div>
               <span className="hero-label">{label}</span>
             </Link>

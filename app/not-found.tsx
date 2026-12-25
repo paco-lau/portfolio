@@ -11,7 +11,7 @@ export default function NotFound() {
         <span>4</span>
         <span className="sr-only">0</span>
         {/* As wide as his body, so he's centred and the question mark hangs over the second 4 */}
-        <span className="w-[0.74em]">
+        <span className="w-[0.77em]">
           {/* Hidden from keyboards and screen readers, which have the button below */}
           <Link href="/" aria-hidden="true" tabIndex={-1} className="cast block w-[0.89em]" data-cursor="Take me home!">
             <Image src={lost} alt="" loading="eager" sizes="min(33vw, 34vh, 292px)" className="w-full h-auto" />

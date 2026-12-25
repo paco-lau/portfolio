@@ -38,7 +38,7 @@ const bounce = (t: number) => {
 function plan(hero: HTMLElement, find: (query: string) => HTMLElement[]) {
   const { width, height } = hero.getBoundingClientRect();
   const letters = find("h1 span span"), [tagline] = find("p"), figures = find(".hero-figure"), labels = find(".hero-label"), things = find(".opening img");
-  const drop = figures.map(el => height - el.getBoundingClientRect().top);
+  const drop = figures.map(el => height - el.firstElementChild!.getBoundingClientRect().top); // the drawing, not its box: the beret sticks out above it
   const panels = find(".hero-panel").map(el => {
     const { left, top, width: w, height: h } = el.getBoundingClientRect(), y = (height - top) * 0.41;
     return { el, w, h, y, left, top, round: parseFloat(getComputedStyle(el).borderTopLeftRadius), r: Math.min(w * 0.46, y * 0.92) }; // r: a circle that still fits when it grows 5% too far
