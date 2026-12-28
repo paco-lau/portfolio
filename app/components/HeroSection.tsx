@@ -22,7 +22,7 @@ const NAME: Letter[][] = [
   [["L", swatches, 0.37, 0.67, 0.34], ["a", photo, 0.27, 0.35, 0.29], ["u", card, 0.28, 0.63, 0.24]],
 ];
 
-// The panels line up by my head: its middle in the panel's middle, eyes level. `size` and `nudge`: the photographer's hair is drawn narrower and its head sits left in the picture
+// The panels line up by my head: its middle in the panel's middle, eyes level. `size` and `nudge`: the photographer's hair is drawn narrower and its head sits left in the picture. The empty strip under its shoes makes up for both, so all our feet are level
 const CAST = [
   { src: data, label: "Data", href: "/data" },
   { src: designer, label: "Design", href: "/design" },
